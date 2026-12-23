@@ -1,0 +1,68 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { login, type LoginState } from "./actions";
+
+const initialState: LoginState = { error: null };
+
+export function LoginForm() {
+  const [state, formAction, pending] = useActionState(login, initialState);
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <form action={formAction} className="space-y-5">
+      <div className="space-y-2">
+        <label htmlFor="email" className="block text-sm font-medium text-neutral-800">
+          Correo electrónico
+        </label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          placeholder="tu@despacho.es"
+          autoComplete="email"
+          required
+          maxLength={254}
+          className="h-12 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm text-neutral-950 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20"
+        />
+      </div>
+      <div className="space-y-2">
+        <label htmlFor="password" className="block text-sm font-medium text-neutral-800">
+          Contraseña
+        </label>
+        <div className="relative">
+          <input
+            id="password"
+            type={visible ? "text" : "password"}
+            name="password"
+            autoComplete="current-password"
+            required
+            className="h-12 w-full rounded-lg border border-neutral-300 bg-white px-3 pr-12 text-sm text-neutral-950 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20"
+          />
+          <button
+            type="button"
+            onClick={() => setVisible((value) => !value)}
+            aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
+            aria-pressed={visible}
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-neutral-600 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-emerald-700"
+          >
+            {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
+      </div>
+      {state.error && (
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          {state.error}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={pending}
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-800 px-4 font-medium text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
+      >
+        {pending ? <><LoaderCircle size={18} className="animate-spin" /> Iniciando sesión…</> : <>Entrar <ArrowRight size={17} /></>}
+      </button>
+    </form>
+  );
+}
