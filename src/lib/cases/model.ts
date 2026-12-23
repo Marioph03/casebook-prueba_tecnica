@@ -35,3 +35,36 @@ export function formatCaseDate(value: string): string {
     timeZone: "UTC",
   }).format(new Date(value));
 }
+
+export const jurisdictionLabels = {
+  civil: "Civil",
+  labor: "Laboral",
+  criminal: "Penal",
+  commercial: "Mercantil",
+  administrative_litigation: "Contencioso-administrativo",
+  administrative: "Administrativo",
+  other: "Otros",
+} as const;
+
+export type Jurisdiction = keyof typeof jurisdictionLabels;
+
+export interface CaseFormData {
+  id: string;
+  version: number;
+  client_id: string;
+  title: string;
+  jurisdiction: Jurisdiction;
+  subject: string | null;
+  description: string | null;
+  phase: string | null;
+  opposing_party: string | null;
+  court: string | null;
+  court_case_number: string | null;
+  nig: string | null;
+  opened_on: string;
+}
+
+export interface CaseClientOption {
+  id: string;
+  name: string;
+}

@@ -1,0 +1,357 @@
+"use client";
+
+import { useActionState } from "react";
+import Link from "next/link";
+import { Save, LoaderCircle } from "lucide-react";
+
+import {
+  saveCase,
+  type CaseActionState,
+} from "./actions";
+
+import {
+  jurisdictionLabels,
+  type CaseFormData,
+  type CaseClientOption,
+} from "@/lib/cases/model";
+
+import {
+  inputClass,
+  panelClass,
+  primaryClass,
+  secondaryClass,
+} from "@/components/workspace/ui";
+
+interface Props {
+  clients: CaseClientOption[];
+  initial?: CaseFormData;
+  today: string;
+}
+
+const initialState: CaseActionState = {
+  error: null,
+};
+
+export function CaseForm({
+  clients,
+  initial,
+  today,
+}: Props) {
+  const [state, action, pending] = useActionState(
+    saveCase,
+    initialState
+  );
+
+  const labelClass =
+    "mb-1.5 block text-sm font-medium text-[#23372e]";
+
+  const sectionClass =
+    "mb-5 text-lg font-semibold text-[#182b25]";
+
+  function fieldError(name: string) {
+    const message = state.fields?.[name]?.[0];
+
+    return message ? (
+      <p className="mt-1 text-xs text-red-600">
+        {message}
+      </p>
+    ) : null;
+  }
+
+  const fields = [
+    {
+      name: "subject",
+      label: "Materia",
+      placeholder: "Ej. Reclamación de cantidad",
+      maxLength: 120,
+    },
+    {
+      name: "phase",
+      label: "Fase procesal",
+      placeholder: "Ej. Preparación de demanda",
+      maxLength: 120,
+    },
+    {
+      name: "opposing_party",
+      label: "Parte contraria",
+      placeholder: "Nombre de la parte contraria",
+      maxLength: 150,
+    },
+    {
+      name: "court",
+      label: "Juzgado u organismo",
+      placeholder: "Ej. Juzgado de Primera Instancia",
+      maxLength: 150,
+    },
+    {
+      name: "court_case_number",
+      label: "Número de procedimiento",
+      placeholder: "Ej. 123/2026",
+      maxLength: 80,
+    },
+    {
+      name: "nig",
+      label: "NIG",
+      placeholder: "Número de identificación general",
+      maxLength: 80,
+    },
+  ] as const;
+
+  return (
+    <form action={action} className="space-y-6">
+      {initial && (
+        <>
+          <input
+            type="hidden"
+            name="id"
+            value={initial.id}
+          />
+
+          <input
+            type="hidden"
+            name="version"
+            value={initial.version}
+          />
+        </>
+      )}
+
+      {state.error && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
+          {state.error}
+        </div>
+      )}
+
+      <section className={panelClass + " p-6"}>
+        <h2 className={sectionClass}>
+          Información general
+        </h2>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <label htmlFor="title" className={labelClass}>
+              Título del expediente *
+            </label>
+
+            <input
+              id="title"
+              name="title"
+              defaultValue={initial?.title ?? ""}
+              placeholder="Ej. Reclamación por despido improcedente"
+              maxLength={180}
+              required
+              className={inputClass}
+            />
+
+            {fieldError("title")}
+          </div>
+
+          <div>
+            <label
+              htmlFor="client_id"
+              className={labelClass}
+            >
+              Cliente *
+            </label>
+
+            {initial ? (
+              <>
+                <input
+                  type="hidden"
+                  name="client_id"
+                  value={initial.client_id}
+                />
+
+                <input
+                  id="client_id"
+                  readOnly
+                  value={
+                    clients.find(
+                      (client) =>
+                        client.id === initial.client_id
+                    )?.name ?? "Cliente vinculado"
+                  }
+                  className={inputClass + " bg-neutral-50"}
+                />
+
+                <p className="mt-1 text-xs text-neutral-500">
+                  El cliente no puede modificarse.
+                </p>
+              </>
+            ) : (
+              <select
+                id="client_id"
+                name="client_id"
+                defaultValue=""
+                required
+                className={inputClass}
+              >
+                <option value="" disabled>
+                  Selecciona un cliente
+                </option>
+
+                {clients.map((client) => (
+                  <option
+                    key={client.id}
+                    value={client.id}
+                  >
+                    {client.name}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {fieldError("client_id")}
+          </div>
+
+          <div>
+            <label
+              htmlFor="jurisdiction"
+              className={labelClass}
+            >
+              Jurisdicción *
+            </label>
+
+            <select
+              id="jurisdiction"
+              name="jurisdiction"
+              defaultValue={initial?.jurisdiction ?? ""}
+              required
+              className={inputClass}
+            >
+              <option value="" disabled>
+                Selecciona una jurisdicción
+              </option>
+
+              {Object.entries(jurisdictionLabels).map(
+                ([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                )
+              )}
+            </select>
+
+            {fieldError("jurisdiction")}
+          </div>
+
+          <div>
+            <label
+              htmlFor="opened_on"
+              className={labelClass}
+            >
+              Fecha de apertura *
+            </label>
+
+            <input
+              type="date"
+              id="opened_on"
+              name="opened_on"
+              defaultValue={initial?.opened_on ?? today}
+              max={today}
+              required
+              className={inputClass}
+            />
+
+            {fieldError("opened_on")}
+          </div>
+        </div>
+      </section>
+
+      <section className={panelClass + " p-6"}>
+        <h2 className={sectionClass}>
+          Información jurídica
+        </h2>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          {fields.map((field) => (
+            <div key={field.name}>
+              <label
+                htmlFor={field.name}
+                className={labelClass}
+              >
+                {field.label}
+              </label>
+
+              <input
+                id={field.name}
+                name={field.name}
+                defaultValue={
+                  initial?.[field.name] ?? ""
+                }
+                placeholder={field.placeholder}
+                maxLength={field.maxLength}
+                className={inputClass}
+              />
+
+              {fieldError(field.name)}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className={panelClass + " p-6"}>
+        <h2 className={sectionClass}>
+          Descripción del asunto
+        </h2>
+
+        <label
+          htmlFor="description"
+          className={labelClass}
+        >
+          Descripción y antecedentes
+        </label>
+
+        <textarea
+          id="description"
+          name="description"
+          defaultValue={initial?.description ?? ""}
+          placeholder="Describe los antecedentes, hechos y objetivos del expediente..."
+          maxLength={8000}
+          rows={7}
+          className={
+            inputClass + " h-auto resize-y py-3"
+          }
+        />
+
+        {fieldError("description")}
+
+        <p className="mt-2 text-xs text-[#63756b]">
+          Máximo 8.000 caracteres.
+        </p>
+      </section>
+
+      <div className="flex flex-wrap justify-end gap-3">
+        <Link
+          href="/expedientes"
+          className={secondaryClass}
+        >
+          Cancelar
+        </Link>
+
+        <button
+          type="submit"
+          disabled={pending}
+          className={primaryClass}
+        >
+          {pending ? (
+            <LoaderCircle
+              size={17}
+              className="animate-spin"
+            />
+          ) : (
+            <Save size={17} />
+          )}
+
+          {pending
+            ? "Guardando..."
+            : initial
+              ? "Guardar cambios"
+              : "Crear expediente"}
+        </button>
+      </div>
+    </form>
+  );
+}

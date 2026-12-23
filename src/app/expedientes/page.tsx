@@ -5,6 +5,8 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  Plus,
+  Pencil,
 } from "lucide-react";
 
 import { requireWorkspace } from "@/lib/auth/workspace";
@@ -137,7 +139,15 @@ async function CasesContent({
       <Heading
         title="Expedientes"
         description="Organiza y supervisa los asuntos jurídicos de tu despacho."
-      />
+      >
+        <Link
+          href="/expedientes/nuevo"
+          className={primaryClass}
+        >
+          <Plus size={18} />
+          Nuevo expediente
+        </Link>
+      </Heading>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         <div className={panelClass + " flex items-center gap-4 p-5"}>
@@ -281,6 +291,7 @@ async function CasesContent({
                   <th className="px-5 py-3">Cliente</th>
                   <th className="px-5 py-3">Estado</th>
                   <th className="px-5 py-3">Apertura</th>
+                  <th className="px-5 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
 
@@ -316,6 +327,18 @@ async function CasesContent({
 
                     <td className="px-5 py-4 text-[#63756b]">
                       {formatCaseDate(item.opened_on)}
+                    </td>
+
+                    <td className="px-5 py-4 text-right">
+                      {!item.archived_at && item.status !== "closed" && (
+                        <Link
+                          href={`/expedientes/${item.id}/editar`}
+                          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[#20563e] hover:bg-emerald-50"
+                        >
+                          <Pencil size={15} />
+                          Editar
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 ))}
