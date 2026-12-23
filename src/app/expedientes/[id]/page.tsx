@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CaseTimeline } from "./case-timeline";
+
+import type { CaseEvent } from "@/lib/cases/events";
 
 import {
   ArrowLeft,
@@ -127,6 +130,30 @@ async function Content({ params }: Props) {
 
   const editable =
     !item.archived_at && item.status !== "closed";
+
+  const {
+    data: events,
+    error: eventsError,
+    count: eventsCount,
+  } = await supabase
+    .from("case_events")
+    .select(
+      `
+        id,
+        actor_id,
+        event_type,
+        title,
+        description,
+        source,
+        occurred_at
+      `,
+      { count: "exact" }
+    )
+    .eq("org_id", workspace.orgId)
+    .eq("case_id", id)
+    .order("occurred_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(50);
 
   return (
     <WorkspaceShell workspace={workspace}>
@@ -295,6 +322,26 @@ async function Content({ params }: Props) {
                 {item.transition_reason}
               </p>
             </section>
+          )}
+
+          {eventsError ? (
+            <section className={panelClass + " p-6"}>
+              <h2 className="mb-3 text-lg font-semibold">
+                Cronología de actuaciones
+              </h2>
+
+              <p role="alert" className="text-sm text-red-700">
+                No se pudo cargar el historial de actuaciones.
+              </p>
+            </section>
+          ) : (
+            <CaseTimeline
+              caseId={item.id}
+              events={(events ?? []) as CaseEvent[]}
+              editable={editable}
+              currentUserId={workspace.userId}
+              total={eventsCount ?? 0}
+            />
           )}
         </div>
 
