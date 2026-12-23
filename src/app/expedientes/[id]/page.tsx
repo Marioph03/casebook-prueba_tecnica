@@ -1,0 +1,393 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import {
+  ArrowLeft,
+  Pencil,
+  Scale,
+  UserRound,
+  CalendarDays,
+  BriefcaseBusiness,
+  FileText,
+  Clock3,
+} from "lucide-react";
+
+import { z } from "zod";
+
+import { requireWorkspace } from "@/lib/auth/workspace";
+
+import { WorkspaceShell } from "@/components/workspace/workspace-shell";
+
+import { CaseStatusBadge } from "@/components/workspace/case-status-badge";
+
+import {
+  Heading,
+  LoadState,
+  panelClass,
+  primaryClass,
+} from "@/components/workspace/ui";
+
+import {
+  jurisdictionLabels,
+  formatCaseDate,
+  type CaseDetail,
+} from "@/lib/cases/model";
+
+import { CaseLifecycle } from "./case-lifecycle";
+
+interface Props {
+  params: Promise<{ id: string }>;
+}
+
+function DetailField({
+  label,
+  value,
+}: {
+  label: string;
+  value?: string | null;
+}) {
+  return (
+    <div>
+      <dt className="mb-1 text-xs font-medium text-[#63756b]">
+        {label}
+      </dt>
+
+      <dd className="break-words text-sm font-medium text-[#23372e]">
+        {value || "No especificado"}
+      </dd>
+    </div>
+  );
+}
+
+async function Content({ params }: Props) {
+  const { supabase, workspace } =
+    await requireWorkspace();
+
+  const { id } = await params;
+
+  if (!z.string().uuid().safeParse(id).success) {
+    notFound();
+  }
+
+  const { data, error } = await supabase
+    .from("cases")
+    .select(`
+      id,
+      version,
+      reference,
+      client_id,
+      title,
+      jurisdiction,
+      subject,
+      description,
+      phase,
+      opposing_party,
+      court,
+      court_case_number,
+      nig,
+      opened_on,
+      closed_on,
+      status,
+      assigned_to,
+      archived_at,
+      transition_reason,
+      created_at,
+      updated_at
+    `)
+    .eq("org_id", workspace.orgId)
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(
+      "No se pudo cargar el expediente."
+    );
+  }
+
+  if (!data) {
+    notFound();
+  }
+
+  const item = data as CaseDetail;
+
+  const { data: client, error: clientError } =
+    await supabase
+      .from("clients")
+      .select("id, name, email, phone, archived_at")
+      .eq("org_id", workspace.orgId)
+      .eq("id", item.client_id)
+      .maybeSingle();
+
+  if (clientError || !client) {
+    throw new Error(
+      "No se pudo cargar el cliente asociado."
+    );
+  }
+
+  const editable =
+    !item.archived_at && item.status !== "closed";
+
+  return (
+    <WorkspaceShell workspace={workspace}>
+      <Link
+        href="/expedientes"
+        className="mb-5 inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"
+      >
+        <ArrowLeft size={16} />
+        Volver a expedientes
+      </Link>
+
+      <Heading
+        title={item.title}
+        description={item.reference}
+      >
+        {editable && (
+          <Link
+            href={`/expedientes/${id}/editar`}
+            className={primaryClass}
+          >
+            <Pencil size={16} />
+            Editar expediente
+          </Link>
+        )}
+      </Heading>
+
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <CaseStatusBadge
+          status={item.status}
+          archived={Boolean(item.archived_at)}
+        />
+
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#63756b]">
+          <Scale size={14} />
+
+          {jurisdictionLabels[item.jurisdiction]}
+        </span>
+
+        <span className="inline-flex items-center gap-1.5 text-xs text-[#63756b]">
+          <CalendarDays size={14} />
+
+          Abierto el {formatCaseDate(item.opened_on)}
+        </span>
+      </div>
+
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-6">
+          <section className={panelClass + " p-6"}>
+            <div className="mb-5 flex items-center gap-2">
+              <BriefcaseBusiness
+                size={20}
+                className="text-[#20563e]"
+              />
+
+              <h2 className="text-lg font-semibold">
+                Información general
+              </h2>
+            </div>
+
+            <dl className="grid gap-6 sm:grid-cols-2">
+              <DetailField
+                label="Referencia"
+                value={item.reference}
+              />
+
+              <DetailField
+                label="Jurisdicción"
+                value={
+                  jurisdictionLabels[item.jurisdiction]
+                }
+              />
+
+              <DetailField
+                label="Materia"
+                value={item.subject}
+              />
+
+              <DetailField
+                label="Fase procesal"
+                value={item.phase}
+              />
+
+              <DetailField
+                label="Fecha de apertura"
+                value={formatCaseDate(item.opened_on)}
+              />
+
+              <DetailField
+                label="Fecha de cierre"
+                value={
+                  item.closed_on
+                    ? formatCaseDate(item.closed_on)
+                    : "Sin cerrar"
+                }
+              />
+            </dl>
+          </section>
+
+          <section className={panelClass + " p-6"}>
+            <div className="mb-5 flex items-center gap-2">
+              <Scale
+                size={20}
+                className="text-[#20563e]"
+              />
+
+              <h2 className="text-lg font-semibold">
+                Información judicial
+              </h2>
+            </div>
+
+            <dl className="grid gap-6 sm:grid-cols-2">
+              <DetailField
+                label="Parte contraria"
+                value={item.opposing_party}
+              />
+
+              <DetailField
+                label="Juzgado u organismo"
+                value={item.court}
+              />
+
+              <DetailField
+                label="Número de procedimiento"
+                value={item.court_case_number}
+              />
+
+              <DetailField
+                label="NIG"
+                value={item.nig}
+              />
+            </dl>
+          </section>
+
+          <section className={panelClass + " p-6"}>
+            <div className="mb-5 flex items-center gap-2">
+              <FileText
+                size={20}
+                className="text-[#20563e]"
+              />
+
+              <h2 className="text-lg font-semibold">
+                Descripción y antecedentes
+              </h2>
+            </div>
+
+            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-[#43564c]">
+              {item.description ||
+                "No se ha añadido una descripción."}
+            </p>
+          </section>
+
+          {item.transition_reason && (
+            <section className={panelClass + " p-6"}>
+              <div className="mb-4 flex items-center gap-2">
+                <Clock3
+                  size={20}
+                  className="text-[#20563e]"
+                />
+
+                <h2 className="font-semibold">
+                  Último motivo de transición
+                </h2>
+              </div>
+
+              <p className="whitespace-pre-wrap break-words text-sm text-[#43564c]">
+                {item.transition_reason}
+              </p>
+            </section>
+          )}
+        </div>
+
+        <aside className="space-y-6">
+          <section className={panelClass + " p-5"}>
+            <div className="mb-5 flex items-center gap-2">
+              <UserRound
+                size={19}
+                className="text-[#20563e]"
+              />
+
+              <h2 className="font-semibold">
+                Cliente asociado
+              </h2>
+            </div>
+
+            <div className="mb-5 flex items-center gap-3">
+              <div className="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-50 font-semibold text-[#20563e]">
+                {client.name.slice(0, 2).toUpperCase()}
+              </div>
+
+              <div className="min-w-0">
+                <p className="break-words font-medium">
+                  {client.name}
+                </p>
+
+                <p className="text-xs text-[#63756b]">
+                  {client.archived_at
+                    ? "Cliente archivado"
+                    : "Cliente del despacho"}
+                </p>
+              </div>
+            </div>
+
+            <dl className="space-y-4">
+              <DetailField
+                label="Correo electrónico"
+                value={client.email}
+              />
+
+              <DetailField
+                label="Teléfono"
+                value={client.phone}
+              />
+            </dl>
+
+            <Link
+              href={`/clientes/${client.id}`}
+              className="mt-5 block text-sm font-medium text-[#20563e] hover:underline"
+            >
+              Ver ficha del cliente
+            </Link>
+          </section>
+
+          <CaseLifecycle
+            id={item.id}
+            version={item.version}
+            status={item.status}
+            archived={Boolean(item.archived_at)}
+          />
+
+          <section className={panelClass + " p-5"}>
+            <h2 className="mb-4 font-semibold">
+              Registro del expediente
+            </h2>
+
+            <dl className="space-y-4">
+              <DetailField
+                label="Creado el"
+                value={formatCaseDate(item.created_at)}
+              />
+
+              <DetailField
+                label="Última modificación"
+                value={formatCaseDate(item.updated_at)}
+              />
+
+              <DetailField
+                label="Versión del registro"
+                value={String(item.version)}
+              />
+            </dl>
+          </section>
+        </aside>
+      </div>
+    </WorkspaceShell>
+  );
+}
+
+export default function Page({ params }: Props) {
+  return (
+    <Suspense fallback={<LoadState />}>
+      <Content params={params} />
+    </Suspense>
+  );
+}

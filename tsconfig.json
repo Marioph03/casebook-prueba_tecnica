@@ -18,6 +18,7 @@
         "name": "next"
       }
     ],
+    // El alias @/ parte de src y permite importar módulos compartidos desde cualquier página.
     "paths": {
       "@/*": ["./src/*"]
     }
@@ -26,6 +27,7 @@
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
+    // Next.js genera estos tipos para comprobar las rutas y los parámetros que reciben las páginas.
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"

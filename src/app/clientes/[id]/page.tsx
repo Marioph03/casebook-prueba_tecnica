@@ -9,6 +9,7 @@ import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { ClientStatusBadge, EmptyState, Heading, LoadState, panelClass, secondaryClass } from "@/components/workspace/ui";
 import { ArchiveAction } from "./archive-action";
 
+// La ficha solo puede abrirse con un identificador válido y un cliente del despacho actual.
 async function Content({params}:{params:Promise<{id:string}>}){
   const {workspace,supabase}=await requireWorkspace();
   const {id}=await params;
@@ -17,10 +18,12 @@ async function Content({params}:{params:Promise<{id:string}>}){
   if(error) throw new Error("No se pudo cargar el cliente");
   if(!data) notFound();
   const client=data as Client;
+  // Los expedientes y documentos se consultan en paralelo. Solo se muestran documentos cuyo archivo ya está guardado.
   const [cases,docs]=await Promise.all([
     supabase.from("cases").select("id,reference,title,status,archived_at").eq("org_id",workspace.orgId).eq("client_id",id).order("updated_at",{ascending:false}).limit(25),
     supabase.from("documents").select("id,display_name,case_id,archived_at").eq("org_id",workspace.orgId).eq("client_id",id).eq("storage_status","stored").order("created_at",{ascending:false}).limit(25),
   ]);
+  // La ficha agrupa los datos de contacto y las fechas para presentar todos los campos con el mismo formato.
   const fields=[["Tipo",clientTypeLabels[client.type]],["Correo",client.email],["Teléfono",client.phone],["Identificador ficticio",client.tax_id],["Ciudad",client.city],["Dirección",client.address],["Creado",shortDate(client.created_at)],["Actualizado",shortDate(client.updated_at)]];
   return <WorkspaceShell workspace={workspace}>
     <Link href="/clientes" className="mb-5 inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"><ArrowLeft size={16}/> Clientes</Link>

@@ -8,6 +8,7 @@ import { saveClient, type ClientActionState } from "./actions";
 
 const initialState:ClientActionState={error:null};
 
+// El formulario sirve para altas y ediciones. Sus campos conservan lo escrito si el servidor encuentra un problema.
 export function ClientForm({client}:{client?:Client}) {
   const [state,action,pending]=useActionState(saveClient,initialState);
   const [confirm,setConfirm]=useState(false);
@@ -16,11 +17,13 @@ export function ClientForm({client}:{client?:Client}) {
     email:client?.email??"",phone:client?.phone??"",tax_id:client?.tax_id??"",
     address:client?.address??"",city:client?.city??"",notes:client?.notes??"",
   });
+  // Si se cambia un campo después de revisar duplicados, hay que confirmar de nuevo las coincidencias.
   const update=(key:keyof typeof values,value:string)=>{
     setValues(prev=>({...prev,[key]:value}));
     setConfirm(false);
   };
   const errorFor=(key:keyof typeof values)=>state.fields?.[key]?.[0];
+  // Los campos de texto usan el mismo patrón para asociar la etiqueta y el error a su entrada.
   const textField=(key:"name"|"email"|"phone"|"tax_id"|"address"|"city", label:string,max:number,
     type="text",required=false)=>(
     <div><label htmlFor={key} className="mb-2 block text-sm font-medium">{label}{required?" *":""}</label>

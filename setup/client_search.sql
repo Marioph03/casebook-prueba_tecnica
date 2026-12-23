@@ -1,6 +1,7 @@
 -- Apply as a NEW timestamped Supabase migration, after initial_schema.
 -- Queries execute as caller and obey existing RLS; no service key required.
 
+-- La búsqueda compara texto en minúsculas, sin los acentos previstos y con espacios simples.
 create function lexdesk_private.normalize_client_text(value text)
 returns text language sql immutable strict set search_path = ''
 as $$
@@ -9,6 +10,7 @@ $$;
 revoke all on function lexdesk_private.normalize_client_text(text) from public, anon, authenticated;
 grant execute on function lexdesk_private.normalize_client_text(text) to authenticated, service_role;
 
+-- Filtra los clientes del despacho y devuelve en una sola respuesta las filas de la página y el total.
 create function public.search_clients(
   p_org_id uuid, p_query text, p_type public.client_type, p_status public.client_status,
   p_archived boolean, p_page integer, p_sort text
@@ -50,6 +52,7 @@ as $$
   )
 $$;
 
+-- Compara nombre y datos de contacto antes de guardar. Durante una edición excluye la ficha que se está cambiando.
 create function public.find_client_duplicates(
   p_org_id uuid, p_exclude uuid, p_name text, p_email text, p_phone text, p_tax_id text
 )
@@ -73,6 +76,7 @@ as $$
   limit 5
 $$;
 
+-- Las búsquedas se habilitan para sesiones autenticadas y conservan los permisos por fila de cada usuario.
 revoke all on function public.search_clients(uuid,text,public.client_type,public.client_status,boolean,integer,text)
 from public, anon, authenticated;
 grant execute on function public.search_clients(uuid,text,public.client_type,public.client_status,boolean,integer,text)

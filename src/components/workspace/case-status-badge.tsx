@@ -9,6 +9,7 @@ interface Props {
   archived?: boolean;
 }
 
+// El distintivo prioriza la marca de archivo. En las demás filas muestra el color y la etiqueta del estado.
 export function CaseStatusBadge({
   status,
   archived = false,

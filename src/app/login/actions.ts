@@ -7,6 +7,7 @@ import { z } from "zod";
 
 export type LoginState = { error: string | null };
 
+// El servidor revisa que el correo y la contraseña tengan el formato esperado antes de llamar a Supabase.
 const loginSchema = z.object({
   email: z.string().trim().email().max(254),
   password: z.string().min(1),
@@ -28,12 +29,14 @@ export async function login(
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
 
   if (error) {
+    // El límite de intentos tiene su propio mensaje para que el usuario sepa cuándo volver a probar.
     if (error.status === 429) {
       return { error: "Demasiados intentos. Espera un momento antes de volver a probar." };
     }
     return { error: "No se ha podido iniciar sesión. Revisa las credenciales." };
   }
 
+  // Tener cuenta en Supabase solo es el primer paso. Si falta un despacho activo, se cierra la sesión recién iniciada.
   const workspace = await readWorkspace(supabase);
   if (!workspace) {
     await supabase.auth.signOut({ scope: "local" });
@@ -43,6 +46,7 @@ export async function login(
   redirect("/");
 }
 
+// Cierra la sesión de este navegador y vuelve al acceso.
 export async function logout() {
   const supabase = await createClient();
   const { error } = await supabase.auth.signOut({ scope: "local" });

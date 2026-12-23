@@ -6,8 +6,10 @@ import { login, type LoginState } from "./actions";
 
 const initialState: LoginState = { error: null };
 
+// Este componente conserva el resultado del último intento y el estado del botón mientras se comprueban las credenciales.
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(login, initialState);
+  // Mostrar la contraseña solo cambia cómo se ve en pantalla. El formulario envía el mismo valor.
   const [visible, setVisible] = useState(false);
 
   return (

@@ -1,0 +1,307 @@
+"use client";
+
+import { useActionState, useState } from "react";
+
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowRightLeft,
+  LoaderCircle,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
+
+import {
+  updateCaseLifecycle,
+  type LifecycleState,
+} from "../lifecycle-actions";
+
+import {
+  caseTransitions,
+  caseStatusLabels,
+  requiresTransitionReason,
+  type CaseStatus,
+} from "@/lib/cases/model";
+
+import {
+  inputClass,
+  panelClass,
+  primaryClass,
+  secondaryClass,
+} from "@/components/workspace/ui";
+
+interface Props {
+  id: string;
+  version: number;
+  status: CaseStatus;
+  archived: boolean;
+}
+
+const initialState: LifecycleState = {
+  error: null,
+  success: null,
+};
+
+export function CaseLifecycle({
+  id,
+  version,
+  status,
+  archived,
+}: Props) {
+  const [state, action, pending] = useActionState(
+    updateCaseLifecycle,
+    initialState
+  );
+
+  const [nextStatus, setNextStatus] =
+    useState<CaseStatus | "">("");
+
+  const [confirmArchive, setConfirmArchive] =
+    useState(false);
+
+  const transitions = caseTransitions[status];
+
+  const selectedStatus = transitions.includes(
+    nextStatus as CaseStatus
+  )
+    ? nextStatus
+    : "";
+
+  const needsReason =
+    selectedStatus !== "" &&
+    requiresTransitionReason(status, selectedStatus);
+
+  return (
+    <section className={panelClass + " p-5"}>
+      <div className="mb-5 flex items-center gap-2">
+        <ArrowRightLeft
+          size={19}
+          className="text-[#20563e]"
+        />
+
+        <h2 className="font-semibold">
+          Gestión del expediente
+        </h2>
+      </div>
+
+      {state.error && (
+        <div
+          role="alert"
+          className="mb-4 flex gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+        >
+          <AlertCircle size={17} className="shrink-0" />
+          {state.error}
+        </div>
+      )}
+
+      {state.success && (
+        <div
+          role="status"
+          className="mb-4 flex gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700"
+        >
+          <CheckCircle2 size={17} className="shrink-0" />
+          {state.success}
+        </div>
+      )}
+
+      {archived ? (
+        <form action={action} className="space-y-4">
+          <input type="hidden" name="id" value={id} />
+
+          <input
+            type="hidden"
+            name="version"
+            value={version}
+          />
+
+          <input
+            type="hidden"
+            name="operation"
+            value="restore"
+          />
+
+          <p className="text-sm text-[#63756b]">
+            Este expediente está archivado.
+            Puedes restaurarlo para recuperar su acceso
+            desde el listado principal.
+          </p>
+
+          <button
+            type="submit"
+            disabled={pending}
+            className={secondaryClass + " w-full"}
+          >
+            {pending ? (
+              <LoaderCircle
+                size={17}
+                className="animate-spin"
+              />
+            ) : (
+              <ArchiveRestore size={17} />
+            )}
+
+            Restaurar expediente
+          </button>
+        </form>
+      ) : (
+        <>
+          <form action={action} className="space-y-4">
+            <input type="hidden" name="id" value={id} />
+
+            <input
+              type="hidden"
+              name="version"
+              value={version}
+            />
+
+            <input
+              type="hidden"
+              name="operation"
+              value="transition"
+            />
+
+            <div>
+              <label
+                htmlFor="next-status"
+                className="mb-1.5 block text-sm font-medium"
+              >
+                Cambiar estado
+              </label>
+
+              <select
+                id="next-status"
+                name="status"
+                value={selectedStatus}
+                onChange={(event) =>
+                  setNextStatus(
+                    event.target.value as CaseStatus | ""
+                  )
+                }
+                required
+                disabled={pending}
+                className={inputClass}
+              >
+                <option value="" disabled>
+                  Selecciona un estado
+                </option>
+
+                {transitions.map((next) => (
+                  <option key={next} value={next}>
+                    {status === "closed"
+                      ? "Reabrir expediente"
+                      : caseStatusLabels[next]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {needsReason && (
+              <div>
+                <label
+                  htmlFor="transition-reason"
+                  className="mb-1.5 block text-sm font-medium"
+                >
+                  Motivo de la operación *
+                </label>
+
+                <textarea
+                  key={selectedStatus}
+                  id="transition-reason"
+                  name="reason"
+                  required
+                  maxLength={500}
+                  rows={4}
+                  placeholder="Indica el motivo..."
+                  className={
+                    inputClass + " h-auto resize-y py-3"
+                  }
+                />
+
+                <p className="mt-1 text-xs text-[#63756b]">
+                  El motivo quedará registrado en el historial.
+                </p>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={pending || !selectedStatus}
+              className={primaryClass + " w-full"}
+            >
+              {pending && (
+                <LoaderCircle
+                  size={17}
+                  className="animate-spin"
+                />
+              )}
+
+              {selectedStatus === "closed"
+                ? "Cerrar expediente"
+                : status === "closed"
+                  ? "Reabrir expediente"
+                  : "Actualizar estado"}
+            </button>
+          </form>
+
+          {status === "closed" && (
+            <div className="mt-5 border-t border-[#e0e6df] pt-5">
+              {!confirmArchive ? (
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => setConfirmArchive(true)}
+                  className={secondaryClass + " w-full"}
+                >
+                  <Archive size={17} />
+                  Archivar expediente
+                </button>
+              ) : (
+                <form action={action} className="space-y-3">
+                  <input
+                    type="hidden"
+                    name="id"
+                    value={id}
+                  />
+
+                  <input
+                    type="hidden"
+                    name="version"
+                    value={version}
+                  />
+
+                  <input
+                    type="hidden"
+                    name="operation"
+                    value="archive"
+                  />
+
+                  <p className="text-sm text-[#63756b]">
+                    El expediente desaparecerá del listado
+                    principal, pero conservará todos sus datos.
+                  </p>
+
+                  <button
+                    type="submit"
+                    disabled={pending}
+                    className="w-full rounded-lg bg-red-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
+                  >
+                    Confirmar archivado
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => setConfirmArchive(false)}
+                    className={secondaryClass + " w-full"}
+                  >
+                    Cancelar
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

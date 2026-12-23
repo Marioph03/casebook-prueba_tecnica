@@ -15,6 +15,7 @@ import {
 
 import { CaseForm } from "../case-form";
 
+// Antes de mostrar el formulario se buscan los clientes del despacho que pueden vincularse a un expediente nuevo.
 async function Content() {
   const { supabase, workspace } =
     await requireWorkspace();
@@ -26,6 +27,7 @@ async function Content() {
     .is("archived_at", null)
     .order("name");
 
+  // La fecha límite del formulario corresponde al día actual en Madrid.
   const today = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Europe/Madrid",
   }).format(new Date());

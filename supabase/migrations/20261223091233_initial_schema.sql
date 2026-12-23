@@ -4,6 +4,7 @@
 -- PostgreSQL identifiers and enum values are in English; UI translates them.
 -- Future migration: tasks, document indexing, AI and proposals.
 
+-- Este esquema reúne funciones internas y el contador de expedientes, fuera de la API de datos.
 create schema if not exists lexdesk_private;
 revoke all on schema lexdesk_private from public, anon, authenticated;
 grant usage on schema lexdesk_private to authenticated, service_role;
@@ -20,6 +21,7 @@ create type public.storage_status as enum ('pending', 'stored', 'error');
 create type public.reading_status as enum
   ('unprocessed', 'processing', 'indexed', 'partial', 'no_text', 'error');
 
+-- La organización identifica al despacho. Las membresías indican a qué despacho pertenece cada usuario y con qué rol.
 create table public.organizations (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(btrim(name)) between 1 and 150),
@@ -42,6 +44,7 @@ create table public.memberships (
 );
 create index memberships_user_idx on public.memberships(user_id, active, org_id);
 
+-- La ficha guarda datos de contacto y una marca de archivo para ocultarla del listado habitual sin borrarla.
 create table public.clients (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null references public.organizations(id) on delete restrict,
@@ -71,6 +74,7 @@ create table lexdesk_private.case_counters (
   last_number bigint not null check (last_number > 0),
   primary key (org_id, year)
 );
+-- Cada expediente pertenece a un cliente y una organización, y conserva su referencia durante todo el trámite.
 create table public.cases (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null references public.organizations(id) on delete restrict,
@@ -112,6 +116,7 @@ create index cases_org_status_idx on public.cases(org_id, archived_at, status);
 create index cases_org_assigned_idx on public.cases(org_id, assigned_to);
 create index cases_org_updated_idx on public.cases(org_id, updated_at desc);
 
+-- La tabla guarda los datos del documento y su estado. El archivo físico se guarda en Storage.
 create table public.documents (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null references public.organizations(id) on delete restrict,
@@ -210,6 +215,7 @@ for each row execute function lexdesk_private.touch_simple();
 create trigger memberships_touch before update on public.memberships
 for each row execute function lexdesk_private.touch_simple();
 
+-- Al guardar una ficha se normaliza el nombre y el correo. El archivo queda sujeto al estado de sus expedientes.
 create function lexdesk_private.guard_client()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
@@ -241,6 +247,7 @@ $$;
 create trigger clients_guard before insert or update on public.clients
 for each row execute function lexdesk_private.guard_client();
 
+-- La base genera la referencia al dar de alta y valida qué cambios se pueden hacer después.
 create function lexdesk_private.guard_case()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
@@ -341,6 +348,7 @@ $$;
 create trigger cases_guard before insert or update on public.cases
 for each row execute function lexdesk_private.guard_case();
 
+-- La base aplica las reglas que relacionan el documento con su cliente y, cuando existe, su expediente.
 create function lexdesk_private.guard_document()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
@@ -526,6 +534,7 @@ with check (user_id = (select auth.uid()) and exists (
   select 1 from public.memberships m where m.user_id = (select auth.uid()) and m.active
 ));
 
+-- Las políticas por fila limitan el acceso a los datos del despacho del que el usuario es miembro.
 create policy clients_read on public.clients for select to authenticated
 using (lexdesk_private.is_member(org_id));
 create policy clients_insert on public.clients for insert to authenticated
@@ -560,6 +569,7 @@ using (lexdesk_private.is_admin(org_id));
 -- No DELETE policies or grants. No client-side role changes or organization creation.
 -- Private storage; users may upload only to an existing reservation they own.
 -- The bucket restriction is an additional check; file-content validation belongs to backend.
+-- El contenedor privado acepta los formatos y el tamaño que se indican aquí. La reserva vincula la carga con un documento.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('legal-documents', 'legal-documents', false, 10485760, array['application/pdf','text/plain']);
 

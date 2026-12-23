@@ -3,8 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
+// Una sesión válida se convierte en un contexto de trabajo cuando tiene perfil y un despacho activo.
 export async function readWorkspace(supabase: ServerClient) {
-  // Check with the Auth server; do not authorize from a decoded cookie alone.
+  // Consultamos al servidor de autenticación para comprobar que la sesión sigue siendo válida.
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return null;
 
@@ -15,11 +16,11 @@ export async function readWorkspace(supabase: ServerClient) {
     .eq("active", true)
     .limit(2);
 
-  // The first demo supports exactly one active workspace per account.
-  // Don't select an arbitrary organization if there are multiple.
+  // Cada cuenta de la demo debe tener exactamente un despacho activo para poder entrar.
   if (membershipError || memberships?.length !== 1) return null;
 
   const membership = memberships[0];
+  // El perfil aporta el nombre del usuario y la organización aporta el nombre que se muestra en el menú lateral.
   const [profile, organization] = await Promise.all([
     supabase.from("profiles").select("display_name").eq("user_id", user.id).maybeSingle(),
     supabase.from("organizations").select("id, name").eq("id", membership.org_id).maybeSingle(),
@@ -39,8 +40,7 @@ export async function readWorkspace(supabase: ServerClient) {
   };
 }
 
-// Call this again in future protected pages, server actions and route handlers.
-// RLS remains active for every database operation.
+// Las páginas y acciones protegidas comparten esta comprobación de acceso al despacho.
 export async function requireWorkspace() {
   const supabase = await createClient();
   const workspace = await readWorkspace(supabase);

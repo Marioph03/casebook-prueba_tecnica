@@ -11,6 +11,7 @@ export type CaseActionState = {
   fields?: Record<string, string[] | undefined>;
 };
 
+// El servidor valida los datos jurídicos admitidos antes de construir la operación de escritura.
 const schema = z.object({
   client_id: z.string().uuid("Selecciona un cliente válido"),
 
@@ -47,6 +48,7 @@ const versionSchema = z.coerce
   .int()
   .min(1);
 
+// La apertura se compara con el día de Madrid para que el resultado no dependa de la zona horaria del servidor.
 function todayInMadrid() {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Madrid",
@@ -61,6 +63,7 @@ function todayInMadrid() {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
+// Guardar cubre el alta y la edición. Solo la edición necesita el identificador y la versión de un expediente previo.
 export async function saveCase(
   _state: CaseActionState,
   form: FormData
@@ -130,6 +133,7 @@ export async function saveCase(
     opened_on: data.opened_on,
   };
 
+  // La edición comprueba de nuevo el estado, el cliente vinculado y la versión, aunque el formulario ya estuviera abierto.
   if (idValue && versionValue !== null) {
     const { data: existing, error: existingError } =
       await supabase
@@ -163,6 +167,7 @@ export async function saveCase(
       };
     }
 
+    // Si alguien archiva, cierra o modifica el expediente entre la lectura y la escritura, esta consulta deja de encontrarlo.
     const { data: updated, error } = await supabase
       .from("cases")
       .update(payload)
@@ -185,9 +190,11 @@ export async function saveCase(
     revalidatePath(`/expedientes/${idValue}/editar`);
     revalidatePath(`/clientes/${data.client_id}`);
 
-    redirect("/expedientes");
+    revalidatePath(`/expedientes/${idValue}`);
+    redirect(`/expedientes/${idValue}`);
   }
 
+  // Para dar de alta un expediente, el cliente debe pertenecer al mismo despacho y seguir disponible.
   const { data: client, error: clientError } =
     await supabase
       .from("clients")
@@ -203,6 +210,7 @@ export async function saveCase(
     };
   }
 
+  // El expediente queda asignado a quien lo crea. La base genera la referencia y aplica las reglas del alta.
   const { data: created, error } = await supabase
     .from("cases")
     .insert({
@@ -222,7 +230,9 @@ export async function saveCase(
 
   revalidatePath("/");
   revalidatePath("/expedientes");
+  // La ficha del cliente también muestra expedientes y debe reflejar el alta.
   revalidatePath(`/clientes/${data.client_id}`);
 
-  redirect("/expedientes");
+  revalidatePath(`/expedientes/${idValue}`);
+  redirect(`/expedientes/${created.id}`);
 }

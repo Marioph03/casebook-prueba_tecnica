@@ -4,7 +4,9 @@ import { Archive, ArchiveRestore } from "lucide-react";
 import { secondaryClass } from "@/components/workspace/ui";
 import { setClientArchive, type ClientActionState } from "../actions";
 const initialState:ClientActionState={error:null};
+// Pide confirmación antes de archivar o restaurar. La versión enviada permite comprobar si la ficha cambió desde que se abrió.
 export function ArchiveAction({id,version,archived}:{id:string;version:number;archived:boolean}){
+  // Mientras el servidor guarda el cambio, se desactiva el botón para evitar otro envío.
   const [state,action,pending]=useActionState(setClientArchive,initialState);
   return <div><form action={action} onSubmit={e=>{if(!window.confirm(archived?"¿Restaurar este cliente?":"¿Archivar este cliente? No se eliminarán sus datos.")) e.preventDefault();}}>
     <input type="hidden" name="id" value={id}/><input type="hidden" name="version" value={version}/><input type="hidden" name="archive" value={archived?"no":"yes"}/>

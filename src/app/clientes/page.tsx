@@ -7,6 +7,7 @@ import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { ClientStatusBadge, EmptyState, Heading, inputClass, LoadState, panelClass, primaryClass, secondaryClass } from "@/components/workspace/ui";
 
 type Query = Record<string,string|string[]|undefined>;
+// Cada filtro espera un solo valor de la URL. Los parámetros repetidos se tratan como vacíos.
 const one = (value:string|string[]|undefined) => typeof value==="string"?value:"";
 
 async function ClientsContent({searchParams}:{searchParams:Promise<Query>}) {
@@ -18,11 +19,13 @@ async function ClientsContent({searchParams}:{searchParams:Promise<Query>}) {
   const archived=one(query.archived)==="yes";
   const sort=one(query.sort)==="updated"?"updated":"name";
   const page=Math.min(100000,Math.max(1,Math.floor(Number(one(query.page))||1)));
+  // La base devuelve los clientes de la página y el total con los mismos filtros y permisos.
   const {data,error}=await supabase.rpc("search_clients",{p_org_id:workspace.orgId,p_query:q,p_type:type||null,p_status:status||null,p_archived:archived,p_page:page,p_sort:sort});
   const result=data as {rows:ClientListRow[];total:number}|null;
   const clients=result?.rows??[];
   const total=result?.total??0;
   const pages=Math.max(1,Math.ceil(total/25));
+  // Los enlaces de paginación conservan la búsqueda, los filtros y el orden elegidos.
   const pageLink=(next:number)=>"/clientes?"+new URLSearchParams({q,type,status,archived:archived?"yes":"no",sort,page:String(next)}).toString();
 
   return <WorkspaceShell workspace={workspace}>
@@ -44,4 +47,5 @@ async function ClientsContent({searchParams}:{searchParams:Promise<Query>}) {
     </div>
   </WorkspaceShell>;
 }
+// El contenido se carga en el servidor con la sesión del despacho y los filtros de la URL.
 export default function ClientsPage({searchParams}:{searchParams:Promise<Query>}) {return <Suspense fallback={<LoadState/>}><ClientsContent searchParams={searchParams}/></Suspense>;}

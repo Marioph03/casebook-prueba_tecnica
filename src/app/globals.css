@@ -1,9 +1,11 @@
+/* Tailwind genera las utilidades que usan las pantallas. Los otros estilos aportan animaciones y componentes base. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* Estas variables conectan las utilidades de color, tipografía y bordes con los valores del tema. */
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -47,6 +49,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* La paleta clara aporta los valores iniciales cuando no se aplica un tema distinto. */
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -82,6 +85,7 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* La variante oscura sustituye los mismos valores cuando un contenedor tiene la clase dark. */
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -116,6 +120,7 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Los valores comunes se aplican antes de las clases que personalizan cada pantalla. */
 @layer base {
   * {
     @apply border-border outline-ring/50;

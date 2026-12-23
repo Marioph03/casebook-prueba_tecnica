@@ -32,6 +32,7 @@ const initialState: CaseActionState = {
   error: null,
 };
 
+// El mismo formulario registra un asunto nuevo o edita uno existente cuando recibe los datos iniciales.
 export function CaseForm({
   clients,
   initial,
@@ -48,6 +49,7 @@ export function CaseForm({
   const sectionClass =
     "mb-5 text-lg font-semibold text-[#182b25]";
 
+  // Cada campo muestra el primer mensaje de validación que ha devuelto el servidor.
   function fieldError(name: string) {
     const message = state.fields?.[name]?.[0];
 
@@ -58,6 +60,7 @@ export function CaseForm({
     ) : null;
   }
 
+  // La información procesal comparte una estructura de campo. Cada entrada aporta su nombre, etiqueta y longitud máxima.
   const fields = [
     {
       name: "subject",
@@ -325,7 +328,11 @@ export function CaseForm({
 
       <div className="flex flex-wrap justify-end gap-3">
         <Link
-          href="/expedientes"
+          href={
+            initial
+            ? `/expedientes/${initial.id}`
+            : "/expedientes"
+          }
           className={secondaryClass}
         >
           Cancelar

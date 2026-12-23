@@ -10,6 +10,7 @@ type Props = {
   workspace: { name: string; organizationName: string; role: "admin" | "lawyer" };
   children: ReactNode;
 };
+// Un solo listado define los destinos y los iconos del menú que comparten las pantallas privadas.
 const items = [
   {
     href: "/",
@@ -28,7 +29,9 @@ const items = [
   },
 ];
 
+// La estructura común coloca el menú, el despacho y la sesión alrededor del contenido de cada página.
 export function WorkspaceShell({ workspace, children }: Props) {
+  // La ruta actual permite mantener destacada una sección también en sus páginas de detalle y edición.
   const pathname = usePathname();
   return (
     <div style={{ fontFamily: 'var(--font-geist-sans, Arial), Helvetica, sans-serif' }} className="min-h-screen bg-[#f7f8f5] text-[#182b25] md:grid md:grid-cols-[244px_minmax(0,1fr)]">

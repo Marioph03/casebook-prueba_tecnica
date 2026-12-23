@@ -23,12 +23,14 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
+// Carga el expediente del despacho y decide si puede mostrar el formulario de edición.
 async function Content({ params }: Props) {
   const { supabase, workspace } =
     await requireWorkspace();
 
   const { id } = await params;
 
+  // Un identificador mal formado sigue la misma ruta de página no encontrada que un expediente inexistente.
   if (!z.string().uuid().safeParse(id).success) {
     notFound();
   }
@@ -65,6 +67,7 @@ async function Content({ params }: Props) {
     notFound();
   }
 
+  // Se recupera el cliente ya vinculado para conservar esa relación al editar el expediente.
   const { data: client, error: clientError } =
     await supabase
       .from("clients")

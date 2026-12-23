@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   description: "Accede al espacio de trabajo de tu despacho.",
 };
 
+// La página presenta el acceso a LexDesk. El formulario se ocupa del envío y de mostrar la respuesta del servidor.
 export default function LoginPage() {
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-neutral-950 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">

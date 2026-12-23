@@ -1,3 +1,4 @@
+// Las pantallas comparten estos estados con la base y los presentan con una etiqueta y un color.
 export type CaseStatus =
   | "open"
   | "in_progress"
@@ -18,6 +19,7 @@ export const caseStatusColors: Record<CaseStatus, string> = {
   closed: "bg-neutral-100 text-neutral-700",
 };
 
+// La tabla pide solo los datos que necesita para mostrar y enlazar cada expediente.
 export interface CaseListRow {
   id: string;
   reference: string;
@@ -29,6 +31,7 @@ export interface CaseListRow {
   client_id: string;
 }
 
+// La apertura es una fecha sin hora. Formatearla en UTC mantiene el día almacenado.
 export function formatCaseDate(value: string): string {
   return new Intl.DateTimeFormat("es-ES", {
     dateStyle: "medium",
@@ -36,6 +39,7 @@ export function formatCaseDate(value: string): string {
   }).format(new Date(value));
 }
 
+// Las claves son las que se guardan en la base. El selector muestra sus nombres en español.
 export const jurisdictionLabels = {
   civil: "Civil",
   labor: "Laboral",
@@ -48,6 +52,7 @@ export const jurisdictionLabels = {
 
 export type Jurisdiction = keyof typeof jurisdictionLabels;
 
+// La edición añade el identificador y la versión a los campos que se pueden rellenar en el formulario.
 export interface CaseFormData {
   id: string;
   version: number;
@@ -67,4 +72,29 @@ export interface CaseFormData {
 export interface CaseClientOption {
   id: string;
   name: string;
+}
+
+export const caseTransitions: Record<CaseStatus, CaseStatus[]> = {
+  open: ["in_progress", "on_hold", "closed"],
+  in_progress: ["on_hold", "closed"],
+  on_hold: ["in_progress", "closed"],
+  closed: ["in_progress"],
+};
+
+export interface CaseDetail extends CaseFormData {
+  reference: string;
+  status: CaseStatus;
+  assigned_to: string | null;
+  closed_on: string | null;
+  archived_at: string | null;
+  transition_reason: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export function requiresTransitionReason(
+  current: CaseStatus,
+  next: CaseStatus
+): boolean {
+  return current === "closed" || next === "closed";
 }

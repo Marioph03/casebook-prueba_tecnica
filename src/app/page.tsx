@@ -6,15 +6,18 @@ import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { ClientStatusBadge, EmptyState, Heading, LoadState, panelClass, primaryClass } from "@/components/workspace/ui";
 import { type ClientStatus, shortDate } from "@/lib/clients/model";
 
+// El panel inicial reúne las cifras y los clientes recientes del despacho de la sesión.
 async function HomeContent() {
   const { supabase, workspace } = await requireWorkspace();
   const org = workspace.orgId;
+  // Las consultas son independientes. Al lanzarlas juntas, el panel espera una sola ronda de datos.
   const [customers, cases, files, recent] = await Promise.all([
     supabase.from("clients").select("id", { count: "exact", head: true }).eq("org_id",org).eq("status","active").is("archived_at",null),
     supabase.from("cases").select("id", { count: "exact", head: true }).eq("org_id",org).neq("status","closed").is("archived_at",null),
     supabase.from("documents").select("id", { count: "exact", head: true }).eq("org_id",org).eq("storage_status","stored").is("archived_at",null),
     supabase.from("clients").select("id,name,status,updated_at").eq("org_id",org).is("archived_at",null).order("updated_at",{ascending:false}).limit(5),
   ]);
+  // Si falla una consulta, su tarjeta muestra un aviso. Un cero sigue indicando que no hay registros.
   const cards = [
     { label: "Clientes activos", count: customers.error ? null : customers.count, icon: UsersRound },
     { label: "Expedientes abiertos", count: cases.error ? null : cases.count, icon: FolderClosed },
@@ -39,4 +42,5 @@ async function HomeContent() {
     </section>
   </WorkspaceShell>;
 }
+// Next.js muestra la espera mientras el servidor carga los datos de este usuario.
 export default function Home(){ return <Suspense fallback={<LoadState/>}><HomeContent/></Suspense>; }

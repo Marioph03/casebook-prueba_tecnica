@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Plus,
   Pencil,
+  Eye,
 } from "lucide-react";
 
 import { requireWorkspace } from "@/lib/auth/workspace";
@@ -34,6 +35,7 @@ type Query = Record<string, string | string[] | undefined>;
 
 const PAGE_SIZE = 25;
 
+// De la URL se toma un solo valor por filtro. Los parámetros repetidos se ignoran.
 const one = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : "";
 
@@ -63,6 +65,7 @@ async function CasesContent({
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
+  // La consulta parte siempre del despacho actual y añade después los filtros del listado.
   let query = supabase
     .from("cases")
     .select(
@@ -93,6 +96,7 @@ async function CasesContent({
     );
   }
 
+  // El identificador desempata los expedientes abiertos el mismo día y mantiene un orden estable entre páginas.
   const { data, error, count } = await query
     .order("opened_on", { ascending: false })
     .order("id", { ascending: false })
@@ -125,6 +129,7 @@ async function CasesContent({
 
   const hasError = Boolean(error || clientsResult.error);
 
+  // Al avanzar o retroceder se conservan el término de búsqueda, el estado y la vista de archivados.
   const pageLink = (next: number) =>
     "/expedientes?" +
     new URLSearchParams({
@@ -302,11 +307,21 @@ async function CasesContent({
                     className="hover:bg-[#f7f8f5]"
                   >
                     <td className="px-5 py-4 font-medium text-[#20563e]">
-                      {item.reference}
+                      <Link
+                        href={`/expedientes/${item.id}`}
+                        className="hover:underline"
+                      >
+                        {item.reference}
+                      </Link>
                     </td>
 
                     <td className="px-5 py-4 font-medium">
-                      {item.title}
+                      <Link
+                        href={`/expedientes/${item.id}`}
+                        className="text-[#20563e] hover:underline"
+                      >
+                        {item.title}
+                      </Link>
                     </td>
 
                     <td className="px-5 py-4">
@@ -330,15 +345,29 @@ async function CasesContent({
                     </td>
 
                     <td className="px-5 py-4 text-right">
-                      {!item.archived_at && item.status !== "closed" && (
+                      <div className="flex items-center justify-end gap-2">
                         <Link
-                          href={`/expedientes/${item.id}/editar`}
+                          href={`/expedientes/${item.id}`}
+                          title="Ver expediente"
+                          aria-label={`Ver expediente ${item.reference}`}
                           className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[#20563e] hover:bg-emerald-50"
                         >
-                          <Pencil size={15} />
-                          Editar
+                          <Eye size={16} />
+                          Ver
                         </Link>
-                      )}
+
+                        {!item.archived_at && item.status !== "closed" && (
+                          <Link
+                            href={`/expedientes/${item.id}/editar`}
+                            title="Editar expediente"
+                            aria-label={`Editar expediente ${item.reference}`}
+                            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[#20563e] hover:bg-emerald-50"
+                          >
+                            <Pencil size={15} />
+                            Editar
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -381,6 +410,7 @@ async function CasesContent({
   );
 }
 
+// La tabla se carga en el servidor. El estado de espera se muestra mientras llegan los datos del despacho.
 export default function CasesPage({
   searchParams,
 }: {
