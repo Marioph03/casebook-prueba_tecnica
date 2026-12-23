@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, LayoutDashboard, LogOut, UsersRound } from "lucide-react";
+import {BookOpen,LayoutDashboard,LogOut,UsersRound,BriefcaseBusiness,} from "lucide-react";
 import { logout } from "@/app/login/actions";
 import type { ReactNode } from "react";
 
@@ -11,8 +11,21 @@ type Props = {
   children: ReactNode;
 };
 const items = [
-  { href: "/", label: "Inicio", icon: LayoutDashboard },
-  { href: "/clientes", label: "Clientes", icon: UsersRound },
+  {
+    href: "/",
+    label: "Inicio",
+    icon: LayoutDashboard,
+  },
+  {
+    href: "/clientes",
+    label: "Clientes",
+    icon: UsersRound,
+  },
+  {
+    href: "/expedientes",
+    label: "Expedientes",
+    icon: BriefcaseBusiness,
+  },
 ];
 
 export function WorkspaceShell({ workspace, children }: Props) {
