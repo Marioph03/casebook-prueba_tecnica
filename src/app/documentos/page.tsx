@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Plus,
 } from "lucide-react";
 
 import { requireWorkspace, type WorkspaceContext } from "@/lib/auth/workspace";
@@ -319,9 +320,13 @@ async function DocumentResults({ searchParams, supabase, workspace }: Props & Wo
           href={
             q || category || status || archived || total
               ? "/documentos"
-              : undefined
+              : "/documentos/nuevo"
           }
-          action="Volver al listado"
+          action={
+            q || category || status || archived || total
+              ? "Volver al listado"
+              : "Subir primer documento"
+          }
         />
       ) : (
         <div className="overflow-x-auto">
@@ -610,7 +615,16 @@ async function DocumentsContent({ searchParams }: Props) {
       <Heading
         title="Documentos"
         description="Gestiona y organiza la documentación jurídica de tu despacho."
-      />
+      >
+        <Link
+          href="/documentos/nuevo"
+          className={primaryClass}
+        >
+          <Plus size={18} />
+
+          Nuevo documento
+        </Link>
+      </Heading>
       <Suspense fallback={<div className="mb-6"><PanelLoadState /></div>}>
         <DocumentMetrics {...context} />
       </Suspense>
