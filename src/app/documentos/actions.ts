@@ -7,9 +7,12 @@ import { requireWorkspace } from "@/lib/auth/workspace";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
+
+
 import {
   MAX_DOCUMENT_SIZE,
   ALLOWED_MIME_TYPES,
+  getDocumentFilename,
 } from "@/lib/documents/model";
 
 import {
@@ -389,4 +392,224 @@ export async function failDocumentUpload(
   }
 
   revalidatePath("/documentos");
+}
+
+const metadataSchema = z.object({
+  display_name: z.string().trim().min(1).max(180),
+
+  category: z.enum([
+    "contract",
+    "communication",
+    "identification",
+    "ruling",
+    "pleading",
+    "evidence",
+    "other",
+  ]),
+
+  description: z.string().trim().max(2000),
+
+  document_date: z.iso.date().nullable(),
+
+  version: z.number().int().positive(),
+});
+
+type MutationResult =
+  | { success: true }
+  | { success: false; error: string };
+
+type FileAccessResult =
+  | {
+      success: true;
+      url: string;
+      expiresAt: number;
+    }
+  | {
+      success: false;
+      error: string;
+    };
+
+export async function getDocumentFileUrl(
+  id: string,
+  download = false
+): Promise<FileAccessResult> {
+  const { supabase, workspace } =
+    await requireWorkspace();
+
+  if (
+    !z.string().uuid().safeParse(id).success ||
+    typeof download !== "boolean"
+  ) {
+    return {
+      success: false,
+      error: "Solicitud no válida.",
+    };
+  }
+
+  const { data: document, error } = await supabase
+    .from("documents")
+    .select(`
+      id,
+      display_name,
+      storage_key,
+      storage_status,
+      mime_type
+    `)
+    .eq("org_id", workspace.orgId)
+    .eq("id", id)
+    .eq("storage_status", "stored")
+    .maybeSingle();
+
+  if (error || !document) {
+    return {
+      success: false,
+      error: "El documento no está disponible.",
+    };
+  }
+
+  const filename = getDocumentFilename(
+    document.display_name,
+    document.mime_type
+  );
+
+  const expiresIn = 300;
+
+  const { data, error: signedError } =
+    await supabase.storage
+      .from(BUCKET)
+      .createSignedUrl(
+        document.storage_key,
+        expiresIn,
+        download
+          ? { download: filename }
+          : undefined
+      );
+
+  if (signedError || !data?.signedUrl) {
+    return {
+      success: false,
+      error: "No se pudo acceder al archivo.",
+    };
+  }
+
+  return {
+    success: true,
+    url: data.signedUrl,
+    expiresAt: Date.now() + expiresIn * 1000,
+  };
+}
+
+export async function updateDocumentMetadata(
+  id: string,
+  input: unknown
+): Promise<MutationResult> {
+  const { supabase, workspace } =
+    await requireWorkspace();
+
+  const parsed = metadataSchema.safeParse(input);
+
+  if (
+    !z.string().uuid().safeParse(id).success ||
+    !parsed.success
+  ) {
+    return {
+      success: false,
+      error: "Revisa los datos introducidos.",
+    };
+  }
+
+  const { version, ...metadata } = parsed.data;
+
+  const { data, error } = await supabase
+    .from("documents")
+    .update({
+      display_name: metadata.display_name,
+      category: metadata.category,
+      description: metadata.description || null,
+      document_date: metadata.document_date,
+    })
+    .eq("id", id)
+    .eq("org_id", workspace.orgId)
+    .eq("version", version)
+    .eq("storage_status", "stored")
+    .is("archived_at", null)
+    .select("id, client_id, case_id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return {
+      success: false,
+      error:
+        "No se pudo actualizar el documento. Puede haber sido modificado o archivado por otro usuario. Recarga la página.",
+    };
+  }
+
+  revalidatePath("/documentos");
+  revalidatePath(`/documentos/${id}`);
+  revalidatePath(`/clientes/${data.client_id}`);
+
+  if (data.case_id) {
+    revalidatePath(`/expedientes/${data.case_id}`);
+  }
+
+  return { success: true };
+}
+
+export async function setDocumentArchived(
+  id: string,
+  archive: boolean,
+  version: number
+): Promise<MutationResult> {
+  const { supabase, workspace } =
+    await requireWorkspace();
+
+  if (
+    !z.string().uuid().safeParse(id).success ||
+    typeof archive !== "boolean" ||
+    !z.number().int().positive().safeParse(version).success
+  ) {
+    return {
+      success: false,
+      error: "Solicitud no válida.",
+    };
+  }
+
+  let query = supabase
+    .from("documents")
+    .update({
+      archived_at: archive
+        ? new Date().toISOString()
+        : null,
+    })
+    .eq("id", id)
+    .eq("org_id", workspace.orgId)
+    .eq("version", version)
+    .eq("storage_status", "stored");
+
+  query = archive
+    ? query.is("archived_at", null)
+    : query.not("archived_at", "is", null);
+
+  const { data, error } = await query
+    .select("id, client_id, case_id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return {
+      success: false,
+      error:
+        "No se pudo cambiar el estado del documento. Recarga la página e inténtalo de nuevo.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/documentos");
+  revalidatePath(`/documentos/${id}`);
+  revalidatePath(`/clientes/${data.client_id}`);
+
+  if (data.case_id) {
+    revalidatePath(`/expedientes/${data.case_id}`);
+  }
+
+  return { success: true };
 }

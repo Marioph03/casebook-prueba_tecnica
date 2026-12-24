@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
+  Eye,
 } from "lucide-react";
 
 import { requireWorkspace, type WorkspaceContext } from "@/lib/auth/workspace";
@@ -356,6 +357,10 @@ async function DocumentResults({ searchParams, supabase, workspace }: Props & Wo
                 <th className="px-5 py-3">
                   Incorporado
                 </th>
+
+                <th className="px-5 py-3 text-right">
+                  Acciones
+                </th>
               </tr>
             </thead>
 
@@ -386,12 +391,13 @@ async function DocumentResults({ searchParams, supabase, workspace }: Props & Wo
                         </div>
 
                         <div className="min-w-0">
-                          <p
-                            className="max-w-[260px] truncate font-medium"
+                          <Link
+                            href={`/documentos/${document.id}`}
+                            className="block max-w-[260px] truncate font-medium text-[#20563e] hover:underline"
                             title={document.display_name}
                           >
                             {document.display_name}
-                          </p>
+                          </Link>
 
                           <p className="mt-1 text-xs text-[#63756b]">
                             {isPdf ? "PDF" : "TXT"}
@@ -467,6 +473,17 @@ async function DocumentResults({ searchParams, supabase, workspace }: Props & Wo
                       {formatDocumentDate(
                         document.created_at
                       )}
+                    </td>
+
+                    <td className="px-5 py-4 text-right">
+                      <Link
+                        href={`/documentos/${document.id}`}
+                        title="Ver documento"
+                        aria-label={`Ver ${document.display_name}`}
+                        className="inline-flex items-center justify-center rounded-lg border border-[#dce4da] p-2 text-[#20563e] hover:bg-[#f0f4ee]"
+                      >
+                        <Eye size={18} />
+                      </Link>
                     </td>
                   </tr>
                 );

@@ -1,0 +1,273 @@
+"use client";
+
+import { useState } from "react";
+
+import {
+  FileText,
+  Eye,
+  Download,
+  RefreshCw,
+  ExternalLink,
+  LoaderCircle,
+  AlertCircle,
+  LockKeyhole,
+} from "lucide-react";
+
+import { getDocumentFileUrl } from "../actions";
+
+import {
+  panelClass,
+  primaryClass,
+  secondaryClass,
+} from "@/components/workspace/ui";
+
+interface Props {
+  id: string;
+  name: string;
+  mimeType: string;
+  available: boolean;
+}
+
+export function DocumentViewer({
+  id,
+  name,
+  mimeType,
+  available,
+}: Props) {
+  const [url, setUrl] = useState<string | null>(null);
+
+  const [text, setText] = useState<string | null>(null);
+
+  const [busy, setBusy] = useState(false);
+
+  const [error, setError] = useState<string | null>(null);
+
+  const [expiresAt, setExpiresAt] =
+    useState<number | null>(null);
+
+  const isPdf = mimeType === "application/pdf";
+
+  const hasPreview = Boolean(url) || text !== null;
+
+  async function loadPreview() {
+    if (busy) return;
+
+    setBusy(true);
+    setError(null);
+    setUrl(null);
+    setText(null);
+
+    try {
+      const result = await getDocumentFileUrl(id);
+
+      if (!result.success) {
+        setError(result.error);
+        return;
+      }
+
+      if (isPdf) {
+        setUrl(result.url);
+      } else {
+        const response = await fetch(result.url, {
+          cache: "no-store",
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+        });
+
+        if (!response.ok) {
+          throw new Error("Error de lectura");
+        }
+
+        setText(await response.text());
+      }
+
+      setExpiresAt(result.expiresAt);
+    } catch {
+      setError(
+        "No se pudo cargar la vista previa del documento."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function downloadFile() {
+    if (busy) return;
+
+    setBusy(true);
+    setError(null);
+
+    try {
+      const result = await getDocumentFileUrl(id, true);
+
+      if (!result.success) {
+        setError(result.error);
+        return;
+      }
+
+      const link = document.createElement("a");
+
+      link.href = result.url;
+      link.rel = "noopener noreferrer";
+      link.referrerPolicy = "no-referrer";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch {
+      setError("No se pudo descargar el documento.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className={panelClass + " overflow-hidden"}>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e0e6df] p-5">
+        <div>
+          <h2 className="font-semibold">
+            Vista previa
+          </h2>
+
+          <p className="mt-1 text-xs text-[#63756b]">
+            {isPdf ? "Documento PDF" : "Documento de texto"}
+          </p>
+        </div>
+
+        {available && (
+          <div className="flex flex-wrap gap-2">
+            {hasPreview && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={loadPreview}
+                className={secondaryClass}
+                aria-label="Actualizar vista previa"
+              >
+                <RefreshCw size={16} />
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={busy}
+              onClick={downloadFile}
+              className={secondaryClass}
+            >
+              <Download size={17} />
+              Descargar
+            </button>
+          </div>
+        )}
+      </header>
+
+      {error && (
+        <div
+          role="alert"
+          className="m-4 flex gap-2 rounded-lg bg-red-50 p-4 text-sm text-red-700"
+        >
+          <AlertCircle size={18} className="shrink-0" />
+          {error}
+        </div>
+      )}
+
+      {!available ? (
+        <div className="flex min-h-80 flex-col items-center justify-center p-8 text-center">
+          <LockKeyhole
+            size={40}
+            className="mb-4 text-[#63756b]"
+          />
+
+          <h3 className="font-semibold">
+            Archivo no disponible
+          </h3>
+
+          <p className="mt-2 text-sm text-[#63756b]">
+            El documento todavía no ha sido almacenado
+            y verificado correctamente.
+          </p>
+        </div>
+      ) : busy && !hasPreview ? (
+        <div
+          role="status"
+          className="flex min-h-80 items-center justify-center gap-3 text-sm text-[#63756b]"
+        >
+          <LoaderCircle
+            size={24}
+            className="animate-spin"
+          />
+
+          Cargando documento...
+        </div>
+      ) : !hasPreview ? (
+        <div className="flex min-h-96 flex-col items-center justify-center bg-[#f7f8f5] p-8 text-center">
+          <div className="mb-5 grid size-20 place-items-center rounded-2xl bg-white text-[#20563e] shadow-sm">
+            <FileText size={40} />
+          </div>
+
+          <h3 className="max-w-md break-all font-semibold">
+            {name}
+          </h3>
+
+          <p className="mt-2 text-sm text-[#63756b]">
+            Abre el archivo para consultar su contenido.
+          </p>
+
+          <button
+            type="button"
+            onClick={loadPreview}
+            disabled={busy}
+            className={primaryClass + " mt-6"}
+          >
+            <Eye size={18} />
+            Abrir documento
+          </button>
+        </div>
+      ) : isPdf && url ? (
+        <div>
+          <iframe
+            src={url}
+            title={`Vista previa de ${name}`}
+            referrerPolicy="no-referrer"
+            className="h-[720px] w-full border-0 bg-neutral-100"
+          />
+
+          <div className="border-t border-[#e0e6df] p-3">
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+              className="inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"
+            >
+              <ExternalLink size={16} />
+              Abrir en una pestaña nueva
+            </a>
+          </div>
+        </div>
+      ) : (
+        <pre className="max-h-[720px] min-h-96 overflow-auto whitespace-pre-wrap break-words bg-[#f7f8f5] p-6 font-mono text-sm leading-7 text-[#23372e]">
+          {text}
+        </pre>
+      )}
+
+      {expiresAt && (
+        <footer className="flex items-center gap-2 border-t border-[#e0e6df] p-4 text-xs text-[#63756b]">
+          <LockKeyhole size={14} />
+
+          Enlace temporal válido hasta las{" "}
+
+          {new Date(expiresAt).toLocaleTimeString(
+            "es-ES",
+            {
+              hour: "2-digit",
+              minute: "2-digit",
+            }
+          )}
+
+          . Puedes actualizarlo cuando lo necesites.
+        </footer>
+      )}
+    </section>
+  );
+}

@@ -79,3 +79,39 @@ export function formatDocumentDate(value: string): string {
     timeZone: "Europe/Madrid",
   }).format(new Date(value));
 }
+
+export interface DocumentDetail extends DocumentListRow {
+  org_id: string;
+  description: string | null;
+  sha256: string | null;
+  storage_key: string;
+  pages_processed: number;
+  pages_total: number | null;
+  reading_error: string | null;
+  created_by: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface DocumentMetadata {
+  display_name: string;
+  category: DocumentCategory;
+  description: string;
+  document_date: string | null;
+}
+
+export function getDocumentFilename(
+  name: string,
+  mimeType: string
+): string {
+  const extension =
+    mimeType === "application/pdf" ? ".pdf" : ".txt";
+
+  const safeName = name
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_")
+    .trim();
+
+  return safeName.toLowerCase().endsWith(extension)
+    ? safeName
+    : safeName + extension;
+}
