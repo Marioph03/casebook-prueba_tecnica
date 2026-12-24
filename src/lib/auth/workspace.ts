@@ -11,32 +11,30 @@ export async function readWorkspace(supabase: ServerClient) {
 
   const { data: memberships, error: membershipError } = await supabase
     .from("memberships")
-    .select("org_id, role")
+    .select("org_id, role, profile:profiles(display_name), organization:organizations(name)")
     .eq("user_id", user.id)
     .eq("active", true)
-    .limit(2);
+    .limit(2)
+    .overrideTypes<{
+      org_id: string;
+      role: "admin" | "lawyer";
+      profile: { display_name: string } | null;
+      organization: { name: string } | null;
+    }[], { merge: false }>();
 
   // Cada cuenta de la demo debe tener exactamente un despacho activo para poder entrar.
   if (membershipError || memberships?.length !== 1) return null;
 
-  const membership = memberships[0];
-  // El perfil aporta el nombre del usuario y la organización aporta el nombre que se muestra en el menú lateral.
-  const [profile, organization] = await Promise.all([
-    supabase.from("profiles").select("display_name").eq("user_id", user.id).maybeSingle(),
-    supabase.from("organizations").select("id, name").eq("id", membership.org_id).maybeSingle(),
-  ]);
-
-  if (profile.error || organization.error || !profile.data || !organization.data) {
-    return null;
-  }
+  const { org_id, role, profile, organization } = memberships[0];
+  if (!profile || !organization) return null;
 
   return {
     userId: user.id,
     email: user.email ?? "",
-    name: profile.data.display_name as string,
-    orgId: organization.data.id as string,
-    organizationName: organization.data.name as string,
-    role: membership.role as "admin" | "lawyer",
+    name: profile.display_name,
+    orgId: org_id,
+    organizationName: organization.name,
+    role,
   };
 }
 
@@ -47,3 +45,5 @@ export async function requireWorkspace() {
   if (!workspace) redirect("/login");
   return { supabase, workspace };
 }
+
+export type WorkspaceContext = Awaited<ReturnType<typeof requireWorkspace>>;

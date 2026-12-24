@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Form from "next/form";
 import Link from "next/link";
 import {
   BriefcaseBusiness,
@@ -10,7 +11,7 @@ import {
   Eye,
 } from "lucide-react";
 
-import { requireWorkspace } from "@/lib/auth/workspace";
+import { requireWorkspace, type WorkspaceContext } from "@/lib/auth/workspace";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { CaseStatusBadge } from "@/components/workspace/case-status-badge";
 
@@ -18,6 +19,7 @@ import {
   Heading,
   EmptyState,
   LoadState,
+  PanelLoadState,
   inputClass,
   panelClass,
   primaryClass,
@@ -39,12 +41,9 @@ const PAGE_SIZE = 25;
 const one = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : "";
 
-async function CasesContent({
-  searchParams,
-}: {
-  searchParams: Promise<Query>;
-}) {
-  const { workspace, supabase } = await requireWorkspace();
+type Props = { searchParams: Promise<Query> };
+
+async function CaseResults({ searchParams, workspace, supabase }: Props & WorkspaceContext) {
   const params = await searchParams;
 
   const q = one(params.q).trim().slice(0, 150);
@@ -69,7 +68,7 @@ async function CasesContent({
   let query = supabase
     .from("cases")
     .select(
-      "id, reference, title, jurisdiction, status, opened_on, archived_at, client_id",
+      "id, reference, title, jurisdiction, status, opened_on, archived_at, client_id, client:clients(name)",
       { count: "exact" }
     )
     .eq("org_id", workspace.orgId);
@@ -100,34 +99,14 @@ async function CasesContent({
   const { data, error, count } = await query
     .order("opened_on", { ascending: false })
     .order("id", { ascending: false })
-    .range(from, to);
+    .range(from, to)
+    .overrideTypes<(CaseListRow & { client: { name: string } | null })[], { merge: false }>();
 
-  const cases = (data ?? []) as CaseListRow[];
+  const cases = data ?? [];
   const total = count ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  // Recuperamos los nombres de los clientes de esta página
-  // mediante una sola consulta, evitando el problema N+1.
-  const clientIds = [
-    ...new Set(cases.map((item) => item.client_id)),
-  ];
-
-  const clientsResult = clientIds.length
-    ? await supabase
-        .from("clients")
-        .select("id, name")
-        .eq("org_id", workspace.orgId)
-        .in("id", clientIds)
-    : { data: [], error: null };
-
-  const clients = new Map(
-    (clientsResult.data ?? []).map((client) => [
-      client.id,
-      client.name,
-    ])
-  );
-
-  const hasError = Boolean(error || clientsResult.error);
+  const hasError = Boolean(error);
 
   // Al avanzar o retroceder se conservan el término de búsqueda, el estado y la vista de archivados.
   const pageLink = (next: number) =>
@@ -140,20 +119,7 @@ async function CasesContent({
     }).toString();
 
   return (
-    <WorkspaceShell workspace={workspace}>
-      <Heading
-        title="Expedientes"
-        description="Organiza y supervisa los asuntos jurídicos de tu despacho."
-      >
-        <Link
-          href="/expedientes/nuevo"
-          className={primaryClass}
-        >
-          <Plus size={18} />
-          Nuevo expediente
-        </Link>
-      </Heading>
-
+    <>
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         <div className={panelClass + " flex items-center gap-4 p-5"}>
           <div className="grid size-12 place-items-center rounded-xl bg-emerald-50 text-emerald-800">
@@ -173,8 +139,8 @@ async function CasesContent({
       </div>
 
       <div className={panelClass}>
-        <form
-          method="get"
+        <Form
+          key={JSON.stringify([q, status, archived])}
           action="/expedientes"
           className="flex flex-wrap items-end gap-3 border-b border-[#e0e6df] p-4"
         >
@@ -260,7 +226,7 @@ async function CasesContent({
               Limpiar
             </Link>
           )}
-        </form>
+        </Form>
 
         {hasError ? (
           <p role="alert" className="p-6 text-sm text-red-700">
@@ -329,7 +295,7 @@ async function CasesContent({
                         href={`/clientes/${item.client_id}`}
                         className="text-[#20563e] hover:underline"
                       >
-                        {clients.get(item.client_id) ?? "—"}
+                        {item.client?.name ?? "—"}
                       </Link>
                     </td>
 
@@ -406,6 +372,26 @@ async function CasesContent({
           </div>
         )}
       </div>
+    </>
+  );
+}
+
+async function CasesContent({ searchParams }: Props) {
+  const context = await requireWorkspace();
+  return (
+    <WorkspaceShell workspace={context.workspace}>
+      <Heading
+        title="Expedientes"
+        description="Organiza y supervisa los asuntos jurídicos de tu despacho."
+      >
+        <Link href="/expedientes/nuevo" className={primaryClass}>
+          <Plus size={18} />
+          Nuevo expediente
+        </Link>
+      </Heading>
+      <Suspense fallback={<PanelLoadState />}>
+        <CaseResults {...context} searchParams={searchParams} />
+      </Suspense>
     </WorkspaceShell>
   );
 }

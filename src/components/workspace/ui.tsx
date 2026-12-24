@@ -27,3 +27,7 @@ export function EmptyState({ title, text, href, action }: { title: string; text?
 }
 // El estado de carga se anuncia como mensaje de estado mientras el servidor prepara el contenido.
 export function LoadState() { return <main role="status" className="min-h-screen bg-[#f7f8f5] p-8 text-sm text-neutral-600">Cargando…</main>; }
+
+export function PanelLoadState() {
+  return <div role="status" className={panelClass + " p-6 text-sm text-[#63756b]"}>Cargando…</div>;
+}

@@ -14,15 +14,15 @@ async function Content({params}:{params:Promise<{id:string}>}){
   const {workspace,supabase}=await requireWorkspace();
   const {id}=await params;
   if(!z.string().uuid().safeParse(id).success) notFound();
-  const {data,error}=await supabase.from("clients").select("*").eq("id",id).eq("org_id",workspace.orgId).maybeSingle();
-  if(error) throw new Error("No se pudo cargar el cliente");
-  if(!data) notFound();
-  const client=data as Client;
-  // Los expedientes y documentos se consultan en paralelo. Solo se muestran documentos cuyo archivo ya está guardado.
-  const [cases,docs]=await Promise.all([
+  // Las tres consultas son independientes y aplican los permisos del mismo despacho.
+  const [clientResult,cases,docs]=await Promise.all([
+    supabase.from("clients").select("*").eq("id",id).eq("org_id",workspace.orgId).maybeSingle(),
     supabase.from("cases").select("id,reference,title,status,archived_at").eq("org_id",workspace.orgId).eq("client_id",id).order("updated_at",{ascending:false}).limit(25),
     supabase.from("documents").select("id,display_name,case_id,archived_at").eq("org_id",workspace.orgId).eq("client_id",id).eq("storage_status","stored").order("created_at",{ascending:false}).limit(25),
   ]);
+  if(clientResult.error) throw new Error("No se pudo cargar el cliente");
+  if(!clientResult.data) notFound();
+  const client=clientResult.data as Client;
   // La ficha agrupa los datos de contacto y las fechas para presentar todos los campos con el mismo formato.
   const fields=[["Tipo",clientTypeLabels[client.type]],["Correo",client.email],["Teléfono",client.phone],["Identificador ficticio",client.tax_id],["Ciudad",client.city],["Dirección",client.address],["Creado",shortDate(client.created_at)],["Actualizado",shortDate(client.updated_at)]];
   return <WorkspaceShell workspace={workspace}>

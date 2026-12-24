@@ -15,7 +15,7 @@ import {
   panelClass,
 } from "@/components/workspace/ui";
 
-import type { CaseFormData } from "@/lib/cases/model";
+import type { CaseClientOption, CaseFormData, CaseStatus } from "@/lib/cases/model";
 
 import { CaseForm } from "../../case-form";
 
@@ -53,11 +53,18 @@ async function Content({ params }: Props) {
       nig,
       opened_on,
       status,
-      archived_at
+      archived_at,
+      client:clients(id, name)
     `)
     .eq("org_id", workspace.orgId)
     .eq("id", id)
-    .maybeSingle();
+    .maybeSingle()
+    .overrideTypes<CaseFormData & {
+      reference: string;
+      status: CaseStatus;
+      archived_at: string | null;
+      client: CaseClientOption | null;
+    }, { merge: false }>();
 
   if (error) {
     throw new Error("No se pudo cargar el expediente.");
@@ -67,16 +74,8 @@ async function Content({ params }: Props) {
     notFound();
   }
 
-  // Se recupera el cliente ya vinculado para conservar esa relación al editar el expediente.
-  const { data: client, error: clientError } =
-    await supabase
-      .from("clients")
-      .select("id, name")
-      .eq("org_id", workspace.orgId)
-      .eq("id", item.client_id)
-      .maybeSingle();
-
-  if (clientError || !client) {
+  const { client } = item;
+  if (!client) {
     throw new Error("No se pudo cargar el cliente.");
   }
 
@@ -110,7 +109,7 @@ async function Content({ params }: Props) {
         </div>
       ) : (
         <CaseForm
-          initial={item as CaseFormData}
+          initial={item}
           clients={[client]}
           today={today}
         />

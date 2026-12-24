@@ -1,0 +1,634 @@
+import { Suspense } from "react";
+import Form from "next/form";
+import Link from "next/link";
+
+import {
+  FileText,
+  Files,
+  Search,
+  HardDrive,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+
+import { requireWorkspace, type WorkspaceContext } from "@/lib/auth/workspace";
+
+import { WorkspaceShell } from "@/components/workspace/workspace-shell";
+
+import {
+  Heading,
+  EmptyState,
+  LoadState,
+  PanelLoadState,
+  inputClass,
+  panelClass,
+  primaryClass,
+  secondaryClass,
+} from "@/components/workspace/ui";
+
+import {
+  DocumentStatusBadge,
+  ReadingStatusBadge,
+} from "@/components/workspace/document-status-badge";
+
+import {
+  documentCategoryLabels,
+  storageStatusLabels,
+  formatFileSize,
+  formatDocumentDate,
+  type DocumentCategory,
+  type DocumentListRow,
+  type StorageStatus,
+} from "@/lib/documents/model";
+
+type Query = Record<
+  string,
+  string | string[] | undefined
+>;
+
+const PAGE_SIZE = 25;
+
+function one(
+  value: string | string[] | undefined
+) {
+  return typeof value === "string" ? value : "";
+}
+
+type Props = { searchParams: Promise<Query> };
+
+async function DocumentResults({ searchParams, supabase, workspace }: Props & WorkspaceContext) {
+  const params = await searchParams;
+
+  const q = one(params.q).trim().slice(0, 150);
+
+  const rawCategory = one(params.category);
+
+  const category = Object.hasOwn(
+    documentCategoryLabels,
+    rawCategory
+  )
+    ? (rawCategory as DocumentCategory)
+    : "";
+
+  const rawStatus = one(params.status);
+
+  const status = Object.hasOwn(
+    storageStatusLabels,
+    rawStatus
+  )
+    ? (rawStatus as StorageStatus)
+    : "";
+
+  const archived = one(params.archived) === "yes";
+
+  const page = Math.min(
+    100000,
+    Math.max(
+      1,
+      Math.floor(Number(one(params.page)) || 1)
+    )
+  );
+
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
+  let query = supabase
+    .from("documents")
+    .select(
+      `
+        id,
+        client_id,
+        case_id,
+        display_name,
+        category,
+        mime_type,
+        size_bytes,
+        storage_status,
+        reading_status,
+        document_date,
+        archived_at,
+        created_at,
+        client:clients(name),
+        linkedCase:cases(id, reference, title)
+      `,
+      { count: "exact" }
+    )
+    .eq("org_id", workspace.orgId);
+
+  if (archived) {
+    query = query.not("archived_at", "is", null);
+  } else {
+    query = query.is("archived_at", null);
+  }
+
+  if (category) {
+    query = query.eq("category", category);
+  }
+
+  if (status) {
+    query = query.eq("storage_status", status);
+  }
+
+  const safeQuery = q
+    .replace(/[(),."\\%_*]/g, " ")
+    .trim();
+
+  if (safeQuery) {
+    query = query.or(
+      `display_name.ilike.%${safeQuery}%,description.ilike.%${safeQuery}%`
+    );
+  }
+
+  const documentsResult = await query
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range(from, to)
+    .overrideTypes<(DocumentListRow & {
+      client: { name: string } | null;
+      linkedCase: { id: string; reference: string; title: string } | null;
+    })[], { merge: false }>();
+
+  const documents = documentsResult.data ?? [];
+
+  const total = documentsResult.count ?? 0;
+
+  const pages = Math.max(
+    1,
+    Math.ceil(total / PAGE_SIZE)
+  );
+
+  const hasError = Boolean(documentsResult.error);
+
+  const pageLink = (next: number) =>
+    "/documentos?" +
+    new URLSearchParams({
+      q,
+      category,
+      status,
+      archived: archived ? "yes" : "no",
+      page: String(next),
+    }).toString();
+
+  return (
+    <div className={panelClass}>
+      {/* Al cambiar los filtros de la URL, el formulario vuelve a cargar sus valores iniciales. */}
+      <Form
+        key={JSON.stringify([q, category, status, archived])}
+        action="/documentos"
+        className="flex flex-wrap items-end gap-3 border-b border-[#e0e6df] p-4"
+      >
+        <div className="min-w-[220px] flex-1">
+          <label
+            htmlFor="q"
+            className="mb-1.5 block text-xs font-medium"
+          >
+            Buscar documento
+          </label>
+
+          <div className="relative">
+            <Search
+              size={17}
+              className="absolute left-3 top-3.5 text-[#63756b]"
+            />
+
+            <input
+              id="q"
+              name="q"
+              defaultValue={q}
+              maxLength={150}
+              placeholder="Nombre o descripción..."
+              className={inputClass + " pl-9"}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="category"
+            className="mb-1.5 block text-xs font-medium"
+          >
+            Categoría
+          </label>
+
+          <select
+            id="category"
+            name="category"
+            defaultValue={category}
+            className={inputClass}
+          >
+            <option value="">Todas</option>
+
+            {Object.entries(
+              documentCategoryLabels
+            ).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="status"
+            className="mb-1.5 block text-xs font-medium"
+          >
+            Estado
+          </label>
+
+          <select
+            id="status"
+            name="status"
+            defaultValue={status}
+            className={inputClass}
+          >
+            <option value="">Todos</option>
+
+            {Object.entries(
+              storageStatusLabels
+            ).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="archived"
+            className="mb-1.5 block text-xs font-medium"
+          >
+            Vista
+          </label>
+
+          <select
+            id="archived"
+            name="archived"
+            defaultValue={archived ? "yes" : "no"}
+            className={inputClass}
+          >
+            <option value="no">
+              Sin archivar
+            </option>
+
+            <option value="yes">
+              Archivados
+            </option>
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          className={primaryClass + " h-11"}
+        >
+          Buscar
+        </button>
+
+        {(q || category || status || archived) && (
+          <Link
+            href="/documentos"
+            className={secondaryClass + " h-11"}
+          >
+            Limpiar
+          </Link>
+        )}
+      </Form>
+
+      {hasError ? (
+        <p
+          role="alert"
+          className="p-6 text-sm text-red-700"
+        >
+          No se pudieron cargar los documentos.
+          Inténtalo de nuevo.
+        </p>
+      ) : documents.length === 0 ? (
+        <EmptyState
+          title={
+            q || category || status || archived || total
+              ? "No hay resultados"
+              : "Aún no tienes documentos"
+          }
+          text={
+            q || category || status || archived || total
+              ? "Prueba con otros filtros de búsqueda."
+              : "La documentación de tu despacho aparecerá aquí."
+          }
+          href={
+            q || category || status || archived || total
+              ? "/documentos"
+              : undefined
+          }
+          action="Volver al listado"
+        />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[1050px] text-left text-sm">
+            <thead className="border-b border-[#e0e6df] bg-[#f7f8f5] text-xs text-[#63756b]">
+              <tr>
+                <th className="px-5 py-3">
+                  Documento
+                </th>
+
+                <th className="px-5 py-3">
+                  Categoría
+                </th>
+
+                <th className="px-5 py-3">
+                  Cliente / Expediente
+                </th>
+
+                <th className="px-5 py-3">
+                  Estado
+                </th>
+
+                <th className="px-5 py-3">
+                  Procesamiento
+                </th>
+
+                <th className="px-5 py-3">
+                  Incorporado
+                </th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-[#e0e6df]">
+              {documents.map((document) => {
+                const isPdf =
+                  document.mime_type ===
+                  "application/pdf";
+
+                const linkedCase = document.linkedCase;
+
+                return (
+                  <tr
+                    key={document.id}
+                    className="hover:bg-[#f7f8f5]"
+                  >
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={
+                            "grid size-10 shrink-0 place-items-center rounded-lg " +
+                            (isPdf
+                              ? "bg-red-50 text-red-600"
+                              : "bg-blue-50 text-blue-600")
+                          }
+                        >
+                          <FileText size={20} />
+                        </div>
+
+                        <div className="min-w-0">
+                          <p
+                            className="max-w-[260px] truncate font-medium"
+                            title={document.display_name}
+                          >
+                            {document.display_name}
+                          </p>
+
+                          <p className="mt-1 text-xs text-[#63756b]">
+                            {isPdf ? "PDF" : "TXT"}
+
+                            {" · "}
+
+                            {formatFileSize(
+                              document.size_bytes
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="px-5 py-4">
+                      {
+                        documentCategoryLabels[
+                          document.category
+                        ]
+                      }
+                    </td>
+
+                    <td className="px-5 py-4">
+                      <Link
+                        href={`/clientes/${document.client_id}`}
+                        className="font-medium text-[#20563e] hover:underline"
+                      >
+                        {document.client?.name ?? "Cliente"}
+                      </Link>
+
+                      {linkedCase ? (
+                        <Link
+                          href={`/expedientes/${linkedCase.id}`}
+                          title={linkedCase.title}
+                          className="mt-1 block text-xs text-[#63756b] hover:underline"
+                        >
+                          {linkedCase.reference}
+                        </Link>
+                      ) : (
+                        <p className="mt-1 text-xs text-[#63756b]">
+                          Sin expediente
+                        </p>
+                      )}
+                    </td>
+
+                    <td className="px-5 py-4">
+                      <DocumentStatusBadge
+                        status={
+                          document.storage_status
+                        }
+                        archived={Boolean(
+                          document.archived_at
+                        )}
+                      />
+                    </td>
+
+                    <td className="px-5 py-4">
+                      {document.storage_status ===
+                      "stored" ? (
+                        <ReadingStatusBadge
+                          status={
+                            document.reading_status
+                          }
+                        />
+                      ) : (
+                        <span className="text-xs text-[#63756b]">
+                          No disponible
+                        </span>
+                      )}
+                    </td>
+
+                    <td className="px-5 py-4 text-[#63756b]">
+                      {formatDocumentDate(
+                        document.created_at
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {!hasError && (
+        <div className="flex items-center justify-between border-t border-[#e0e6df] p-4 text-sm text-[#63756b]">
+          <span>
+            {total} documentos · Página {page} de{" "}
+            {pages}
+          </span>
+
+          <div className="flex gap-2">
+            {page > 1 && (
+              <Link
+                href={pageLink(page - 1)}
+                className={secondaryClass}
+                aria-label="Página anterior"
+              >
+                <ChevronLeft size={17} />
+              </Link>
+            )}
+
+            {page < pages && (
+              <Link
+                href={pageLink(page + 1)}
+                className={secondaryClass}
+                aria-label="Página siguiente"
+              >
+                <ChevronRight size={17} />
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+async function DocumentMetrics({ supabase, workspace }: WorkspaceContext) {
+  const [totalResult, storedResult, indexedResult] = await Promise.all([
+    supabase
+      .from("documents")
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("org_id", workspace.orgId)
+      .is("archived_at", null),
+
+    supabase
+      .from("documents")
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("org_id", workspace.orgId)
+      .eq("storage_status", "stored")
+      .is("archived_at", null),
+
+    supabase
+      .from("documents")
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("org_id", workspace.orgId)
+      .eq("storage_status", "stored")
+      .eq("reading_status", "indexed")
+      .is("archived_at", null),
+  ]);
+
+  const metrics = [
+    {
+      label: "Documentos sin archivar",
+      value: totalResult.error
+        ? "—"
+        : totalResult.count ?? 0,
+      icon: Files,
+      color: "bg-blue-50 text-blue-700",
+    },
+    {
+      label: "Archivos disponibles",
+      value: storedResult.error
+        ? "—"
+        : storedResult.count ?? 0,
+      icon: HardDrive,
+      color: "bg-emerald-50 text-emerald-700",
+    },
+    {
+      label: "Documentos indexados",
+      value: indexedResult.error
+        ? "—"
+        : indexedResult.count ?? 0,
+      icon: CheckCircle2,
+      color: "bg-violet-50 text-violet-700",
+    },
+  ];
+
+  return (
+  <div className="mb-6 grid gap-4 md:grid-cols-3">
+    {metrics.map((metric) => {
+      const Icon = metric.icon;
+
+      return (
+        <div
+          key={metric.label}
+          className={
+            panelClass +
+            " flex items-center gap-4 p-5"
+          }
+        >
+          <div
+            className={
+              "grid size-12 shrink-0 place-items-center rounded-xl " +
+              metric.color
+            }
+          >
+            <Icon size={24} />
+          </div>
+
+          <div>
+            <p className="text-sm text-[#63756b]">
+              {metric.label}
+            </p>
+
+            <p className="text-2xl font-semibold">
+              {metric.value}
+            </p>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+  );
+}
+
+async function DocumentsContent({ searchParams }: Props) {
+  const context = await requireWorkspace();
+  return (
+    <WorkspaceShell workspace={context.workspace}>
+      <Heading
+        title="Documentos"
+        description="Gestiona y organiza la documentación jurídica de tu despacho."
+      />
+      <Suspense fallback={<div className="mb-6"><PanelLoadState /></div>}>
+        <DocumentMetrics {...context} />
+      </Suspense>
+      <Suspense fallback={<PanelLoadState />}>
+        <DocumentResults {...context} searchParams={searchParams} />
+      </Suspense>
+    </WorkspaceShell>
+  );
+}
+
+export default function DocumentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Query>;
+}) {
+  return (
+    <Suspense fallback={<LoadState />}>
+      <DocumentsContent searchParams={searchParams} />
+    </Suspense>
+  );
+}

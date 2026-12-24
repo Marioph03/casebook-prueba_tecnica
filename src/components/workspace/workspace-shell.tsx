@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {BookOpen,LayoutDashboard,LogOut,UsersRound,BriefcaseBusiness,} from "lucide-react";
+import {
+  BookOpen,
+  LayoutDashboard,
+  LogOut,
+  UsersRound,
+  BriefcaseBusiness,
+  FolderOpen,
+} from "lucide-react";
 import { logout } from "@/app/login/actions";
 import type { ReactNode } from "react";
 
@@ -26,6 +33,11 @@ const items = [
     href: "/expedientes",
     label: "Expedientes",
     icon: BriefcaseBusiness,
+  },
+  {
+    href: "/documentos",
+    label: "Documentos",
+    icon: FolderOpen,
   },
 ];
 
