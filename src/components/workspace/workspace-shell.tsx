@@ -9,6 +9,7 @@ import {
   UsersRound,
   BriefcaseBusiness,
   FolderOpen,
+  ListTodo,
 } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import type { ReactNode } from "react";
@@ -38,6 +39,11 @@ const items = [
     href: "/documentos",
     label: "Documentos",
     icon: FolderOpen,
+  },
+  {
+    href: "/tareas",
+    label: "Tareas",
+    icon: ListTodo,
   },
 ];
 

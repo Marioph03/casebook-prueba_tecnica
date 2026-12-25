@@ -6,7 +6,8 @@ import { ArrowLeft, Pencil } from "lucide-react";
 import { requireWorkspace } from "@/lib/auth/workspace";
 import { type Client, clientTypeLabels, caseStatusLabels, shortDate } from "@/lib/clients/model";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
-import { ClientStatusBadge, EmptyState, Heading, LoadState, panelClass, secondaryClass } from "@/components/workspace/ui";
+import { RelatedDocuments } from "@/components/workspace/related-documents";
+import { ClientStatusBadge, EmptyState, Heading, LoadState, PanelLoadState, panelClass, secondaryClass } from "@/components/workspace/ui";
 import { ArchiveAction } from "./archive-action";
 
 // La ficha solo puede abrirse con un identificador válido y un cliente del despacho actual.
@@ -14,11 +15,10 @@ async function Content({params}:{params:Promise<{id:string}>}){
   const {workspace,supabase}=await requireWorkspace();
   const {id}=await params;
   if(!z.string().uuid().safeParse(id).success) notFound();
-  // Las tres consultas son independientes y aplican los permisos del mismo despacho.
-  const [clientResult,cases,docs]=await Promise.all([
+  // La ficha y sus expedientes se consultan en paralelo. La documentación carga en su propio panel.
+  const [clientResult,cases]=await Promise.all([
     supabase.from("clients").select("*").eq("id",id).eq("org_id",workspace.orgId).maybeSingle(),
     supabase.from("cases").select("id,reference,title,status,archived_at").eq("org_id",workspace.orgId).eq("client_id",id).order("updated_at",{ascending:false}).limit(25),
-    supabase.from("documents").select("id,display_name,case_id,archived_at").eq("org_id",workspace.orgId).eq("client_id",id).eq("storage_status","stored").order("created_at",{ascending:false}).limit(25),
   ]);
   if(clientResult.error) throw new Error("No se pudo cargar el cliente");
   if(!clientResult.data) notFound();
@@ -35,8 +35,15 @@ async function Content({params}:{params:Promise<{id:string}>}){
       </div>
       <div className="space-y-5">
         <section className={panelClass}><h2 className="border-b border-[#e0e6df] p-5 text-lg font-semibold">Expedientes</h2>{cases.error?<p role="alert" className="p-5 text-sm text-red-700">No se pudieron cargar.</p>:!cases.data?.length?<EmptyState title="Sin expedientes asociados"/>:<ul className="divide-y divide-[#e0e6df]">{cases.data.map(cs=><li key={cs.id} className="px-5 py-4"><p className="text-xs text-[#63756b]">{cs.reference}</p><p className="mt-1 text-sm font-medium">{cs.title}</p><p className="mt-1 text-xs text-[#63756b]">{cs.archived_at?"Archivado":caseStatusLabels[cs.status]??cs.status}</p></li>)}</ul>}</section>
-        <section className={panelClass}><h2 className="border-b border-[#e0e6df] p-5 text-lg font-semibold">Documentos</h2>{docs.error?<p role="alert" className="p-5 text-sm text-red-700">No se pudieron cargar.</p>:!docs.data?.length?<EmptyState title="Sin documentos asociados"/>:<ul className="divide-y divide-[#e0e6df]">{docs.data.map(doc=><li key={doc.id} className="px-5 py-4"><p className="text-sm font-medium">{doc.display_name}</p><p className="mt-1 text-xs text-[#63756b]">{doc.case_id?"Documento de expediente":"Documento directo"}{doc.archived_at?" · Archivado":""}</p></li>)}</ul>}</section>
       </div>
+    </div>
+    <div className="mt-6">
+      <Suspense fallback={<PanelLoadState />}>
+        <RelatedDocuments
+          clientId={client.id}
+          canUpload={!client.archived_at}
+        />
+      </Suspense>
     </div>
   </WorkspaceShell>;
 }

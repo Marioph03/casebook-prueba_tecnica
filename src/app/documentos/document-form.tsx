@@ -112,6 +112,9 @@ export function DocumentForm({
   const [reservationId, setReservationId] =
     useState<string | null>(null);
 
+  const [completedDocumentId, setCompletedDocumentId] =
+    useState<string | null>(null);
+
   const busy =
     stage !== "idle" &&
     stage !== "complete";
@@ -176,6 +179,7 @@ export function DocumentForm({
     }
 
     setReservationId(null);
+    setCompletedDocumentId(result.id);
     setDuplicate(result.duplicate);
     setStage("complete");
 
@@ -346,17 +350,43 @@ export function DocumentForm({
         )}
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/documentos"
-            className={primaryClass}
-          >
-            Ver documentos
-          </Link>
+          {completedDocumentId && (
+            <Link
+              href={`/documentos/${completedDocumentId}`}
+              className={primaryClass}
+            >
+              Abrir documento
+            </Link>
+          )}
+
+          {caseId ? (
+            <Link
+              href={`/expedientes/${caseId}`}
+              className={secondaryClass}
+            >
+              Volver al expediente
+            </Link>
+          ) : clientId ? (
+            <Link
+              href={`/clientes/${clientId}`}
+              className={secondaryClass}
+            >
+              Volver al cliente
+            </Link>
+          ) : (
+            <Link
+              href="/documentos"
+              className={secondaryClass}
+            >
+              Ver documentos
+            </Link>
+          )}
 
           <button
             type="button"
             onClick={() => {
               setStage("idle");
+              setCompletedDocumentId(null);
               setDuplicate(false);
               removeFile();
             }}

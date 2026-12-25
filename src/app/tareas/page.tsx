@@ -1,0 +1,547 @@
+import { Suspense } from "react";
+import Link from "next/link";
+
+import {
+  Plus,
+  Search,
+  Pencil,
+  ListTodo,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+
+import { requireWorkspace } from "@/lib/auth/workspace";
+
+import { WorkspaceShell } from "@/components/workspace/workspace-shell";
+
+import {
+  Heading,
+  LoadState,
+  EmptyState,
+  inputClass,
+  panelClass,
+  primaryClass,
+  secondaryClass,
+} from "@/components/workspace/ui";
+
+import {
+  TaskStatusBadge,
+  TaskPriorityBadge,
+} from "@/components/workspace/task-badges";
+
+import {
+  taskStatusLabels,
+  taskPriorityLabels,
+  taskTypeLabels,
+  isTaskOverdue,
+  isTaskOpen,
+  formatTaskDate,
+  getMadridTime,
+  getMadridToday,
+  type TaskListRow,
+  type TaskStatus,
+  type TaskPriority,
+  type TaskType,
+} from "@/lib/tasks/model";
+
+import { TaskStatusAction } from "./task-status-action";
+
+const PAGE_SIZE = 25;
+
+interface Query {
+  q?: string;
+  status?: string;
+  priority?: string;
+  type?: string;
+  overdue?: string;
+  page?: string;
+}
+
+interface Props {
+  searchParams: Promise<Query>;
+}
+
+async function Content({ searchParams }: Props) {
+  const { supabase, workspace } =
+    await requireWorkspace();
+
+  const params = await searchParams;
+
+  const q = (params.q ?? "").trim().slice(0, 150);
+
+  const status =
+    Object.hasOwn(taskStatusLabels, params.status ?? "")
+      ? params.status as TaskStatus
+      : "";
+
+  const priority =
+    Object.hasOwn(taskPriorityLabels, params.priority ?? "")
+      ? params.priority as TaskPriority
+      : "";
+
+  const type =
+    Object.hasOwn(taskTypeLabels, params.type ?? "")
+      ? params.type as TaskType
+      : "";
+
+  const overdueOnly = params.overdue === "yes";
+
+  const page = Math.max(
+    1,
+    Math.min(
+      100000,
+      Number.parseInt(params.page ?? "1", 10) || 1
+    )
+  );
+
+  const now = new Date();
+  const today = getMadridToday(now);
+
+  const currentTime = getMadridTime(now);
+
+  const overdueFilter =
+    `due_date.lt.${today},and(due_date.eq.${today},due_time.lt.${currentTime})`;
+
+  let query = supabase
+    .from("tasks")
+    .select("*", { count: "exact" })
+    .eq("org_id", workspace.orgId);
+
+  if (q) {
+    const safeQuery = q.replace(/[(),."\\%_*]/g, " ").trim();
+
+    if (safeQuery) {
+      query = query.ilike("title", `%${safeQuery}%`);
+    }
+  }
+
+  if (status) {
+    query = query.eq("status", status);
+  }
+
+  if (priority) {
+    query = query.eq("priority", priority);
+  }
+
+  if (type) {
+    query = query.eq("type", type);
+  }
+
+  if (overdueOnly) {
+    query = query
+      .in("status", ["pending", "in_progress"])
+      .or(overdueFilter);
+  }
+
+  const countQuery = () =>
+    supabase
+      .from("tasks")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", workspace.orgId);
+
+  const [
+    result,
+    totalResult,
+    openResult,
+    completedResult,
+    overdueResult,
+  ] = await Promise.all([
+    query
+      .order("due_date", {
+        ascending: true,
+        nullsFirst: false,
+      })
+      .order("due_time", {
+        ascending: true,
+        nullsFirst: false,
+      })
+      .order("id", { ascending: true })
+      .range(
+        (page - 1) * PAGE_SIZE,
+        page * PAGE_SIZE - 1
+      ),
+
+    countQuery(),
+
+    countQuery().in("status", [
+      "pending",
+      "in_progress",
+    ]),
+
+    countQuery().eq("status", "completed"),
+
+    countQuery()
+      .in("status", ["pending", "in_progress"])
+      .or(overdueFilter),
+  ]);
+
+  const tasks = (result.data ?? []) as TaskListRow[];
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil((result.count ?? 0) / PAGE_SIZE)
+  );
+
+  const caseIds = [
+    ...new Set(tasks.map((task) => task.case_id)),
+  ];
+
+  const casesResult = caseIds.length
+    ? await supabase
+        .from("cases")
+        .select("id, reference, title, status, archived_at")
+        .eq("org_id", workspace.orgId)
+        .in("id", caseIds)
+    : { data: [], error: null };
+
+  const casesById = new Map(
+    (casesResult.data ?? []).map(
+      (item) => [item.id, item]
+    )
+  );
+
+  const metrics = [
+    {
+      label: "Total de tareas",
+      value: totalResult.error ? "—" : totalResult.count ?? 0,
+      icon: ListTodo,
+      color: "bg-emerald-50 text-emerald-700",
+    },
+    {
+      label: "Tareas abiertas",
+      value: openResult.error ? "—" : openResult.count ?? 0,
+      icon: Clock,
+      color: "bg-blue-50 text-blue-700",
+    },
+    {
+      label: "Completadas",
+      value: completedResult.error ? "—" : completedResult.count ?? 0,
+      icon: CheckCircle2,
+      color: "bg-emerald-50 text-emerald-700",
+    },
+    {
+      label: "Vencidas",
+      value: overdueResult.error ? "—" : overdueResult.count ?? 0,
+      icon: AlertTriangle,
+      color: "bg-red-50 text-red-700",
+    },
+  ];
+
+  function pageHref(nextPage: number) {
+    const search = new URLSearchParams();
+
+    if (q) search.set("q", q);
+    if (status) search.set("status", status);
+    if (priority) search.set("priority", priority);
+    if (type) search.set("type", type);
+    if (overdueOnly) search.set("overdue", "yes");
+
+    search.set("page", String(nextPage));
+
+    return `/tareas?${search.toString()}`;
+  }
+
+  return (
+    <WorkspaceShell workspace={workspace}>
+      <Heading
+        title="Tareas"
+        description="Organiza las actuaciones y los vencimientos de tu despacho."
+      >
+        <Link href="/tareas/nueva" className={primaryClass}>
+          <Plus size={18} />
+          Nueva tarea
+        </Link>
+      </Heading>
+
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {metrics.map((metric) => (
+          <section
+            key={metric.label}
+            className={panelClass + " p-5"}
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-[#63756b]">
+                {metric.label}
+              </p>
+
+              <div className={
+                "grid size-10 place-items-center rounded-lg " +
+                metric.color
+              }>
+                <metric.icon size={21} />
+              </div>
+            </div>
+
+            <p className="mt-3 text-3xl font-semibold">
+              {metric.value}
+            </p>
+          </section>
+        ))}
+      </div>
+
+      <section className={panelClass + " overflow-hidden"}>
+        <form
+          method="GET"
+          className="grid gap-3 border-b border-[#e0e6df] p-5 md:grid-cols-2 xl:grid-cols-5"
+        >
+          <div className="relative">
+            <Search
+              size={17}
+              className="absolute left-3 top-3.5 text-[#63756b]"
+            />
+
+            <input
+              name="q"
+              aria-label="Buscar tareas"
+              defaultValue={q}
+              placeholder="Buscar tareas..."
+              className={inputClass + " pl-9"}
+            />
+          </div>
+
+          <select
+            name="status"
+            aria-label="Estado"
+            defaultValue={status}
+            className={inputClass}
+          >
+            <option value="">Todos los estados</option>
+
+            {Object.entries(taskStatusLabels).map(
+              ([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              )
+            )}
+          </select>
+
+          <select
+            name="priority"
+            aria-label="Prioridad"
+            defaultValue={priority}
+            className={inputClass}
+          >
+            <option value="">Todas las prioridades</option>
+
+            {Object.entries(taskPriorityLabels).map(
+              ([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              )
+            )}
+          </select>
+
+          <select
+            name="type"
+            aria-label="Tipo de tarea"
+            defaultValue={type}
+            className={inputClass}
+          >
+            <option value="">Todos los tipos</option>
+
+            {Object.entries(taskTypeLabels).map(
+              ([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              )
+            )}
+          </select>
+
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" className={primaryClass}>
+              Filtrar
+            </button>
+
+            <Link href="/tareas" className={secondaryClass}>
+              Limpiar
+            </Link>
+          </div>
+
+          <label className="flex items-center gap-2 text-sm text-[#63756b]">
+            <input
+              type="checkbox"
+              name="overdue"
+              value="yes"
+              defaultChecked={overdueOnly}
+              className="accent-[#20563e]"
+            />
+
+            Solo tareas vencidas
+          </label>
+        </form>
+
+        {result.error || casesResult.error ? (
+          <p role="alert" className="p-6 text-sm text-red-700">
+            No se pudieron cargar las tareas.
+          </p>
+        ) : !tasks.length ? (
+          <EmptyState
+            title="No hay tareas"
+            text="No se han encontrado tareas con los filtros seleccionados."
+            href="/tareas/nueva"
+            action="Nueva tarea"
+          />
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#f7f8f5] text-xs text-[#63756b]">
+                  <tr>
+                    <th className="px-5 py-3">Tarea</th>
+                    <th className="px-5 py-3">Expediente</th>
+                    <th className="px-5 py-3">Prioridad</th>
+                    <th className="px-5 py-3">Vencimiento</th>
+                    <th className="px-5 py-3">Estado</th>
+                    <th className="px-5 py-3">Acciones</th>
+                  </tr>
+                </thead>
+
+                <tbody className="divide-y divide-[#e0e6df]">
+                  {tasks.map((task) => {
+                    const linkedCase = casesById.get(task.case_id);
+
+                    const overdue = isTaskOverdue(task, now);
+
+                    const canModify = Boolean(
+                      linkedCase &&
+                      !linkedCase.archived_at &&
+                      linkedCase.status !== "closed"
+                    );
+
+                    return (
+                      <tr
+                        key={task.id}
+                        className="hover:bg-[#f7f8f5]"
+                      >
+                        <td className="px-5 py-4">
+                          <p className="min-w-40 font-medium">
+                            {task.title}
+                          </p>
+
+                          <p className="mt-1 text-xs text-[#63756b]">
+                            {taskTypeLabels[task.type]}
+                          </p>
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <Link
+                            href={`/expedientes/${task.case_id}`}
+                            className="font-medium text-[#20563e] hover:underline"
+                          >
+                            {linkedCase?.reference ?? "Ver expediente"}
+                          </Link>
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <TaskPriorityBadge priority={task.priority} />
+                        </td>
+
+                        <td className="whitespace-nowrap px-5 py-4">
+                          <p className={overdue ? "font-medium text-red-700" : ""}>
+                            {task.due_date
+                              ? formatTaskDate(task.due_date)
+                              : "Sin fecha"}
+                          </p>
+
+                          {task.due_time && (
+                            <p className="mt-1 text-xs text-[#63756b]">
+                              {task.due_time.slice(0, 5)}
+                            </p>
+                          )}
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <TaskStatusBadge
+                            status={task.status}
+                            overdue={overdue}
+                          />
+                        </td>
+
+                        <td className="px-5 py-4">
+                          {canModify ? (
+                            <div className="flex items-start gap-2">
+                              {isTaskOpen(task.status) && (
+                                <Link
+                                  href={`/tareas/${task.id}/editar`}
+                                  aria-label={`Editar ${task.title}`}
+                                  className="grid size-9 place-items-center rounded-lg border border-[#dce4da] text-[#20563e] hover:bg-emerald-50"
+                                >
+                                  <Pencil size={16} />
+                                </Link>
+                              )}
+
+                              <TaskStatusAction
+                                key={`${task.id}-${task.version}`}
+                                id={task.id}
+                                status={task.status}
+                                version={task.version}
+                              />
+                            </div>
+                          ) : (
+                            <span className="text-xs text-[#63756b]">
+                              Solo lectura
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e6df] p-5">
+              <p className="text-xs text-[#63756b]">
+                {result.count ?? 0} tareas · Página {page} de {totalPages}
+              </p>
+
+              <div className="flex gap-2">
+                {page > 1 && (
+                  <Link
+                    href={pageHref(page - 1)}
+                    className={secondaryClass}
+                  >
+                    <ChevronLeft size={16} />
+                    Anterior
+                  </Link>
+                )}
+
+                {page < totalPages && (
+                  <Link
+                    href={pageHref(page + 1)}
+                    className={secondaryClass}
+                  >
+                    Siguiente
+                    <ChevronRight size={16} />
+                  </Link>
+                )}
+              </div>
+            </footer>
+          </>
+        )}
+
+        {!result.error && !tasks.length && page > 1 && (
+          <div className="p-5">
+            <Link href={pageHref(1)} className={secondaryClass}>
+              Volver a la primera página
+            </Link>
+          </div>
+        )}
+      </section>
+    </WorkspaceShell>
+  );
+}
+
+export default function TasksPage(props: Props) {
+  return (
+    <Suspense fallback={<LoadState />}>
+      <Content {...props} />
+    </Suspense>
+  );
+}

@@ -35,6 +35,10 @@ export const eventLabels: Record<string, string> = {
   "cases.archived": "Archivado",
   "cases.restored": "Restauración",
 
+  "tasks.created": "Creación de tarea",
+  "tasks.updated": "Modificación de tarea",
+  "tasks.status_changed": "Cambio de estado de tarea",
+
   "documents.storage_status_changed":
     "Documento incorporado",
 };

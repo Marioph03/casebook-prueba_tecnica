@@ -13,6 +13,7 @@ import {
   Plus,
   Eye,
 } from "lucide-react";
+import { z } from "zod";
 
 import { requireWorkspace, type WorkspaceContext } from "@/lib/auth/workspace";
 
@@ -47,7 +48,10 @@ import {
 type Query = Record<
   string,
   string | string[] | undefined
->;
+> & {
+  client?: string;
+  case?: string;
+};
 
 const PAGE_SIZE = 25;
 
@@ -59,9 +63,13 @@ function one(
 
 type Props = { searchParams: Promise<Query> };
 
-async function DocumentResults({ searchParams, supabase, workspace }: Props & WorkspaceContext) {
-  const params = await searchParams;
+type RelatedFilters = {
+  selectedClientId: string | null;
+  selectedCaseId: string | null;
+};
 
+async function DocumentResults({ params, supabase, workspace, selectedClientId, selectedCaseId }:
+  WorkspaceContext & RelatedFilters & { params: Query }) {
   const q = one(params.q).trim().slice(0, 150);
 
   const rawCategory = one(params.category);
@@ -142,6 +150,14 @@ async function DocumentResults({ searchParams, supabase, workspace }: Props & Wo
     );
   }
 
+  if (selectedClientId) {
+    query = query.eq("client_id", selectedClientId);
+  }
+
+  if (selectedCaseId) {
+    query = query.eq("case_id", selectedCaseId);
+  }
+
   const documentsResult = await query
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
@@ -162,24 +178,30 @@ async function DocumentResults({ searchParams, supabase, workspace }: Props & Wo
 
   const hasError = Boolean(documentsResult.error);
 
-  const pageLink = (next: number) =>
-    "/documentos?" +
-    new URLSearchParams({
+  const hasFilters = Boolean(q || category || status || archived || selectedClientId || selectedCaseId);
+  const pageLink = (next: number) => {
+    const pagination = new URLSearchParams({
       q,
       category,
       status,
       archived: archived ? "yes" : "no",
       page: String(next),
-    }).toString();
+    });
+    if (selectedClientId) pagination.set("client", selectedClientId);
+    if (selectedCaseId) pagination.set("case", selectedCaseId);
+    return `/documentos?${pagination.toString()}`;
+  };
 
   return (
     <div className={panelClass}>
       {/* Al cambiar los filtros de la URL, el formulario vuelve a cargar sus valores iniciales. */}
       <Form
-        key={JSON.stringify([q, category, status, archived])}
+        key={JSON.stringify([q, category, status, archived, selectedClientId, selectedCaseId])}
         action="/documentos"
         className="flex flex-wrap items-end gap-3 border-b border-[#e0e6df] p-4"
       >
+        {selectedClientId && <input type="hidden" name="client" value={selectedClientId} />}
+        {selectedCaseId && <input type="hidden" name="case" value={selectedCaseId} />}
         <div className="min-w-[220px] flex-1">
           <label
             htmlFor="q"
@@ -309,22 +331,22 @@ async function DocumentResults({ searchParams, supabase, workspace }: Props & Wo
       ) : documents.length === 0 ? (
         <EmptyState
           title={
-            q || category || status || archived || total
+            hasFilters || total
               ? "No hay resultados"
               : "Aún no tienes documentos"
           }
           text={
-            q || category || status || archived || total
+            hasFilters || total
               ? "Prueba con otros filtros de búsqueda."
               : "La documentación de tu despacho aparecerá aquí."
           }
           href={
-            q || category || status || archived || total
+            hasFilters || total
               ? "/documentos"
               : "/documentos/nuevo"
           }
           action={
-            q || category || status || archived || total
+            hasFilters || total
               ? "Volver al listado"
               : "Subir primer documento"
           }
@@ -625,8 +647,74 @@ async function DocumentMetrics({ supabase, workspace }: WorkspaceContext) {
   );
 }
 
+async function RelatedFilterSummary({ supabase, workspace, selectedClientId, selectedCaseId }:
+  WorkspaceContext & RelatedFilters) {
+  const [filterClientResult, filterCaseResult] = await Promise.all([
+    selectedClientId
+      ? supabase.from("clients").select("id, name")
+          .eq("org_id", workspace.orgId).eq("id", selectedClientId).maybeSingle()
+      : Promise.resolve({ data: null }),
+    selectedCaseId
+      ? supabase.from("cases").select("id, reference, title")
+          .eq("org_id", workspace.orgId).eq("id", selectedCaseId).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+
+  const filterClient = filterClientResult.data;
+  const filterCase = filterCaseResult.data;
+
+  return (
+    <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#d4dfd4] bg-[#f0f5ef] p-4">
+      <div>
+        <p className="text-sm font-semibold text-[#20563e]">
+          Documentación filtrada
+        </p>
+
+        <div className="mt-2 flex flex-wrap gap-2">
+          {selectedClientId && (
+            <Link
+              href={`/clientes/${selectedClientId}`}
+              className="rounded-md border border-[#d4dfd4] bg-white px-3 py-1.5 text-xs font-medium text-[#20563e] hover:underline"
+            >
+              Cliente: {filterClient?.name ?? "No disponible"}
+            </Link>
+          )}
+
+          {selectedCaseId && (
+            <Link
+              href={`/expedientes/${selectedCaseId}`}
+              className="rounded-md border border-[#d4dfd4] bg-white px-3 py-1.5 text-xs font-medium text-[#20563e] hover:underline"
+            >
+              Expediente: {filterCase?.reference ?? "No disponible"}
+            </Link>
+          )}
+        </div>
+      </div>
+
+      <Link href="/documentos" className={secondaryClass}>
+        Quitar filtros
+      </Link>
+    </section>
+  );
+}
+
 async function DocumentsContent({ searchParams }: Props) {
-  const context = await requireWorkspace();
+  const [context, params] = await Promise.all([requireWorkspace(), searchParams]);
+
+  const clientId = z.string().uuid().safeParse(params.client);
+  const caseId = z.string().uuid().safeParse(params.case);
+  const selectedClientId = clientId.success ? clientId.data : null;
+  const selectedCaseId = caseId.success ? caseId.data : null;
+  const hasRelatedFilters = Boolean(selectedClientId || selectedCaseId);
+  const relatedFilters = { selectedClientId, selectedCaseId };
+
+  const uploadParams = new URLSearchParams();
+  if (selectedClientId) uploadParams.set("client", selectedClientId);
+  if (selectedCaseId) uploadParams.set("case", selectedCaseId);
+  const newDocumentHref = hasRelatedFilters
+    ? `/documentos/nuevo?${uploadParams.toString()}`
+    : "/documentos/nuevo";
+
   return (
     <WorkspaceShell workspace={context.workspace}>
       <Heading
@@ -634,7 +722,7 @@ async function DocumentsContent({ searchParams }: Props) {
         description="Gestiona y organiza la documentación jurídica de tu despacho."
       >
         <Link
-          href="/documentos/nuevo"
+          href={newDocumentHref}
           className={primaryClass}
         >
           <Plus size={18} />
@@ -642,11 +730,16 @@ async function DocumentsContent({ searchParams }: Props) {
           Nuevo documento
         </Link>
       </Heading>
+      {hasRelatedFilters && (
+        <Suspense fallback={<div className="mb-6"><PanelLoadState /></div>}>
+          <RelatedFilterSummary {...context} {...relatedFilters} />
+        </Suspense>
+      )}
       <Suspense fallback={<div className="mb-6"><PanelLoadState /></div>}>
         <DocumentMetrics {...context} />
       </Suspense>
       <Suspense fallback={<PanelLoadState />}>
-        <DocumentResults {...context} searchParams={searchParams} />
+        <DocumentResults {...context} {...relatedFilters} params={params} />
       </Suspense>
     </WorkspaceShell>
   );

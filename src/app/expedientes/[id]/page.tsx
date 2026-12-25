@@ -23,6 +23,7 @@ import { requireWorkspace, type WorkspaceContext } from "@/lib/auth/workspace";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 
 import { CaseStatusBadge } from "@/components/workspace/case-status-badge";
+import { RelatedDocuments } from "@/components/workspace/related-documents";
 
 import {
   Heading,
@@ -296,6 +297,16 @@ async function Content({ params }: Props) {
               </p>
             </section>
           )}
+
+          <div className="mt-6">
+            <Suspense fallback={<PanelLoadState />}>
+              <RelatedDocuments
+                clientId={item.client_id}
+                caseId={item.id}
+                canUpload={editable}
+              />
+            </Suspense>
+          </div>
 
           <Suspense fallback={<PanelLoadState />}>
             <CaseHistory caseId={item.id} editable={editable} supabase={supabase} workspace={workspace} />
