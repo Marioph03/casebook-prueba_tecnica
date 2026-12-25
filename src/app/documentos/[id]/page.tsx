@@ -16,13 +16,15 @@ import { Heading, LoadState, panelClass, primaryClass } from "@/components/works
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 
 import { DocumentArchiveAction } from "./archive-action";
+import { DocumentIndexing } from "./document-indexing";
 import { DocumentViewer } from "./document-viewer";
 
 type Props = { params: Promise<{ id: string }> };
 
 type DocumentRecord = Pick<DocumentDetail,
   "id" | "display_name" | "category" | "description" | "document_date" | "created_at" |
-  "mime_type" | "size_bytes" | "storage_status" | "reading_status" | "archived_at" | "version"
+  "mime_type" | "size_bytes" | "storage_status" | "reading_status" | "archived_at" | "version" |
+  "pages_processed" | "pages_total"
 > & {
   client: { id: string; name: string } | null;
   linkedCase: { id: string; reference: string } | null;
@@ -40,6 +42,7 @@ async function DocumentContent({ params }: Props) {
     .select(`
       id, display_name, category, description, document_date, created_at,
       mime_type, size_bytes, storage_status, reading_status, archived_at, version,
+      pages_processed, pages_total,
       client:clients(id, name), linkedCase:cases(id, reference)
     `)
     .eq("org_id", workspace.orgId)
@@ -77,51 +80,62 @@ async function DocumentContent({ params }: Props) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <DocumentViewer id={id} name={document.display_name} mimeType={document.mime_type} available={available} />
 
-        <section className={panelClass + " p-5"}>
-          <h2 className="mb-4 font-semibold">Datos del documento</h2>
-          <dl className="space-y-4 text-sm">
-            <div>
-              <dt className="mb-1 text-xs text-[#63756b]">Estado</dt>
-              <dd><DocumentStatusBadge status={document.storage_status} archived={archived} /></dd>
-            </div>
-            <div>
-              <dt className="mb-1 text-xs text-[#63756b]">Procesamiento</dt>
-              <dd><ReadingStatusBadge status={document.reading_status} /></dd>
-            </div>
-            {document.client && (
+        <aside className="space-y-6">
+          <section className={panelClass + " p-5"}>
+            <h2 className="mb-4 font-semibold">Datos del documento</h2>
+            <dl className="space-y-4 text-sm">
               <div>
-                <dt className="mb-1 text-xs text-[#63756b]">Cliente</dt>
-                <dd><Link href={`/clientes/${document.client.id}`} className="text-[#20563e] hover:underline">{document.client.name}</Link></dd>
+                <dt className="mb-1 text-xs text-[#63756b]">Estado</dt>
+                <dd><DocumentStatusBadge status={document.storage_status} archived={archived} /></dd>
               </div>
-            )}
-            {document.linkedCase && (
               <div>
-                <dt className="mb-1 text-xs text-[#63756b]">Expediente</dt>
-                <dd><Link href={`/expedientes/${document.linkedCase.id}`} className="text-[#20563e] hover:underline">{document.linkedCase.reference}</Link></dd>
+                <dt className="mb-1 text-xs text-[#63756b]">Procesamiento</dt>
+                <dd><ReadingStatusBadge status={document.reading_status} /></dd>
               </div>
-            )}
-            {document.document_date && (
+              {document.client && (
+                <div>
+                  <dt className="mb-1 text-xs text-[#63756b]">Cliente</dt>
+                  <dd><Link href={`/clientes/${document.client.id}`} className="text-[#20563e] hover:underline">{document.client.name}</Link></dd>
+                </div>
+              )}
+              {document.linkedCase && (
+                <div>
+                  <dt className="mb-1 text-xs text-[#63756b]">Expediente</dt>
+                  <dd><Link href={`/expedientes/${document.linkedCase.id}`} className="text-[#20563e] hover:underline">{document.linkedCase.reference}</Link></dd>
+                </div>
+              )}
+              {document.document_date && (
+                <div>
+                  <dt className="mb-1 text-xs text-[#63756b]">Fecha del documento</dt>
+                  <dd>{formatDocumentDate(document.document_date)}</dd>
+                </div>
+              )}
               <div>
-                <dt className="mb-1 text-xs text-[#63756b]">Fecha del documento</dt>
-                <dd>{formatDocumentDate(document.document_date)}</dd>
+                <dt className="mb-1 text-xs text-[#63756b]">Incorporado</dt>
+                <dd>{formatDocumentDate(document.created_at)}</dd>
               </div>
-            )}
-            <div>
-              <dt className="mb-1 text-xs text-[#63756b]">Incorporado</dt>
-              <dd>{formatDocumentDate(document.created_at)}</dd>
-            </div>
-            <div>
-              <dt className="mb-1 text-xs text-[#63756b]">Tamaño</dt>
-              <dd>{formatFileSize(document.size_bytes)}</dd>
-            </div>
-            {document.description && (
               <div>
-                <dt className="mb-1 text-xs text-[#63756b]">Descripción</dt>
-                <dd className="whitespace-pre-wrap break-words">{document.description}</dd>
+                <dt className="mb-1 text-xs text-[#63756b]">Tamaño</dt>
+                <dd>{formatFileSize(document.size_bytes)}</dd>
               </div>
-            )}
-          </dl>
-        </section>
+              {document.description && (
+                <div>
+                  <dt className="mb-1 text-xs text-[#63756b]">Descripción</dt>
+                  <dd className="whitespace-pre-wrap break-words">{document.description}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
+
+          <DocumentIndexing
+            id={document.id}
+            status={document.reading_status}
+            pagesProcessed={document.pages_processed}
+            pagesTotal={document.pages_total}
+            available={available}
+            archived={archived}
+          />
+        </aside>
       </div>
     </WorkspaceShell>
   );
