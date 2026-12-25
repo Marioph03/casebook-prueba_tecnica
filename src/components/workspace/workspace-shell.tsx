@@ -10,6 +10,7 @@ import {
   BriefcaseBusiness,
   FolderOpen,
   ListTodo,
+  CalendarDays,
 } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import type { ReactNode } from "react";
@@ -44,6 +45,11 @@ const items = [
     href: "/tareas",
     label: "Tareas",
     icon: ListTodo,
+  },
+  {
+    href: "/agenda",
+    label: "Agenda",
+    icon: CalendarDays,
   },
 ];
 

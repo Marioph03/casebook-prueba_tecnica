@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { z } from "zod";
 
 import { requireWorkspace } from "@/lib/auth/workspace";
 
@@ -15,7 +16,10 @@ import {
 import { TaskForm } from "../task-form";
 
 interface Props {
-  searchParams: Promise<{ case?: string }>;
+  searchParams: Promise<{
+    case?: string;
+    date?: string;
+  }>;
 }
 
 async function Content({ searchParams }: Props) {
@@ -23,6 +27,9 @@ async function Content({ searchParams }: Props) {
     await requireWorkspace();
 
   const params = await searchParams;
+
+  const parsedDate = z.iso.date().safeParse(params.date);
+  const selectedDate = parsedDate.success ? parsedDate.data : undefined;
 
   const { data: cases, error } = await supabase
     .from("cases")
@@ -64,8 +71,10 @@ async function Content({ searchParams }: Props) {
         />
       ) : (
         <TaskForm
+          key={JSON.stringify([selectedCaseId, selectedDate])}
           cases={cases}
           selectedCaseId={selectedCaseId}
+          selectedDate={selectedDate}
         />
       )}
     </WorkspaceShell>

@@ -30,12 +30,14 @@ interface Props {
   cases: TaskCaseOption[];
   initial?: TaskDetail;
   selectedCaseId?: string;
+  selectedDate?: string;
 }
 
 export function TaskForm({
   cases,
   initial,
   selectedCaseId,
+  selectedDate,
 }: Props) {
   const router = useRouter();
 
@@ -45,7 +47,7 @@ export function TaskForm({
     useState<string | null>(null);
 
   const [dueDate, setDueDate] = useState(
-    initial?.due_date ?? ""
+    initial?.due_date ?? selectedDate ?? ""
   );
 
   const labelClass =
@@ -83,7 +85,14 @@ export function TaskForm({
         return;
       }
 
-      router.push("/tareas");
+      const savedDate = String(form.get("due_date") || "");
+
+      if (selectedDate && savedDate) {
+        router.push(`/agenda?month=${savedDate.slice(0, 7)}`);
+      } else {
+        router.push("/tareas");
+      }
+
       router.refresh();
     } catch {
       setError("No se pudo guardar la tarea.");
@@ -287,7 +296,10 @@ export function TaskForm({
       )}
 
       <div className="flex justify-end gap-3">
-        <Link href="/tareas" className={secondaryClass}>
+        <Link
+          href={selectedDate ? `/agenda?month=${selectedDate.slice(0, 7)}` : "/tareas"}
+          className={secondaryClass}
+        >
           Cancelar
         </Link>
 
