@@ -89,6 +89,8 @@ export function TaskForm({
 
       if (selectedDate && savedDate) {
         router.push(`/agenda?month=${savedDate.slice(0, 7)}`);
+      } else if (selectedCaseId && !initial) {
+        router.push(`/expedientes/${selectedCaseId}#tareas`);
       } else {
         router.push("/tareas");
       }
@@ -297,7 +299,13 @@ export function TaskForm({
 
       <div className="flex justify-end gap-3">
         <Link
-          href={selectedDate ? `/agenda?month=${selectedDate.slice(0, 7)}` : "/tareas"}
+          href={
+            selectedDate
+              ? `/agenda?month=${selectedDate.slice(0, 7)}`
+              : selectedCaseId && !initial
+                ? `/expedientes/${selectedCaseId}#tareas`
+                : "/tareas"
+          }
           className={secondaryClass}
         >
           Cancelar

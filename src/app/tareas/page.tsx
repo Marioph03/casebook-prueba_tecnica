@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import { z } from "zod";
 
 import { requireWorkspace } from "@/lib/auth/workspace";
 
@@ -52,6 +53,7 @@ import { TaskStatusAction } from "./task-status-action";
 const PAGE_SIZE = 25;
 
 interface Query {
+  case?: string;
   q?: string;
   status?: string;
   priority?: string;
@@ -69,6 +71,10 @@ async function Content({ searchParams }: Props) {
     await requireWorkspace();
 
   const params = await searchParams;
+
+  const parsedCaseId = z.string().uuid().safeParse(params.case);
+  const caseId = parsedCaseId.success ? parsedCaseId.data : "";
+  const newTaskHref = caseId ? `/tareas/nueva?case=${caseId}` : "/tareas/nueva";
 
   const q = (params.q ?? "").trim().slice(0, 150);
 
@@ -109,6 +115,10 @@ async function Content({ searchParams }: Props) {
     .from("tasks")
     .select("*", { count: "exact" })
     .eq("org_id", workspace.orgId);
+
+  if (caseId) {
+    query = query.eq("case_id", caseId);
+  }
 
   if (q) {
     const safeQuery = q.replace(/[(),."\\%_*]/g, " ").trim();
@@ -241,6 +251,8 @@ async function Content({ searchParams }: Props) {
 
     search.set("page", String(nextPage));
 
+    if (caseId) search.set("case", caseId);
+
     return `/tareas?${search.toString()}`;
   }
 
@@ -250,7 +262,7 @@ async function Content({ searchParams }: Props) {
         title="Tareas"
         description="Organiza las actuaciones y los vencimientos de tu despacho."
       >
-        <Link href="/tareas/nueva" className={primaryClass}>
+        <Link href={newTaskHref} className={primaryClass}>
           <Plus size={18} />
           Nueva tarea
         </Link>
@@ -282,11 +294,37 @@ async function Content({ searchParams }: Props) {
         ))}
       </div>
 
+      {caseId && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#dce4da] bg-emerald-50 p-4">
+          <div>
+            <p className="text-sm font-medium text-[#20563e]">
+              Mostrando tareas de un expediente
+            </p>
+
+            <Link
+              href={`/expedientes/${caseId}`}
+              className="mt-1 inline-block text-xs text-[#20563e] hover:underline"
+            >
+              Volver al expediente
+            </Link>
+          </div>
+
+          <Link href="/tareas" className={secondaryClass}>
+            Quitar filtro
+          </Link>
+        </div>
+      )}
+
       <section className={panelClass + " overflow-hidden"}>
         <form
+          key={JSON.stringify([caseId, q, status, priority, type, overdueOnly])}
           method="GET"
           className="grid gap-3 border-b border-[#e0e6df] p-5 md:grid-cols-2 xl:grid-cols-5"
         >
+          {caseId && (
+            <input type="hidden" name="case" value={caseId} />
+          )}
+
           <div className="relative">
             <Search
               size={17}
@@ -384,7 +422,7 @@ async function Content({ searchParams }: Props) {
           <EmptyState
             title="No hay tareas"
             text="No se han encontrado tareas con los filtros seleccionados."
-            href="/tareas/nueva"
+            href={newTaskHref}
             action="Nueva tarea"
           />
         ) : (

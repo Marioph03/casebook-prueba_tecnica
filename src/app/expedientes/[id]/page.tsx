@@ -24,6 +24,7 @@ import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 
 import { CaseStatusBadge } from "@/components/workspace/case-status-badge";
 import { RelatedDocuments } from "@/components/workspace/related-documents";
+import type { TaskListRow } from "@/lib/tasks/model";
 
 import {
   Heading,
@@ -40,6 +41,7 @@ import {
 } from "@/lib/cases/model";
 
 import { CaseLifecycle } from "./case-lifecycle";
+import { CaseTasks } from "./case-tasks";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -128,6 +130,25 @@ async function Content({ params }: Props) {
 
   const editable =
     !item.archived_at && item.status !== "closed";
+
+  const taskRenderedAt = new Date().toISOString();
+  const [caseTasksResult, openTasksResult] = await Promise.all([
+    supabase
+      .from("tasks")
+      .select("*", { count: "exact" })
+      .eq("org_id", workspace.orgId)
+      .eq("case_id", item.id)
+      .order("due_date", { ascending: true, nullsFirst: false })
+      .order("due_time", { ascending: true, nullsFirst: false })
+      .order("id", { ascending: true })
+      .limit(10),
+    supabase
+      .from("tasks")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", workspace.orgId)
+      .eq("case_id", item.id)
+      .in("status", ["pending", "in_progress"]),
+  ]);
 
   return (
     <WorkspaceShell workspace={workspace}>
@@ -307,6 +328,24 @@ async function Content({ params }: Props) {
               />
             </Suspense>
           </div>
+
+          {caseTasksResult.error || openTasksResult.error ? (
+            <section
+              role="alert"
+              className="rounded-xl bg-red-50 p-5 text-sm text-red-700"
+            >
+              No se pudieron cargar las tareas del expediente.
+            </section>
+          ) : (
+            <CaseTasks
+              caseId={item.id}
+              tasks={(caseTasksResult.data ?? []) as TaskListRow[]}
+              editable={editable}
+              total={caseTasksResult.count ?? 0}
+              openCount={openTasksResult.count ?? 0}
+              renderedAt={taskRenderedAt}
+            />
+          )}
 
           <Suspense fallback={<PanelLoadState />}>
             <CaseHistory caseId={item.id} editable={editable} supabase={supabase} workspace={workspace} />

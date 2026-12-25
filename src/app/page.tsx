@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Files, FolderClosed, Plus, UsersRound } from "lucide-react";
 import { requireWorkspace, type WorkspaceContext } from "@/lib/auth/workspace";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
+import { DashboardTasks } from "@/components/workspace/dashboard-tasks";
 import { ClientStatusBadge, EmptyState, Heading, LoadState, PanelLoadState, panelClass, primaryClass } from "@/components/workspace/ui";
 import { type ClientStatus, shortDate } from "@/lib/clients/model";
 
@@ -58,6 +59,9 @@ async function HomeContent() {
           <RecentClients {...context} />
         </Suspense>
       </div>
+      <Suspense fallback={<div className="mt-8"><PanelLoadState /></div>}>
+        <DashboardTasks />
+      </Suspense>
     </WorkspaceShell>
   );
 }
