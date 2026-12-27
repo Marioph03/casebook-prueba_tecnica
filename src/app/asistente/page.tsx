@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { z } from "zod";
 
 import {
   requireWorkspace,
@@ -14,12 +15,30 @@ import {
 } from "@/components/workspace/ui";
 
 import {
-  AssistantTest,
-} from "./assistant-test";
+  isAssistantEnabled,
+} from "@/lib/ai/provider";
 
-async function Content() {
+import {
+  AssistantChat,
+} from "./assistant-chat";
+
+interface Props {
+  searchParams: Promise<{
+    case?: string;
+  }>;
+}
+
+async function Content({
+  searchParams,
+}: Props) {
   const { supabase, workspace } =
     await requireWorkspace();
+
+  const params = await searchParams;
+
+  const parsedCase = z.string()
+    .uuid()
+    .safeParse(params.case);
 
   const { data: cases, error } =
     await supabase
@@ -32,33 +51,77 @@ async function Content() {
       })
       .limit(100);
 
+  const caseOptions = cases ?? [];
+  let scopeError = false;
+
+  // Un enlace directo puede apuntar a un expediente anterior a los cien del selector.
+  if (
+    !error &&
+    parsedCase.success &&
+    !caseOptions.some((item) => item.id === parsedCase.data)
+  ) {
+    const { data: requestedCase, error: requestedCaseError } = await supabase
+      .from("cases")
+      .select("id, reference, title")
+      .eq("org_id", workspace.orgId)
+      .eq("id", parsedCase.data)
+      .is("archived_at", null)
+      .maybeSingle();
+
+    scopeError = Boolean(requestedCaseError);
+
+    if (requestedCase) {
+      caseOptions.unshift(requestedCase);
+    }
+  }
+
+
+  const initialCaseId =
+    parsedCase.success &&
+    caseOptions.some(
+      (item) => item.id === parsedCase.data
+    )
+      ? parsedCase.data
+      : "";
+
+  const invalidScope =
+    Boolean(params.case) &&
+    !initialCaseId;
+
   return (
     <WorkspaceShell workspace={workspace}>
       <Heading
         title="LexDesk AI"
-        description="Consulta la información de tu despacho mediante inteligencia artificial."
+        description="Tu asistente inteligente para consultar y organizar la información jurídica del despacho."
       />
 
-      {error ? (
+      {error || scopeError || invalidScope ? (
         <p
           role="alert"
-          className="rounded-lg bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-xl bg-red-50 p-5 text-sm text-red-700"
         >
-          No se pudo cargar el asistente.
+          {error || scopeError
+            ? "No se pudo cargar el asistente."
+            : "El expediente solicitado no está disponible."}
         </p>
       ) : (
-        <AssistantTest
-          cases={cases ?? []}
+        <AssistantChat
+          key={initialCaseId || "organization"}
+          cases={caseOptions}
+          initialCaseId={initialCaseId}
+          enabled={isAssistantEnabled()}
         />
       )}
     </WorkspaceShell>
   );
 }
 
-export default function AssistantPage() {
+export default function AssistantPage(
+  props: Props
+) {
   return (
     <Suspense fallback={<LoadState />}>
-      <Content />
+      <Content {...props} />
     </Suspense>
   );
 }

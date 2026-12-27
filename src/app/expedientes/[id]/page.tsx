@@ -14,6 +14,7 @@ import {
   BriefcaseBusiness,
   FileText,
   Clock3,
+  Sparkles,
 } from "lucide-react";
 
 import { z } from "zod";
@@ -32,6 +33,7 @@ import {
   PanelLoadState,
   panelClass,
   primaryClass,
+  secondaryClass,
 } from "@/components/workspace/ui";
 
 import {
@@ -164,14 +166,26 @@ async function Content({ params }: Props) {
         title={item.title}
         description={item.reference}
       >
-        {editable && (
-          <Link
-            href={`/expedientes/${id}/editar`}
-            className={primaryClass}
-          >
-            <Pencil size={16} />
-            Editar expediente
-          </Link>
+        {!item.archived_at && (
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href={`/asistente?case=${item.id}`}
+              className={secondaryClass}
+            >
+              <Sparkles size={17} className="text-[#20563e]" />
+              Consultar con IA
+            </Link>
+
+            {editable && (
+              <Link
+                href={`/expedientes/${id}/editar`}
+                className={primaryClass}
+              >
+                <Pencil size={16} />
+                Editar expediente
+              </Link>
+            )}
+          </div>
         )}
       </Heading>
 

@@ -11,6 +11,7 @@ import {
   FolderOpen,
   ListTodo,
   CalendarDays,
+  Sparkles,
 } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import type { ReactNode } from "react";
@@ -50,6 +51,11 @@ const items = [
     href: "/agenda",
     label: "Agenda",
     icon: CalendarDays,
+  },
+  {
+    href: "/asistente",
+    label: "LexDesk AI",
+    icon: Sparkles,
   },
 ];
 

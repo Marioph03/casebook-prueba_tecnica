@@ -1,0 +1,439 @@
+"use client";
+
+import {
+  useState,
+  useRef,
+  useEffect,
+  type FormEvent,
+} from "react";
+
+import {
+  Sparkles,
+  Plus,
+  ArrowUp,
+  BriefcaseBusiness,
+  LoaderCircle,
+  ShieldCheck,
+  AlertCircle,
+} from "lucide-react";
+
+import { askAssistant } from "./actions";
+
+import {
+  AssistantMessage,
+} from "./assistant-message";
+
+import {
+  AssistantWelcome,
+} from "./assistant-welcome";
+
+import type {
+  ChatMessage,
+  ChatCaseOption,
+} from "@/lib/ai/chat-model";
+
+import {
+  inputClass,
+  secondaryClass,
+} from "@/components/workspace/ui";
+
+interface Props {
+  cases: ChatCaseOption[];
+  initialCaseId?: string;
+  enabled: boolean;
+}
+
+export function AssistantChat({
+  cases,
+  initialCaseId = "",
+  enabled,
+}: Props) {
+  const [messages, setMessages] =
+    useState<ChatMessage[]>([]);
+
+  const [question, setQuestion] =
+    useState("");
+
+  const [caseId, setCaseId] =
+    useState(initialCaseId);
+
+  const [busy, setBusy] =
+    useState(false);
+
+  const [error, setError] =
+    useState<string | null>(null);
+
+  const bottomRef =
+    useRef<HTMLDivElement>(null);
+
+  const inputRef =
+    useRef<HTMLTextAreaElement>(null);
+
+  const requestLock = useRef(false);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+    });
+  }, [messages, busy]);
+
+  async function sendQuestion(
+    value: string
+  ) {
+    const content = value.trim();
+
+    if (
+      requestLock.current ||
+      !enabled ||
+      content.length < 3 ||
+      content.length > 1000
+    ) {
+      return;
+    }
+
+    requestLock.current = true;
+
+    setBusy(true);
+    setError(null);
+    setQuestion("");
+
+    const userMessage: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content,
+      createdAt: new Date().toISOString(),
+    };
+
+    setMessages((previous) => [
+      ...previous,
+      userMessage,
+    ]);
+
+    try {
+      const result = await askAssistant({
+        question: content,
+        caseId: caseId || null,
+      });
+
+      if (!result.success) {
+        setError(result.error);
+        setQuestion(content);
+        return;
+      }
+
+      const assistantMessage: ChatMessage = {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content: result.data.answer,
+        createdAt: new Date().toISOString(),
+        response: result.data,
+      };
+
+      setMessages((previous) => [
+        ...previous,
+        assistantMessage,
+      ]);
+    } catch {
+      setError(
+        "No se pudo completar la consulta. Inténtalo de nuevo."
+      );
+
+      setQuestion(content);
+    } finally {
+      requestLock.current = false;
+      setBusy(false);
+    }
+  }
+
+  function handleSubmit(
+    event: FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    void sendQuestion(question);
+  }
+
+  function newConversation() {
+    if (requestLock.current) return;
+
+    if (
+      messages.length > 0 &&
+      !window.confirm(
+        "¿Quieres iniciar una nueva conversación? Se borrarán los mensajes actuales."
+      )
+    ) {
+      return;
+    }
+
+    setMessages([]);
+    setQuestion("");
+    setError(null);
+
+    inputRef.current?.focus();
+  }
+
+  function changeCase(value: string) {
+    if (requestLock.current) return;
+
+    if (
+      messages.length > 0 &&
+      !window.confirm(
+        "Cambiar el expediente iniciará una nueva conversación. ¿Continuar?"
+      )
+    ) {
+      return;
+    }
+
+    setCaseId(value);
+    setMessages([]);
+    setQuestion("");
+    setError(null);
+  }
+
+  return (
+    <section className="flex min-h-[620px] flex-col overflow-hidden rounded-2xl border border-[#dce4da] bg-[#f7f8f5]">
+      {/* Header */}
+
+      <header className="border-b border-[#dce4da] bg-white p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="grid size-11 place-items-center rounded-xl bg-[#20563e] text-white">
+              <Sparkles size={24} />
+            </div>
+
+            <div>
+              <h2 className="font-semibold">
+                LexDesk AI
+              </h2>
+
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-[#63756b]">
+                <span
+                  className={
+                    "size-2 rounded-full " +
+                    (enabled
+                      ? "bg-emerald-500"
+                      : "bg-neutral-400")
+                  }
+                />
+
+                {enabled
+                  ? "Asistente disponible"
+                  : "Asistente desactivado"}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={newConversation}
+            disabled={busy}
+            className={secondaryClass}
+          >
+            <Plus size={17} />
+
+            Nueva conversación
+          </button>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <label
+            htmlFor="assistant-case"
+            className="flex items-center gap-2 text-xs font-medium text-[#63756b]"
+          >
+            <BriefcaseBusiness size={16} />
+
+            Ámbito de consulta
+          </label>
+
+          <select
+            id="assistant-case"
+            value={caseId}
+            onChange={(event) =>
+              changeCase(event.target.value)
+            }
+            disabled={busy}
+            className={
+              inputClass +
+              " min-w-0 flex-1 text-sm"
+            }
+          >
+            <option value="">
+              Todo el despacho
+            </option>
+
+            {cases.map((item) => (
+              <option
+                key={item.id}
+                value={item.id}
+              >
+                {item.reference} — {item.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      </header>
+
+      {/* Messages */}
+
+      <div
+        role="log"
+        aria-label="Conversación con LexDesk AI"
+        aria-live="polite"
+        aria-relevant="additions"
+        className="max-h-[65vh] min-h-[400px] flex-1 overflow-y-auto p-4 sm:p-6"
+      >
+        {!enabled ? (
+          <div className="mx-auto mt-20 max-w-md text-center">
+            <AlertCircle
+              size={38}
+              className="mx-auto mb-4 text-[#63756b]"
+            />
+
+            <h3 className="font-semibold">
+              Asistente no disponible
+            </h3>
+
+            <p className="mt-2 text-sm text-[#63756b]">
+              La inteligencia artificial está
+              desactivada o pendiente de configuración.
+            </p>
+          </div>
+        ) : messages.length === 0 ? (
+          <AssistantWelcome
+            caseSelected={Boolean(caseId)}
+            onSuggestion={(value) => {
+              setQuestion(value);
+              inputRef.current?.focus();
+            }}
+          />
+        ) : (
+          <div className="mx-auto max-w-4xl space-y-7">
+            {messages.map((message) => (
+              <AssistantMessage
+                key={message.id}
+                message={message}
+              />
+            ))}
+          </div>
+        )}
+
+        {busy && (
+          <div className="mx-auto mt-6 flex max-w-4xl items-center gap-3">
+            <div className="grid size-9 place-items-center rounded-xl bg-[#20563e] text-white">
+              <Sparkles size={19} />
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl border border-[#dce4da] bg-white p-4">
+              <LoaderCircle
+                size={18}
+                className="animate-spin text-[#20563e]"
+              />
+
+              <span className="text-sm text-[#63756b]">
+                Consultando información...
+              </span>
+            </div>
+          </div>
+        )}
+
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Composer */}
+
+      <footer className="border-t border-[#dce4da] bg-white p-4 sm:p-5">
+        <div className="mx-auto max-w-4xl">
+          {error && (
+            <div
+              role="alert"
+              className="mb-3 flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            >
+              <AlertCircle
+                size={18}
+                className="shrink-0"
+              />
+
+              {error}
+            </div>
+          )}
+
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-2xl border border-[#dce4da] p-3 focus-within:border-[#20563e]"
+          >
+            <textarea
+              ref={inputRef}
+              value={question}
+              onChange={(event) =>
+                setQuestion(event.target.value)
+              }
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" &&
+                  !event.shiftKey &&
+                  !event.nativeEvent.isComposing
+                ) {
+                  event.preventDefault();
+
+                  void sendQuestion(question);
+                }
+              }}
+              placeholder="Pregunta sobre tus expedientes, documentos o tareas..."
+              aria-label="Escribe tu consulta"
+              rows={3}
+              maxLength={1000}
+              disabled={busy || !enabled}
+              className="w-full resize-none bg-transparent p-1 text-sm outline-none"
+            />
+
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs text-[#63756b]">
+                <Sparkles size={15} />
+
+                <span>LexDesk AI</span>
+
+                <span className="hidden sm:inline">
+                  · {question.length}/1000
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                aria-label="Enviar consulta"
+                disabled={
+                  busy ||
+                  !enabled ||
+                  question.trim().length < 3
+                }
+                className="grid size-10 place-items-center rounded-xl bg-[#20563e] text-white transition-colors hover:bg-[#174737] disabled:opacity-40"
+              >
+                {busy ? (
+                  <LoaderCircle
+                    size={20}
+                    className="animate-spin"
+                  />
+                ) : (
+                  <ArrowUp size={21} />
+                )}
+              </button>
+            </div>
+          </form>
+
+          <div className="mt-3 flex items-start justify-center gap-2 text-center text-[11px] leading-5 text-[#63756b]">
+            <ShieldCheck
+              size={15}
+              className="mt-0.5 shrink-0"
+            />
+
+            <p>
+              Demo con proveedor externo de IA.
+              Utiliza exclusivamente datos ficticios.
+              Las respuestas requieren revisión profesional.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </section>
+  );
+}
