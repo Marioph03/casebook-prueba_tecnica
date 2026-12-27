@@ -1,0 +1,14 @@
+DOCUMENTO FICTICIO - DEMOSTRACIÓN LEXDESK
+
+FACTURA DEMO F-2026-014
+
+Emisor: Horizonte Azul Demo SL.
+Destinatario: Distribuciones Órbita Demo SL.
+
+Fecha de emisión: 01/10/2026.
+Vencimiento: 30/11/2026.
+Importe total: 4.850 euros.
+
+Estado: pendiente de pago.
+
+Sin validez fiscal ni jurídica.

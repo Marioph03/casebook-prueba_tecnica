@@ -150,10 +150,28 @@ export async function proposeTask(
     );
 
     if (proposalError || !proposalId) {
+      const message = proposalError?.message ?? "";
+
+      if (message.includes("AI_PENDING_PROPOSAL_LIMIT")) {
+        return {
+          success: false,
+          error:
+            "Tienes demasiadas propuestas pendientes. Espera a que caduquen o descarta las que no necesites.",
+        };
+      }
+
+      if (message.includes("AI_HOURLY_PROPOSAL_LIMIT")) {
+        return {
+          success: false,
+          error:
+            "Has alcanzado el límite temporal de propuestas. Inténtalo más tarde.",
+        };
+      }
+
       return {
         success: false,
         error:
-          "No se pudo registrar la propuesta.",
+          "No se pudo registrar la propuesta. Inténtalo de nuevo.",
       };
     }
 

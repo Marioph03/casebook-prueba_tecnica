@@ -1,0 +1,18 @@
+DOCUMENTO FICTICIO - DEMOSTRACIÓN LEXDESK
+
+COMUNICACIÓN DE DESPIDO
+
+Trabajador: Daniel Romero Vidal
+Empresa: Servicios Prisma Demo SL
+Fecha de comunicación: 10/12/2026
+Fecha de efectos: 15/12/2026
+
+La empresa comunica la extinción de la relación
+laboral alegando causas organizativas.
+
+Antigüedad: 01/03/2021.
+Salario bruto mensual: 1.850 euros.
+Indemnización ofrecida: 6.400 euros.
+
+Documento inventado para pruebas de software.
+Sin validez jurídica.
