@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
+  Sparkles,
 } from "lucide-react";
 import { z } from "zod";
 
@@ -461,6 +462,13 @@ async function Content({ searchParams }: Props) {
                           <p className="min-w-40 font-medium">
                             {task.title}
                           </p>
+
+                          {task.origin === "ai_confirmed" && (
+                            <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-medium text-[#20563e]">
+                              <Sparkles size={12} />
+                              Creada con IA
+                            </span>
+                          )}
 
                           <p className="mt-1 text-xs text-[#63756b]">
                             {taskTypeLabels[task.type]}

@@ -1,0 +1,272 @@
+"use server";
+
+import { z } from "zod";
+
+import {
+  revalidatePath,
+} from "next/cache";
+
+import {
+  requireWorkspace,
+} from "@/lib/auth/workspace";
+
+import {
+  isAssistantEnabled,
+} from "@/lib/ai/provider";
+
+import {
+  interpretTaskRequest,
+} from "@/lib/ai/task-proposal-service";
+
+import {
+  proposalRequestSchema,
+  type ProposalResult,
+  type ConfirmationResult,
+} from "@/lib/ai/task-proposal-model";
+
+export async function proposeTask(
+  input: unknown
+): Promise<ProposalResult> {
+  const { supabase, workspace } =
+    await requireWorkspace();
+
+  const parsed =
+    proposalRequestSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      error:
+        "Selecciona un expediente e introduce una solicitud válida.",
+    };
+  }
+
+  if (!isAssistantEnabled()) {
+    return {
+      success: false,
+      error:
+        "El asistente no está disponible.",
+    };
+  }
+
+  try {
+    const { data: item, error: caseError } =
+      await supabase
+        .from("cases")
+        .select(`
+          id,
+          reference,
+          title,
+          status,
+          archived_at
+        `)
+        .eq("org_id", workspace.orgId)
+        .eq("id", parsed.data.caseId)
+        .maybeSingle();
+
+    if (
+      caseError ||
+      !item ||
+      item.archived_at ||
+      item.status === "closed"
+    ) {
+      return {
+        success: false,
+        error:
+          "El expediente no admite nuevas actuaciones.",
+      };
+    }
+
+    const {
+      data: allowed,
+      error: limitError,
+    } = await supabase.rpc(
+      "consume_ai_request",
+      {
+        p_org_id: workspace.orgId,
+      }
+    );
+
+    if (limitError || !allowed) {
+      return {
+        success: false,
+        error:
+          "No hay consultas de IA disponibles en este momento.",
+      };
+    }
+
+    const interpretation =
+      await interpretTaskRequest(
+        parsed.data.question
+      );
+
+    if (
+      !interpretation.understood ||
+      !interpretation.task
+    ) {
+      return {
+        success: false,
+        error:
+          interpretation.clarification ??
+          "No he podido interpretar la actuación. Reformula tu solicitud.",
+      };
+    }
+
+    const task = interpretation.task;
+
+    if (
+      task.due_time &&
+      !task.due_date
+    ) {
+      return {
+        success: false,
+        error:
+          "Debes indicar una fecha para establecer una hora.",
+      };
+    }
+
+    const {
+      data: proposalId,
+      error: proposalError,
+    } = await supabase.rpc(
+      "create_ai_task_proposal",
+      {
+        p_org_id: workspace.orgId,
+
+        p_case_id: item.id,
+
+        p_title: task.title,
+
+        p_description: task.description,
+
+        p_priority: task.priority,
+
+        p_type: task.type,
+
+        p_due_date: task.due_date,
+
+        p_due_time: task.due_time,
+      }
+    );
+
+    if (proposalError || !proposalId) {
+      return {
+        success: false,
+        error:
+          "No se pudo registrar la propuesta.",
+      };
+    }
+
+    return {
+      success: true,
+
+      proposal: {
+        ...task,
+
+        id: proposalId,
+
+        caseId: item.id,
+
+        caseReference: item.reference,
+
+        caseTitle: item.title,
+      },
+    };
+  } catch {
+    return {
+      success: false,
+      error:
+        "No se pudo interpretar la solicitud. Inténtalo de nuevo.",
+    };
+  }
+}
+
+export async function confirmTaskProposal(
+  proposalId: string
+): Promise<ConfirmationResult> {
+  const { supabase, workspace } =
+    await requireWorkspace();
+
+  if (
+    !z.string().uuid()
+      .safeParse(proposalId).success
+  ) {
+    return {
+      success: false,
+      error: "Propuesta no válida.",
+    };
+  }
+
+  const { data: taskId, error } =
+    await supabase.rpc(
+      "confirm_ai_task_proposal",
+      {
+        p_proposal_id: proposalId,
+      }
+    );
+
+  if (error || !taskId) {
+    const expired =
+      error?.message.includes(
+        "PROPOSAL_EXPIRED"
+      );
+
+    return {
+      success: false,
+      error: expired
+        ? "La propuesta ha caducado. Genera una nueva."
+        : "No se pudo confirmar la actuación. Comprueba que el expediente sigue disponible.",
+    };
+  }
+
+  const { data: task } =
+    await supabase
+      .from("tasks")
+      .select("case_id")
+      .eq("org_id", workspace.orgId)
+      .eq("id", taskId)
+      .maybeSingle();
+
+  revalidatePath("/");
+  revalidatePath("/tareas");
+  revalidatePath("/agenda");
+
+  if (task) {
+    revalidatePath(
+      `/expedientes/${task.case_id}`
+    );
+  }
+
+  return {
+    success: true,
+    taskId,
+  };
+}
+
+export async function discardTaskProposal(
+  proposalId: string
+) {
+  const { supabase } =
+    await requireWorkspace();
+
+  if (
+    !z.string().uuid()
+      .safeParse(proposalId).success
+  ) {
+    return {
+      success: false,
+    };
+  }
+
+  const { data, error } =
+    await supabase.rpc(
+      "discard_ai_task_proposal",
+      {
+        p_proposal_id: proposalId,
+      }
+    );
+
+  return {
+    success: !error && data === true,
+  };
+}

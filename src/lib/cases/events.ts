@@ -38,6 +38,7 @@ export const eventLabels: Record<string, string> = {
   "tasks.created": "Creación de tarea",
   "tasks.updated": "Modificación de tarea",
   "tasks.status_changed": "Cambio de estado de tarea",
+  "ai.task_confirmed": "Actuación confirmada mediante IA",
 
   "documents.storage_status_changed":
     "Documento incorporado",

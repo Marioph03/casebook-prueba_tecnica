@@ -19,7 +19,10 @@ import {
 } from "./assistant-sources";
 
 interface Props {
-  message: ChatMessage;
+  message: Exclude<
+    ChatMessage,
+    { role: "proposal" }
+  >;
 }
 
 export function AssistantMessage({
@@ -47,7 +50,7 @@ export function AssistantMessage({
   }
 
   function renderContent() {
-    if (message.role === "user") {
+    if (message.role !== "assistant") {
       return message.content;
     }
 

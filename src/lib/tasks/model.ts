@@ -38,6 +38,7 @@ export interface TaskListRow {
   due_date: string | null;
   due_time: string | null;
   version: number;
+  origin: "human" | "ai_confirmed";
 }
 
 export interface TaskDetail extends TaskListRow {

@@ -2,6 +2,10 @@ import type {
   AssistantAnswer,
 } from "./assistant-model";
 
+import type {
+  TaskProposal,
+} from "./task-proposal-model";
+
 export interface ChatCaseOption {
   id: string;
   reference: string;
@@ -21,6 +25,13 @@ export type ChatMessage =
       content: string;
       createdAt: string;
       response: AssistantAnswer;
+    }
+  | {
+      id: string;
+      role: "proposal";
+      content: string;
+      createdAt: string;
+      proposal: TaskProposal;
     };
 
 export const generalSuggestions = [
@@ -74,5 +85,13 @@ export const caseSuggestions = [
     description: "Consulta las fechas y reuniones registradas.",
     question: "¿Qué fechas importantes y reuniones están pendientes en este expediente?",
     icon: "calendar",
+  },
+  {
+    title: "Crear una actuación",
+    description:
+      "Prepara una nueva tarea mediante inteligencia artificial.",
+    question:
+      "Crea una tarea para revisar la documentación mañana con prioridad alta.",
+    icon: "tasks",
   },
 ] as const;

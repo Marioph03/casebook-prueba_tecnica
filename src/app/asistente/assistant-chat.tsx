@@ -20,6 +20,18 @@ import {
 import { askAssistant } from "./actions";
 
 import {
+  proposeTask,
+} from "./proposal-actions";
+
+import {
+  isTaskCreationRequest,
+} from "@/lib/ai/task-proposal-model";
+
+import {
+  TaskProposalCard,
+} from "./task-proposal-card";
+
+import {
   AssistantMessage,
 } from "./assistant-message";
 
@@ -63,6 +75,9 @@ export function AssistantChat({
   const [error, setError] =
     useState<string | null>(null);
 
+  const [pendingProposalId, setPendingProposalId] =
+    useState<string | null>(null);
+
   const bottomRef =
     useRef<HTMLDivElement>(null);
 
@@ -85,10 +100,20 @@ export function AssistantChat({
 
     if (
       requestLock.current ||
+      pendingProposalId ||
       !enabled ||
       content.length < 3 ||
       content.length > 1000
     ) {
+      return;
+    }
+
+    const isCreation = isTaskCreationRequest(content);
+
+    if (isCreation && !caseId) {
+      setError(
+        "Selecciona un expediente antes de crear una actuación."
+      );
       return;
     }
 
@@ -111,6 +136,35 @@ export function AssistantChat({
     ]);
 
     try {
+      if (isCreation) {
+        const result = await proposeTask({
+          question: content,
+          caseId,
+        });
+
+        if (!result.success) {
+          setError(result.error);
+          setQuestion(content);
+          return;
+        }
+
+        const proposalMessage: ChatMessage = {
+          id: crypto.randomUUID(),
+          role: "proposal",
+          content:
+            "He preparado una propuesta de actuación. Revisa los datos antes de confirmar su creación.",
+          createdAt: new Date().toISOString(),
+          proposal: result.proposal,
+        };
+
+        setPendingProposalId(result.proposal.id);
+        setMessages((previous) => [
+          ...previous,
+          proposalMessage,
+        ]);
+        return;
+      }
+
       const result = await askAssistant({
         question: content,
         caseId: caseId || null,
@@ -136,7 +190,7 @@ export function AssistantChat({
       ]);
     } catch {
       setError(
-        "No se pudo completar la consulta. Inténtalo de nuevo."
+        "No se pudo completar la solicitud. Inténtalo de nuevo."
       );
 
       setQuestion(content);
@@ -155,7 +209,9 @@ export function AssistantChat({
   }
 
   function newConversation() {
-    if (requestLock.current) return;
+    if (requestLock.current || pendingProposalId) {
+      return;
+    }
 
     if (
       messages.length > 0 &&
@@ -174,7 +230,9 @@ export function AssistantChat({
   }
 
   function changeCase(value: string) {
-    if (requestLock.current) return;
+    if (requestLock.current || pendingProposalId) {
+      return;
+    }
 
     if (
       messages.length > 0 &&
@@ -227,7 +285,7 @@ export function AssistantChat({
           <button
             type="button"
             onClick={newConversation}
-            disabled={busy}
+            disabled={busy || Boolean(pendingProposalId)}
             className={secondaryClass}
           >
             <Plus size={17} />
@@ -252,7 +310,7 @@ export function AssistantChat({
             onChange={(event) =>
               changeCase(event.target.value)
             }
-            disabled={busy}
+            disabled={busy || Boolean(pendingProposalId)}
             className={
               inputClass +
               " min-w-0 flex-1 text-sm"
@@ -309,12 +367,42 @@ export function AssistantChat({
           />
         ) : (
           <div className="mx-auto max-w-4xl space-y-7">
-            {messages.map((message) => (
-              <AssistantMessage
-                key={message.id}
-                message={message}
-              />
-            ))}
+            {messages.map((message) =>
+              message.role === "proposal" ? (
+                <article
+                  key={message.id}
+                  className="flex items-start gap-3"
+                >
+                  <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#20563e] text-white">
+                    <Sparkles size={19} />
+                  </div>
+
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <p className="text-xs font-semibold">
+                      LexDesk AI
+                    </p>
+
+                    <p className="text-sm leading-6">
+                      {message.content}
+                    </p>
+
+                    <TaskProposalCard
+                      proposal={message.proposal}
+                      onResolved={() =>
+                        setPendingProposalId((current) =>
+                          current === message.proposal.id ? null : current
+                        )
+                      }
+                    />
+                  </div>
+                </article>
+              ) : (
+                <AssistantMessage
+                  key={message.id}
+                  message={message}
+                />
+              )
+            )}
           </div>
         )}
 
@@ -358,6 +446,13 @@ export function AssistantChat({
             </div>
           )}
 
+          {pendingProposalId && (
+            <p className="mb-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+              Confirma o descarta la actuación
+              propuesta antes de continuar.
+            </p>
+          )}
+
           <form
             onSubmit={handleSubmit}
             className="rounded-2xl border border-[#dce4da] p-3 focus-within:border-[#20563e]"
@@ -383,7 +478,7 @@ export function AssistantChat({
               aria-label="Escribe tu consulta"
               rows={3}
               maxLength={1000}
-              disabled={busy || !enabled}
+              disabled={busy || !enabled || Boolean(pendingProposalId)}
               className="w-full resize-none bg-transparent p-1 text-sm outline-none"
             />
 
@@ -404,6 +499,7 @@ export function AssistantChat({
                 disabled={
                   busy ||
                   !enabled ||
+                  Boolean(pendingProposalId) ||
                   question.trim().length < 3
                 }
                 className="grid size-10 place-items-center rounded-xl bg-[#20563e] text-white transition-colors hover:bg-[#174737] disabled:opacity-40"
