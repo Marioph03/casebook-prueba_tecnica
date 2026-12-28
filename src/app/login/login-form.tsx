@@ -5,6 +5,7 @@
 
 import { useActionState, useState } from "react";
 import { ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { errorClass, inputClass, primaryClass } from "@/components/workspace/ui";
 import { login, type LoginState } from "./actions";
 
 const initialState: LoginState = { error: null };
@@ -25,11 +26,10 @@ export function LoginForm() {
           id="email"
           type="email"
           name="email"
-          placeholder="tu@despacho.es"
           autoComplete="email"
           required
           maxLength={254}
-          className="h-12 w-full rounded-lg border border-app-input bg-app-surface px-3 text-sm text-app-foreground outline-none transition focus:border-app-control focus:ring-2 focus:ring-app-control/20"
+          className={inputClass}
         />
       </div>
       <div className="space-y-2">
@@ -43,30 +43,30 @@ export function LoginForm() {
             name="password"
             autoComplete="current-password"
             required
-            className="h-12 w-full rounded-lg border border-app-input bg-app-surface px-3 pr-12 text-sm text-app-foreground outline-none transition focus:border-app-control focus:ring-2 focus:ring-app-control/20"
+            className={`${inputClass} pr-12`}
           />
           <button
             type="button"
             onClick={() => setVisible((value) => !value)}
             aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
             aria-pressed={visible}
-            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-app-subtle hover:text-app-foreground focus-visible:outline-2 focus-visible:outline-app-control"
+            className="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-sm text-app-subtle hover:bg-app-muted hover:text-app-foreground"
           >
-            {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+            {visible ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
           </button>
         </div>
       </div>
       {state.error && (
-        <p role="alert" className="rounded-lg border border-danger-border bg-danger-surface px-3 py-2 text-sm text-danger-foreground">
+        <p role="alert" className={errorClass}>
           {state.error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-800 px-4 font-medium text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-control disabled:cursor-not-allowed disabled:opacity-70"
+        className={`${primaryClass} h-11 w-full`}
       >
-        {pending ? <><LoaderCircle size={18} className="animate-spin" /> Iniciando sesión…</> : <>Entrar <ArrowRight size={17} /></>}
+        {pending ? <><LoaderCircle size={16} className="motion-safe:animate-spin" aria-hidden="true" /> Iniciando sesión…</> : <>Entrar <ArrowRight size={16} aria-hidden="true" /></>}
       </button>
     </form>
   );

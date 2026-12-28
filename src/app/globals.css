@@ -12,6 +12,13 @@
 
 /* Estas variables conectan las utilidades de color, tipografía y bordes con los valores del tema. */
 @theme inline {
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-action: var(--brand-action);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-border: var(--brand-border);
   --color-app-background: var(--app-background);
   --color-app-surface: var(--app-surface);
   --color-app-muted: var(--app-muted);
@@ -81,17 +88,25 @@
 
 /* La paleta clara aporta los valores iniciales cuando no se aplica un tema distinto. */
 :root {
-  --app-background: #f7f8f5;
+  --brand-deep: #173d32;
+  --brand-action: #28634d;
+  --brand-hover: #204e3d;
+  --brand-gold: #c3a46d;
+  --brand-foreground: #faf8f0;
+  --brand-muted: #c6d6cc;
+  --brand-border: #426758;
+
+  --app-background: #f5f3ed;
   --app-surface: #ffffff;
-  --app-muted: #f0f4ee;
-  --app-selected: #e6efe7;
-  --app-border: #e0e6df;
-  --app-input: #d4dfd4;
-  --app-foreground: #182b25;
-  --app-secondary: #43564c;
-  --app-subtle: #586b60;
-  --app-accent: #20563e;
-  --app-control: #047857;
+  --app-muted: #eeeee7;
+  --app-selected: #e8eee8;
+  --app-border: #dde2d9;
+  --app-input: #839389;
+  --app-foreground: #202d27;
+  --app-secondary: #465a50;
+  --app-subtle: #57695f;
+  --app-accent: var(--brand-action);
+  --app-control: var(--brand-action);
   --success-surface: #ecfdf5;
   --success-emphasis: #d1fae5;
   --success-foreground: #065f46;
@@ -106,38 +121,40 @@
   --violet-surface: #f5f3ff;
   --violet-foreground: #6d28d9;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* Los componentes que usan nombres de Tailwind o shadcn comparten la paleta de LexDesk. */
+  --background: var(--app-background);
+  --foreground: var(--app-foreground);
+  --card: var(--app-surface);
+  --card-foreground: var(--app-foreground);
+  --popover: var(--app-surface);
+  --popover-foreground: var(--app-foreground);
+  --primary: var(--brand-action);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: var(--app-muted);
+  --secondary-foreground: var(--app-foreground);
+  --muted: var(--app-muted);
+  --muted-foreground: var(--app-subtle);
+  --accent: var(--app-selected);
+  --accent-foreground: var(--app-accent);
+  --destructive: #a42a2d;
+  --destructive-hover: #842327;
+  --border: var(--app-border);
+  --input: var(--app-input);
+  --ring: var(--app-control);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.5rem;
+  --sidebar: var(--brand-deep);
+  --sidebar-foreground: var(--brand-foreground);
+  --sidebar-primary: var(--brand-action);
+  --sidebar-primary-foreground: var(--brand-foreground);
+  --sidebar-accent: var(--brand-hover);
+  --sidebar-accent-foreground: var(--brand-foreground);
+  --sidebar-border: var(--brand-border);
+  --sidebar-ring: var(--brand-gold);
 }
 
 /* La variante oscura sustituye los mismos valores cuando un contenedor tiene la clase dark. */
@@ -147,7 +164,7 @@
   --app-muted: #22302b;
   --app-selected: #274238;
   --app-border: #374c43;
-  --app-input: #52695e;
+  --app-input: #728b7d;
   --app-foreground: #eef5ef;
   --app-secondary: #c7d7ce;
   --app-subtle: #acbfb3;
@@ -167,37 +184,8 @@
   --violet-surface: #302940;
   --violet-foreground: #d9c2ff;
 
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --destructive: #a42a2d;
+  --destructive-hover: #842327;
 }
 
 /* Los valores comunes se aplican antes de las clases que personalizan cada pantalla. */
@@ -210,5 +198,78 @@
   }
   html {
     @apply font-sans;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--app-control);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .app-button {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md border px-3.5 py-2 text-sm leading-5 font-medium;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .app-button-primary {
+    @apply border-brand-action bg-brand-action text-brand-foreground hover:border-brand-hover hover:bg-brand-hover;
+  }
+
+  .app-button-secondary {
+    @apply border-app-border bg-app-surface text-app-foreground hover:border-app-input hover:bg-app-muted;
+  }
+
+  .app-button-destructive {
+    background: var(--destructive);
+    border-color: var(--destructive);
+    color: var(--brand-foreground);
+  }
+
+  .app-button-destructive:hover {
+    background: var(--destructive-hover);
+    border-color: var(--destructive-hover);
+  }
+
+  .app-input {
+    @apply h-11 min-w-0 w-full rounded-md border border-app-input bg-app-surface px-3 text-sm text-app-foreground;
+    @apply placeholder:text-app-subtle disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .app-input:focus-visible {
+    outline-offset: 1px;
+  }
+
+  .app-panel {
+    @apply min-w-0 rounded-lg border border-app-border bg-app-surface;
+  }
+
+  .app-status {
+    @apply inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs leading-5 font-medium;
+  }
+
+  .app-feedback {
+    @apply rounded-md border px-3.5 py-2.5 text-sm leading-5;
+  }
+
+  .app-feedback-error {
+    @apply border-danger-border bg-danger-surface text-danger-foreground;
+  }
+
+  .app-feedback-success {
+    @apply border-success-emphasis bg-success-surface text-success-foreground;
+  }
+
+  .workspace :where(table) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .workspace :where(thead th) {
+    color: var(--app-secondary);
+    font-weight: 600;
+  }
+
+  .workspace :where(tbody td) {
+    vertical-align: middle;
   }
 }

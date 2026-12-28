@@ -25,6 +25,7 @@ import { FilterForm } from "@/components/workspace/filter-form";
 import {
   Heading,
   EmptyState,
+  TableViewport,
   LoadState,
   PanelLoadState,
   inputClass,
@@ -359,7 +360,7 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
           }
         />
       ) : (
-        <div className="overflow-x-auto">
+        <TableViewport label="Listado de documentos">
           <table className="w-full min-w-[1050px] text-left text-sm">
             <thead className="border-b border-app-border bg-app-background text-xs text-app-subtle">
               <tr>
@@ -519,7 +520,7 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
               })}
             </tbody>
           </table>
-        </div>
+        </TableViewport>
       )}
 
       {!hasError && (

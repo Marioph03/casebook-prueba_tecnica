@@ -16,9 +16,7 @@ import {
   LoaderCircle,
   CircleMinus,
 } from "lucide-react";
-
-const baseClass =
-  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium";
+import { statusClass } from "./ui";
 
 const storageStyles: Record<StorageStatus, string> = {
   pending: "bg-warning-surface text-warning-foreground",
@@ -48,7 +46,7 @@ export function DocumentStatusBadge({
   return (
     <span
       className={
-        baseClass +
+        statusClass +
         " " +
         (archived
           ? "bg-app-muted text-app-subtle"
@@ -92,7 +90,7 @@ export function ReadingStatusBadge({
   return (
     <span
       className={
-        baseClass + " " + readingStyles[status]
+        statusClass + " " + readingStyles[status]
       }
     >
       <Icon

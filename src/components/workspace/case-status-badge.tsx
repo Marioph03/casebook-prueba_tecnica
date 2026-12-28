@@ -6,6 +6,7 @@ import {
   caseStatusColors,
   type CaseStatus,
 } from "@/lib/cases/model";
+import { statusClass } from "./ui";
 
 interface Props {
   status: CaseStatus;
@@ -20,7 +21,7 @@ export function CaseStatusBadge({
   return (
     <span
       className={
-        "inline-flex rounded-full px-2.5 py-1 text-xs font-medium " +
+        statusClass + " " +
         (archived
           ? "bg-app-muted text-app-subtle"
           : caseStatusColors[status])

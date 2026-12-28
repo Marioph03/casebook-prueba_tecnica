@@ -27,6 +27,7 @@ import {
   Heading,
   LoadState,
   EmptyState,
+  TableViewport,
   inputClass,
   panelClass,
   primaryClass,
@@ -439,7 +440,7 @@ async function Content({ searchParams }: Props) {
           />
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <TableViewport label="Listado de tareas">
               <table className="w-full text-left text-sm">
                 <thead className="bg-app-background text-xs text-app-subtle">
                   <tr>
@@ -551,7 +552,7 @@ async function Content({ searchParams }: Props) {
                   })}
                 </tbody>
               </table>
-            </div>
+            </TableViewport>
 
             <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-app-border p-5">
               <p className="text-xs text-app-subtle">

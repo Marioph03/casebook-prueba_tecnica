@@ -29,8 +29,11 @@ import {
 import {
   inputClass,
   panelClass,
+  destructiveClass,
+  errorClass,
   primaryClass,
   secondaryClass,
+  successClass,
 } from "@/components/workspace/ui";
 
 interface Props {
@@ -90,7 +93,7 @@ export function CaseLifecycle({
       {state.error && (
         <div
           role="alert"
-          className="mb-4 flex gap-2 rounded-lg bg-danger-surface p-3 text-sm text-danger-foreground"
+          className={errorClass + " mb-4 flex gap-2"}
         >
           <AlertCircle size={17} className="shrink-0" />
           {state.error}
@@ -100,7 +103,7 @@ export function CaseLifecycle({
       {state.success && (
         <div
           role="status"
-          className="mb-4 flex gap-2 rounded-lg bg-success-surface p-3 text-sm text-success-foreground"
+          className={successClass + " mb-4 flex gap-2"}
         >
           <CheckCircle2 size={17} className="shrink-0" />
           {state.success}
@@ -286,7 +289,7 @@ export function CaseLifecycle({
                   <button
                     type="submit"
                     disabled={pending}
-                    className="w-full rounded-lg bg-red-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
+                    className={destructiveClass + " w-full"}
                   >
                     Confirmar archivado
                   </button>

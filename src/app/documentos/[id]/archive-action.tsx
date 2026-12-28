@@ -17,6 +17,8 @@ import {
 import { setDocumentArchived } from "../actions";
 
 import {
+  destructiveClass,
+  errorClass,
   primaryClass,
   secondaryClass,
 } from "@/components/workspace/ui";
@@ -97,7 +99,7 @@ export function DocumentArchiveAction({
             role="dialog"
             aria-modal="true"
             aria-labelledby="archive-document-title"
-            className="w-full max-w-md rounded-xl bg-app-surface p-6 shadow-xl"
+            className="app-panel w-full max-w-md p-6"
           >
             <div className="mb-4 grid size-12 place-items-center rounded-xl bg-warning-surface text-warning-foreground">
               <AlertTriangle size={25} />
@@ -121,7 +123,7 @@ export function DocumentArchiveAction({
             {error && (
               <p
                 role="alert"
-                className="mt-4 rounded-lg bg-danger-surface p-3 text-sm text-danger-foreground"
+                className={errorClass + " mt-4"}
               >
                 {error}
               </p>
@@ -141,7 +143,7 @@ export function DocumentArchiveAction({
                 type="button"
                 disabled={busy}
                 onClick={execute}
-                className={primaryClass}
+                className={archived ? primaryClass : destructiveClass}
               >
                 {busy && (
                   <LoaderCircle

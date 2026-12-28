@@ -4,7 +4,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { inputClass, primaryClass, secondaryClass } from "@/components/workspace/ui";
+import { errorClass, inputClass, primaryClass, secondaryClass, successClass } from "@/components/workspace/ui";
 import { changePassword, requestEmailChange, saveProfileName, type SettingsResult } from "./actions";
 
 // Los errores se anuncian como alertas y las confirmaciones como mensajes de estado.
@@ -14,11 +14,7 @@ function Feedback({ result }: { result: SettingsResult }) {
   return (
     <p
       role={result.success ? "status" : "alert"}
-      className={`rounded-lg px-3 py-2 text-sm ${
-        result.success
-          ? "bg-success-surface text-success-foreground"
-          : "bg-danger-surface text-danger-foreground"
-      }`}
+      className={result.success ? successClass : errorClass}
     >
       {result.message}
     </p>

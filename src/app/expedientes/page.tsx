@@ -21,6 +21,7 @@ import { CaseStatusBadge } from "@/components/workspace/case-status-badge";
 import {
   Heading,
   EmptyState,
+  TableViewport,
   LoadState,
   PanelLoadState,
   inputClass,
@@ -258,7 +259,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
             action="Volver al listado"
           />
         ) : (
-          <div className="overflow-x-auto">
+          <TableViewport label="Listado de expedientes">
             <table className="w-full min-w-[750px] text-left text-sm">
               <thead className="border-b border-app-border bg-app-background text-xs text-app-subtle">
                 <tr>
@@ -344,7 +345,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableViewport>
         )}
 
         {!hasError && (
