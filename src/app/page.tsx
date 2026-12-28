@@ -1,78 +1,71 @@
-// Compone el panel de inicio con indicadores, clientes recientes, el acceso a LexDesk AI y el resumen
-// de tareas del despacho.
+// Inicio reúne las actuaciones y la actividad del despacho en el mismo contexto autenticado.
 
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Files, FolderClosed, Plus, UsersRound } from "lucide-react";
-import { requireWorkspace, type WorkspaceContext } from "@/lib/auth/workspace";
+import { Plus } from "lucide-react";
+import { requireWorkspace } from "@/lib/auth/workspace";
+import { dashboardSchedule } from "@/lib/dashboard/schedule";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
-import {
-  AssistantShortcut,
-} from "@/components/workspace/assistant-shortcut";
+import { AssistantShortcut } from "@/components/workspace/assistant-shortcut";
 import { DashboardTasks } from "@/components/workspace/dashboard-tasks";
-import { ClientStatusBadge, EmptyState, Heading, LoadState, PanelLoadState, panelClass, primaryClass } from "@/components/workspace/ui";
-import { type ClientStatus, shortDate } from "@/lib/clients/model";
+import { RecentActivity, RecentCases, RecentClients } from "@/components/workspace/dashboard-records";
+import { LoadState, PanelLoadState, primaryClass, secondaryClass } from "@/components/workspace/ui";
 
-async function HomeMetrics({ supabase, workspace: { orgId: org } }: WorkspaceContext) {
-  const [customers, cases, files] = await Promise.all([
-    supabase.from("clients").select("id", { count: "exact", head: true }).eq("org_id",org).eq("status","active").is("archived_at",null),
-    supabase.from("cases").select("id", { count: "exact", head: true }).eq("org_id",org).neq("status","closed").is("archived_at",null),
-    supabase.from("documents").select("id", { count: "exact", head: true }).eq("org_id",org).eq("storage_status","stored").is("archived_at",null),
-  ]);
-  // Si falla una consulta, su tarjeta muestra un aviso. Un cero sigue indicando que no hay registros.
-  const cards = [
-    { label: "Clientes activos", count: customers.error ? null : customers.count, icon: UsersRound },
-    { label: "Expedientes abiertos", count: cases.error ? null : cases.count, icon: FolderClosed },
-    { label: "Documentos guardados", count: files.error ? null : files.count, icon: Files },
-  ];
-  return (
-    <section aria-label="Indicadores" className="grid gap-4 sm:grid-cols-3">
-      {cards.map(({ label, count, icon: Icon }) => <article key={label} className={panelClass + " p-5"}>
-        <div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-app-subtle">{label}</p><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-app-selected text-app-accent"><Icon size={19}/></span></div>
-        <p className="mt-4 text-3xl font-semibold tabular-nums">{count ?? "—"}</p>
-        {count === null && <p className="mt-2 text-xs text-danger-foreground">No se pudo consultar.</p>}
-      </article>)}
-    </section>
-  );
-}
+const quickActions = [
+  { href: "/clientes/nuevo", label: "Nuevo cliente" },
+  { href: "/documentos/nuevo", label: "Nuevo documento" },
+  { href: "/tareas/nueva", label: "Nueva tarea" },
+];
 
-async function RecentClients({ supabase, workspace }: WorkspaceContext) {
-  const recent = await supabase.from("clients").select("id,name,status,updated_at").eq("org_id", workspace.orgId).is("archived_at",null).order("updated_at",{ascending:false}).limit(5);
-
-  return (
-    <section className={panelClass}>
-      <div className="flex items-center justify-between gap-3 border-b border-app-border px-5 py-4"><h2 className="font-semibold">Clientes recientes</h2><Link href="/clientes" className="inline-flex items-center gap-1 text-sm font-medium text-app-accent hover:underline">Todos los clientes <ArrowUpRight size={16}/></Link></div>
-      {recent.error ? <p role="alert" className="p-5 text-sm text-danger-foreground">No se pudieron cargar los clientes.</p> : !recent.data?.length ?
-        <EmptyState title="Aún no tienes clientes" text="Crea tu primer cliente para comenzar a organizar el despacho." href="/clientes/nuevo" action="Nuevo cliente"/> :
-        <ul className="divide-y divide-app-border">{recent.data.map(c=><li key={c.id}><Link href={"/clientes/"+c.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-app-background"><div><p className="font-medium">{c.name}</p><p className="mt-1 text-xs text-app-subtle">Actualizado {shortDate(c.updated_at)}</p></div><ClientStatusBadge status={c.status as ClientStatus}/></Link></li>)}</ul>}
-    </section>
-  );
-}
-
-// Los indicadores y los clientes recientes pueden mostrarse en cuanto llega cada consulta.
 async function HomeContent() {
   const context = await requireWorkspace();
+  // El saludo, los vencimientos y la agenda deben partir del mismo instante en Madrid.
+  const now = new Date();
+  const schedule = dashboardSchedule(now);
+
   return (
     <WorkspaceShell workspace={context.workspace}>
-      <Heading title={"Hola, " + context.workspace.name} description="Resumen del trabajo de tu despacho.">
-        <Link className={primaryClass} href="/clientes/nuevo"><Plus size={17}/> Nuevo cliente</Link>
-      </Heading>
-      <Suspense fallback={<PanelLoadState />}>
-        <HomeMetrics {...context} />
-      </Suspense>
-      <div className="mt-6">
-        <AssistantShortcut />
-      </div>
-      <div className="mt-6">
+      <div className="space-y-5">
+        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-app-border pb-4">
+          <div className="min-w-0">
+            <time dateTime={schedule.today} className="block text-xs font-medium text-app-subtle first-letter:uppercase">
+              {schedule.dateLabel}
+            </time>
+            <h1 className="mt-1 text-[1.65rem] font-semibold leading-tight tracking-[-0.035em] break-words sm:text-[1.8rem]">
+              {schedule.greeting}, {context.workspace.name}
+            </h1>
+            <p className="mt-1.5 text-sm leading-6 text-app-subtle">Revisa los vencimientos y las próximas actuaciones de tu despacho.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/expedientes/nuevo" className={primaryClass}><Plus size={16} aria-hidden="true" /> Nuevo expediente</Link>
+            {quickActions.map(({ href, label }) => <Link key={href} href={href} className={secondaryClass}>{label}</Link>)}
+          </div>
+        </header>
+
         <Suspense fallback={<PanelLoadState />}>
-          <RecentClients {...context} />
+          <DashboardTasks {...context} now={now} />
         </Suspense>
+
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+          <Suspense fallback={<PanelLoadState />}>
+            <RecentCases {...context} />
+          </Suspense>
+          <Suspense fallback={<PanelLoadState />}>
+            <RecentActivity {...context} />
+          </Suspense>
+        </div>
+
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+          <AssistantShortcut />
+          <Suspense fallback={<PanelLoadState />}>
+            <RecentClients {...context} />
+          </Suspense>
+        </div>
       </div>
-      <Suspense fallback={<div className="mt-8"><PanelLoadState /></div>}>
-        <DashboardTasks />
-      </Suspense>
     </WorkspaceShell>
   );
 }
-// Next.js muestra la espera mientras el servidor carga los datos de este usuario.
-export default function Home(){ return <Suspense fallback={<LoadState/>}><HomeContent/></Suspense>; }
+
+export default function Home() {
+  return <Suspense fallback={<LoadState />}><HomeContent /></Suspense>;
+}

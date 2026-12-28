@@ -1,395 +1,191 @@
-// Prepara el resumen de tareas del panel de inicio. Separa próximas actuaciones, vencimientos y
-// reuniones para que el despacho pueda revisarlos rápidamente.
-
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import type { WorkspaceContext } from "@/lib/auth/workspace";
+import { attentionGroup, dashboardSchedule } from "@/lib/dashboard/schedule";
+import type { CaseStatus } from "@/lib/cases/model";
+import { formatTaskDate, type TaskListRow } from "@/lib/tasks/model";
+import { TaskPriorityBadge, TaskStatusBadge } from "./task-badges";
+import { panelClass } from "./ui";
 
-import {
-  Clock,
-  ListTodo,
-  AlertTriangle,
-  UsersRound,
-  CalendarDays,
-  ArrowRight,
-} from "lucide-react";
+type DashboardTask = Pick<TaskListRow, "id" | "case_id" | "title" | "status" | "priority" | "due_date" | "due_time"> & {
+  case: { title: string; reference: string; status: CaseStatus; archived_at: string | null } | null;
+};
 
-import { requireWorkspace } from "@/lib/auth/workspace";
+const meetingDay = new Intl.DateTimeFormat("es-ES", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
 
-import {
-  getMadridToday,
-  type TaskListRow,
-} from "@/lib/tasks/model";
+const panelHeader = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-app-border px-4 py-3.5";
+const textLink = "inline-flex items-center gap-1 rounded-sm text-sm font-medium text-app-accent hover:underline";
 
-import {
-  TaskSummaryList,
-  type SummaryTask,
-} from "./task-summary-list";
+function CaseLink({ task }: { task: DashboardTask }) {
+  if (!task.case) return <span className="text-app-subtle">Expediente no disponible</span>;
 
-import {
-  panelClass,
-  secondaryClass,
-} from "./ui";
-
-export async function DashboardTasks() {
-  const { supabase, workspace } =
-    await requireWorkspace();
-
-  const now = new Date();
-
-  const today = getMadridToday(now);
-
-  const currentTime = new Intl.DateTimeFormat(
-    "en-GB",
-    {
-      timeZone: "Europe/Madrid",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hourCycle: "h23",
-    }
-  ).format(now);
-
-  const endDate = new Date(
-    `${today}T12:00:00Z`
+  return (
+    <Link href={`/expedientes/${task.case_id}`} className="rounded-sm text-app-secondary hover:text-app-accent hover:underline">
+      {task.case.reference} <span aria-hidden="true">·</span> {task.case.title}
+    </Link>
   );
+}
 
-  endDate.setUTCDate(
-    endDate.getUTCDate() + 6
+function AttentionRow({ task, overdue }: { task: DashboardTask; overdue: boolean }) {
+  const canEdit = task.case && !task.case.archived_at && task.case.status !== "closed";
+  const href = canEdit ? `/tareas/${task.id}/editar` : task.case ? `/expedientes/${task.case_id}` : null;
+
+  return (
+    <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 py-3">
+      <div className="min-w-0 flex-1 basis-52">
+        <p className="text-sm font-medium break-words">
+          {href ? <Link href={href} className="rounded-sm hover:text-app-accent hover:underline">{task.title}</Link> : task.title}
+        </p>
+        <p className="mt-1 text-xs leading-5 break-words"><CaseLink task={task} /></p>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {task.due_date && (
+          <time
+            dateTime={task.due_time ? `${task.due_date}T${task.due_time}` : task.due_date}
+            className={`text-xs tabular-nums ${overdue ? "text-danger-foreground" : "text-app-subtle"}`}
+          >
+            {formatTaskDate(task.due_date)}
+            {task.due_time && ` · ${task.due_time.slice(0, 5)}`}
+          </time>
+        )}
+        <TaskPriorityBadge priority={task.priority} />
+        <TaskStatusBadge status={task.status} />
+      </div>
+    </li>
   );
+}
 
-  const nextSevenDays =
-    endDate.toISOString().slice(0, 10);
+function MeetingRow({ task }: { task: DashboardTask }) {
+  if (!task.due_date) return null;
 
-  const overdueFilter =
-    `due_date.lt.${today},and(due_date.eq.${today},due_time.lt.${currentTime})`;
+  return (
+    <li className="grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-3 px-4 py-3.5">
+      <time dateTime={task.due_time ? `${task.due_date}T${task.due_time}` : task.due_date} className="border-r border-app-border text-sm leading-5 tabular-nums">
+        <span className="block font-medium">{meetingDay.format(new Date(task.due_date))}</span>
+        <span className="block text-xs text-app-subtle">{task.due_time?.slice(0, 5) ?? "Sin hora"}</span>
+      </time>
+      <div className="min-w-0 break-words">
+        <p className="text-sm font-medium">{task.title}</p>
+        <p className="mt-1 text-xs leading-5"><CaseLink task={task} /></p>
+      </div>
+    </li>
+  );
+}
 
-  const upcomingFilter =
-    `due_date.gt.${today},and(due_date.eq.${today},due_time.is.null),and(due_date.eq.${today},due_time.gte.${currentTime})`;
+function countOf(result: { error: unknown; count: number | null }): number | null {
+  return result.error ? null : result.count;
+}
 
-  const countQuery = () =>
-    supabase
-      .from("tasks")
-      .select("id", {
-        count: "exact",
-        head: true,
-      })
-      .eq("org_id", workspace.orgId);
+export async function DashboardTasks({ supabase, workspace, now }: WorkspaceContext & { now: Date }) {
+  const { today, lastDay, overdueFilter, remainingToday, upcomingFilter } = dashboardSchedule(now);
+  const orgId = workspace.orgId;
+  const openStatuses = ["pending", "in_progress"];
+  const taskFields = "id, case_id, title, status, priority, due_date, due_time, case:cases(title, reference, status, archived_at)";
 
-  const openTasksQuery = () =>
-    supabase
-      .from("tasks")
-      .select("*")
-      .eq("org_id", workspace.orgId)
-      .in("status", [
-        "pending",
-        "in_progress",
-      ]);
+  const datedTasks = (withCount = false) => supabase
+    .from("tasks")
+    .select(taskFields, withCount ? { count: "exact" } : undefined)
+    .eq("org_id", orgId)
+    .in("status", openStatuses)
+    .order("due_date")
+    .order("due_time", { nullsFirst: false })
+    .order("id");
 
-  const [
-    pendingResult,
-    inProgressResult,
-    overdueCountResult,
-    meetingCountResult,
-    upcomingResult,
-    overdueResult,
-    meetingsResult,
-  ] = await Promise.all([
-    countQuery()
-      .eq("status", "pending"),
-
-    countQuery()
-      .eq("status", "in_progress"),
-
-    countQuery()
-      .in("status", [
-        "pending",
-        "in_progress",
-      ])
-      .or(overdueFilter),
-
-    countQuery()
-      .in("status", [
-        "pending",
-        "in_progress",
-      ])
-      .eq("type", "meeting")
-      .or(upcomingFilter)
-      .lte("due_date", nextSevenDays),
-
-    openTasksQuery()
-      .or(upcomingFilter)
-      .order("due_date", {
-        ascending: true,
-      })
-      .order("due_time", {
-        ascending: true,
-        nullsFirst: false,
-      })
-      .order("id", { ascending: true })
-      .limit(5),
-
-    openTasksQuery()
-      .or(overdueFilter)
-      .order("due_date", {
-        ascending: true,
-      })
-      .order("due_time", {
-        ascending: true,
-        nullsFirst: false,
-      })
-      .order("id", { ascending: true })
-      .limit(5),
-
-    openTasksQuery()
-      .eq("type", "meeting")
-      .or(upcomingFilter)
-      .lte("due_date", nextSevenDays)
-      .order("due_date", {
-        ascending: true,
-      })
-      .order("due_time", {
-        ascending: true,
-        nullsFirst: false,
-      })
-      .order("id", { ascending: true })
-      .limit(5),
+  const [activeCases, openTasks, overdue, dueToday, upcoming, meetings] = await Promise.all([
+    supabase.from("cases").select("id", { head: true, count: "exact" })
+      .eq("org_id", orgId).is("archived_at", null).neq("status", "closed"),
+    supabase.from("tasks").select("id", { head: true, count: "exact" })
+      .eq("org_id", orgId).in("status", openStatuses),
+    datedTasks(true).or(overdueFilter).limit(4).overrideTypes<DashboardTask[], { merge: false }>(),
+    datedTasks().neq("type", "meeting").eq("due_date", today).or(remainingToday).limit(4)
+      .overrideTypes<DashboardTask[], { merge: false }>(),
+    datedTasks().neq("type", "meeting").gt("due_date", today).lte("due_date", lastDay).limit(3)
+      .overrideTypes<DashboardTask[], { merge: false }>(),
+    datedTasks(true).eq("type", "meeting").or(upcomingFilter).lte("due_date", lastDay).limit(5)
+      .overrideTypes<DashboardTask[], { merge: false }>(),
   ]);
 
-  const upcomingTasks =
-    (upcomingResult.data ?? []) as TaskListRow[];
-
-  const overdueTasks =
-    (overdueResult.data ?? []) as TaskListRow[];
-
-  const meetingTasks =
-    (meetingsResult.data ?? []) as TaskListRow[];
-
-  const caseIds = [
-    ...new Set(
-      [
-        ...upcomingTasks,
-        ...overdueTasks,
-        ...meetingTasks,
-      ].map((task) => task.case_id)
-    ),
-  ];
-
-  const casesResult = caseIds.length
-    ? await supabase
-        .from("cases")
-        .select(
-          "id, reference, status, archived_at"
-        )
-        .eq("org_id", workspace.orgId)
-        .in("id", caseIds)
-    : { data: [], error: null };
-
-  const casesById = new Map(
-    (casesResult.data ?? []).map(
-      (item) => [item.id, item]
-    )
-  );
-
-  // Relaciona cada tarea con la información breve de su expediente antes de entregarla a las listas del
-  // panel.
-  function enrichTasks(
-    tasks: TaskListRow[]
-  ): SummaryTask[] {
-    return tasks.map((task) => {
-      const linkedCase =
-        casesById.get(task.case_id);
-
-      return {
-        ...task,
-
-        caseReference:
-          linkedCase?.reference,
-
-        canModify: Boolean(
-          linkedCase &&
-          !linkedCase.archived_at &&
-          linkedCase.status !== "closed"
-        ),
-      };
-    });
+  // Los tramos son excluyentes. Si una tarea cambia entre dos lecturas, conserva solo la primera copia.
+  const seen = new Set<string>();
+  const groups: Record<"overdue" | "today" | "upcoming", DashboardTask[]> = { overdue: [], today: [], upcoming: [] };
+  for (const result of [overdue, dueToday, upcoming]) {
+    for (const task of result.error ? [] : result.data ?? []) {
+      const group = attentionGroup(task, now);
+      if (!group || seen.has(task.id)) continue;
+      seen.add(task.id);
+      groups[group].push(task);
+    }
   }
 
+  const attentionSections = [
+    { title: "Atrasadas", tasks: groups.overdue, overdue: true },
+    { title: "Vencen hoy", tasks: groups.today, overdue: false },
+    { title: "Próximos días", tasks: groups.upcoming, overdue: false },
+  ].filter(({ tasks }) => tasks.length > 0);
+  const attentionError = overdue.error || dueToday.error || upcoming.error;
+  const meetingRows = (meetings.error ? [] : meetings.data ?? []).filter(({ id }) => !seen.has(id));
   const metrics = [
-    {
-      label: "Tareas pendientes",
-      value: pendingResult.error
-        ? "—"
-        : pendingResult.count ?? 0,
-      icon: ListTodo,
-      color: "bg-app-muted text-app-secondary",
-      href: "/tareas?status=pending",
-    },
-    {
-      label: "Tareas en curso",
-      value: inProgressResult.error
-        ? "—"
-        : inProgressResult.count ?? 0,
-      icon: Clock,
-      color: "bg-info-surface text-info-foreground",
-      href: "/tareas?status=in_progress",
-    },
-    {
-      label: "Tareas vencidas",
-      value: overdueCountResult.error
-        ? "—"
-        : overdueCountResult.count ?? 0,
-      icon: AlertTriangle,
-      color: "bg-danger-surface text-danger-foreground",
-      href: "/tareas?overdue=yes",
-    },
-    {
-      label: "Reuniones próximos 7 días",
-      value: meetingCountResult.error
-        ? "—"
-        : meetingCountResult.count ?? 0,
-      icon: UsersRound,
-      color: "bg-success-surface text-success-foreground",
-      href: "/agenda",
-    },
-  ];
-
-  const panels = [
-    {
-      title: "Próximos vencimientos",
-      description: "Actuaciones pendientes de realizar",
-      icon: CalendarDays,
-      tasks: enrichTasks(upcomingTasks),
-      error: upcomingResult.error,
-      empty: "No hay próximos vencimientos.",
-      href: "/agenda",
-      action: "Ver agenda",
-    },
-    {
-      title: "Tareas vencidas",
-      description: "Actuaciones que requieren atención",
-      icon: AlertTriangle,
-      tasks: enrichTasks(overdueTasks),
-      error: overdueResult.error,
-      empty: "No tienes tareas vencidas.",
-      href: "/tareas?overdue=yes",
-      action: "Ver tareas vencidas",
-    },
-    {
-      title: "Próximas reuniones",
-      description: "Reuniones de los próximos siete días",
-      icon: UsersRound,
-      tasks: enrichTasks(meetingTasks),
-      error: meetingsResult.error,
-      empty: "No hay reuniones programadas.",
-      href: "/agenda",
-      action: "Ver agenda",
-    },
+    { label: "Expedientes activos", href: "/expedientes", value: countOf(activeCases) },
+    { label: "Tareas pendientes o en curso", href: "/tareas", value: countOf(openTasks) },
+    { label: "Tareas atrasadas", href: "/tareas?overdue=yes", value: countOf(overdue), warning: (overdue.count ?? 0) > 0 },
+    { label: "Reuniones en 7 días", href: "/agenda", value: countOf(meetings) },
   ];
 
   return (
-    <section className="mt-8 space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold">
-            Planificación jurídica
-          </h2>
-
-          <p className="mt-1 text-sm text-app-subtle">
-            Controla tus actuaciones y próximos vencimientos.
-          </p>
-        </div>
-
-        <Link
-          href="/agenda"
-          className={secondaryClass}
-        >
-          <CalendarDays size={17} />
-          Abrir agenda
-        </Link>
-      </header>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {metrics.map((metric) => (
-          <Link
-            key={metric.label}
-            href={metric.href}
-            className={
-              panelClass +
-              " p-5 transition-shadow hover:shadow-sm"
-            }
-          >
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-app-subtle">
-                {metric.label}
-              </p>
-
-              <div
-                className={
-                  "grid size-10 shrink-0 place-items-center rounded-lg " +
-                  metric.color
-                }
-              >
-                <metric.icon size={21} />
-              </div>
+    <div className="space-y-5">
+      <section aria-label="Indicadores operativos" className={panelClass}>
+        <dl className="grid grid-cols-2 lg:grid-cols-4">
+          {metrics.map(({ label, href, value, warning }, index) => (
+            <div key={href} className={`relative min-w-0 border-app-border px-4 py-3 hover:bg-app-muted ${index % 2 ? "border-l" : ""} ${index >= 2 ? "border-t lg:border-t-0" : ""} ${index === 2 ? "lg:border-l" : ""}`}>
+              <dt className="text-xs leading-5 text-app-subtle">
+                <Link href={href} className="rounded-md after:absolute after:inset-0 after:rounded-md focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-app-control">
+                  {label}
+                </Link>
+              </dt>
+              <dd className={`mt-0.5 text-2xl font-semibold leading-8 tabular-nums ${warning ? "text-danger-foreground" : ""}`}>
+                {value ?? <span aria-label="Dato no disponible">—</span>}
+              </dd>
             </div>
+          ))}
+        </dl>
+      </section>
 
-            <p className="mt-3 text-3xl font-semibold">
-              {metric.value}
-            </p>
-          </Link>
-        ))}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <section aria-labelledby="attention-heading" className={panelClass}>
+          <header className={panelHeader}>
+            <h2 id="attention-heading" className="font-semibold">Requiere atención</h2>
+            <Link href="/tareas" className={textLink}>Ver tareas <ArrowUpRight size={14} aria-hidden="true" /></Link>
+          </header>
+          {attentionError && <p role="alert" className="px-4 py-3 text-sm text-danger-foreground">No se pudieron cargar todas las actuaciones.</p>}
+          {!attentionError && !attentionSections.length && <p className="px-4 py-5 text-sm text-app-subtle">No hay actuaciones atrasadas ni con vencimiento en los próximos siete días.</p>}
+          {attentionSections.map(({ title, tasks, overdue }) => (
+            <section key={title} className="border-b border-app-border last:border-b-0">
+              <h3 className={`border-b border-app-border bg-app-muted px-4 py-2 text-xs font-medium ${overdue ? "text-danger-foreground" : "text-app-secondary"}`}>{title}</h3>
+              <ul className="divide-y divide-app-border">
+                {tasks.map((task) => <AttentionRow key={task.id} task={task} overdue={overdue} />)}
+              </ul>
+            </section>
+          ))}
+        </section>
+
+        <section aria-labelledby="meetings-heading" className={panelClass}>
+          <header className={panelHeader}>
+            <h2 id="meetings-heading" className="font-semibold">Próximas reuniones</h2>
+            <Link href="/agenda" className={textLink}>Ver agenda <ArrowUpRight size={14} aria-hidden="true" /></Link>
+          </header>
+          {meetings.error ? (
+            <p role="alert" className="px-4 py-3 text-sm text-danger-foreground">No se pudieron cargar las reuniones.</p>
+          ) : meetingRows.length ? (
+            <ul className="divide-y divide-app-border">{meetingRows.map((task) => <MeetingRow key={task.id} task={task} />)}</ul>
+          ) : (
+            <p className="px-4 py-5 text-sm text-app-subtle">No hay reuniones previstas en los próximos siete días.</p>
+          )}
+        </section>
       </div>
-
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        {panels.map((panel) => (
-          <section
-            key={panel.title}
-            className={panelClass + " overflow-hidden"}
-          >
-            <header className="border-b border-app-border p-5">
-              <div className="flex items-center gap-2">
-                <panel.icon
-                  size={20}
-                  className="text-app-accent"
-                />
-
-                <h3 className="font-semibold">
-                  {panel.title}
-                </h3>
-              </div>
-
-              <p className="mt-1 text-xs text-app-subtle">
-                {panel.description}
-              </p>
-            </header>
-
-            {panel.error || casesResult.error ? (
-              <p
-                role="alert"
-                className="p-5 text-sm text-danger-foreground"
-              >
-                No se pudieron cargar las actuaciones.
-              </p>
-            ) : (
-              <TaskSummaryList
-                tasks={panel.tasks}
-                showCase
-                renderedAt={now.toISOString()}
-                emptyMessage={panel.empty}
-              />
-            )}
-
-            <footer className="border-t border-app-border p-4">
-              <Link
-                href={panel.href}
-                className="inline-flex items-center gap-2 text-sm font-medium text-app-accent hover:underline"
-              >
-                {panel.action}
-                <ArrowRight size={16} />
-              </Link>
-            </footer>
-          </section>
-        ))}
-      </div>
-    </section>
+    </div>
   );
 }

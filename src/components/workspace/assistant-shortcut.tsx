@@ -1,55 +1,22 @@
-// Presenta en Inicio un acceso directo al asistente y explica qué información se puede consultar desde
-// allí.
+// Acceso directo al asistente desde Inicio, junto a las herramientas del despacho.
 
 import Link from "next/link";
-
-import {
-  Sparkles,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowUpRight, Sparkles } from "lucide-react";
+import { panelClass } from "./ui";
 
 export function AssistantShortcut() {
   return (
-    <section className="relative overflow-hidden rounded-2xl bg-[#20563e] p-6 text-white sm:p-8">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-8 -top-8 size-52 rounded-full border-[30px] border-white/5"
-      />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 right-20 size-48 rounded-full border-[25px] border-white/5"
-      />
-
-      <div className="relative flex flex-wrap items-center justify-between gap-6">
-        <div className="max-w-xl">
-          <div className="mb-3 flex items-center gap-2 text-xs font-medium text-emerald-100">
-            <Sparkles size={17} />
-
-            INTELIGENCIA ARTIFICIAL
-          </div>
-
-          <h2 className="text-2xl font-semibold">
-            Conoce LexDesk AI
-          </h2>
-
-          <p className="mt-2 text-sm leading-6 text-emerald-50/80">
-            Consulta tus documentos, resume
-            expedientes y revisa actuaciones
-            pendientes con respuestas respaldadas
-            por las fuentes de tu despacho.
-          </p>
-        </div>
-
-        <Link
-          href="/asistente"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-app-surface px-5 py-3 text-sm font-semibold text-app-accent transition-colors hover:bg-success-surface"
-        >
-          Abrir asistente
-
-          <ArrowRight size={17} />
-        </Link>
+    <section aria-labelledby="dashboard-assistant-heading" className={panelClass + " flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 py-3.5"}>
+      <div className="min-w-0">
+        <h2 id="dashboard-assistant-heading" className="flex items-center gap-2 text-sm font-medium">
+          <Sparkles size={16} aria-hidden="true" className="text-app-accent" />
+          LexDesk AI
+        </h2>
+        <p className="mt-1 text-xs leading-5 text-app-subtle">Consulta documentos, expedientes y tareas de tu despacho.</p>
       </div>
+      <Link href="/asistente" className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-app-accent hover:underline">
+        Abrir asistente <ArrowUpRight size={14} aria-hidden="true" />
+      </Link>
     </section>
   );
 }
