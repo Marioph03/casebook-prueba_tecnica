@@ -129,11 +129,12 @@ export function CalendarView({
   return (
     <div className="space-y-6">
       <section className={panelClass + " overflow-hidden"}>
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border p-5">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-app-border p-3 sm:p-5">
           <div className="flex items-center gap-3">
             <CalendarDays
-              size={24}
-              className="text-app-accent"
+              size={22}
+              className="hidden text-app-accent min-[400px]:block"
+              aria-hidden="true"
             />
 
             <h2 className="text-lg font-semibold">
@@ -172,15 +173,16 @@ export function CalendarView({
           </div>
         </header>
 
-        <div className="overflow-x-auto">
-          <div className="min-w-[700px]">
+        <div>
+          <div>
             <div className="grid grid-cols-7 border-b border-app-border bg-app-background">
               {weekDays.map((day) => (
                 <div
                   key={day}
                   className="py-3 text-center text-xs font-medium text-app-subtle"
                 >
-                  {day}
+                  <span className="sm:hidden" aria-label={day}>{day === "Mié" ? "X" : day.slice(0, 1)}</span>
+                  <span className="hidden sm:inline">{day}</span>
                 </div>
               ))}
             </div>
@@ -201,10 +203,12 @@ export function CalendarView({
                     key={day.date}
                     type="button"
                     aria-pressed={selected}
+                    aria-current={isToday ? "date" : undefined}
+                    aria-controls="agenda-dia"
                     aria-label={`${formatCalendarDay(day.date)}, ${dayTasks.length} actuaciones`}
                     onClick={() => setSelectedDate(day.date)}
                     className={
-                      "min-h-32 min-w-0 border-b border-r border-app-border p-2 text-left align-top transition-colors " +
+                      "flex min-h-12 min-w-0 flex-col items-center border-b border-r border-app-border p-1 text-left transition-colors focus-visible:z-10 sm:min-h-32 sm:items-stretch sm:p-2 " +
                       (
                         selected
                           ? "bg-success-surface ring-2 ring-inset ring-app-accent"
@@ -214,13 +218,13 @@ export function CalendarView({
                       )
                     }
                   >
-                    <div className="mb-2 flex items-center justify-between">
+                    <div className="flex w-full flex-col items-center justify-between sm:mb-2 sm:flex-row">
                       <span
                         className={
                           "grid size-7 place-items-center rounded-full text-sm " +
                           (
                             isToday
-                              ? "bg-[#20563e] font-semibold text-white"
+                              ? "bg-brand-action font-semibold text-brand-foreground"
                               : "font-medium"
                           )
                         }
@@ -235,7 +239,7 @@ export function CalendarView({
                       )}
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="hidden space-y-1 sm:block">
                       {dayTasks.slice(0, 3).map((task) => (
                         <div
                           key={task.id}
@@ -268,7 +272,7 @@ export function CalendarView({
           </div>
         </div>
 
-        <footer className="flex flex-wrap gap-5 p-4 text-xs text-app-subtle">
+        <footer className="hidden flex-wrap gap-4 p-4 text-xs text-app-subtle sm:flex">
           {[
             ["bg-emerald-600", "Tarea"],
             ["bg-blue-600", "Reunión"],
@@ -290,10 +294,10 @@ export function CalendarView({
         </footer>
       </section>
 
-      <section className={panelClass + " overflow-hidden"}>
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border p-5">
-          <div>
-            <h2 className="font-semibold capitalize">
+      <section id="agenda-dia" className={panelClass + " overflow-hidden"}>
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border p-4 sm:p-5">
+          <div aria-live="polite">
+            <h2 className="text-lg font-semibold first-letter:uppercase">
               {formatCalendarDay(selectedDate)}
             </h2>
 
@@ -334,19 +338,19 @@ export function CalendarView({
               return (
                 <article
                   key={task.id}
-                  className="flex flex-wrap items-center gap-4 p-5"
+                  className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-4 sm:flex sm:flex-wrap sm:items-center sm:gap-4 sm:p-5"
                 >
                   <div
                     className={
-                      "grid size-12 shrink-0 place-items-center rounded-xl " +
+                      "grid size-9 shrink-0 place-items-center rounded-lg sm:size-12 " +
                       eventClass(task)
                     }
                   >
-                    <Icon size={23} />
+                    <Icon size={20} aria-hidden="true" />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">
+                    <p className="break-words font-medium">
                       {task.title}
                     </p>
 
@@ -366,7 +370,7 @@ export function CalendarView({
                     </Link>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="col-start-2 flex flex-wrap items-center gap-2">
                     <TaskPriorityBadge
                       priority={task.priority}
                     />
@@ -381,7 +385,7 @@ export function CalendarView({
                     ["pending", "in_progress"].includes(task.status) && (
                       <Link
                         href={`/tareas/${task.id}/editar`}
-                        className={secondaryClass}
+                        className={secondaryClass + " col-start-2 justify-self-start"}
                       >
                         Editar
                         <ArrowRight size={16} />

@@ -11,7 +11,7 @@ import {
 } from "react";
 
 import {
-  Sparkles,
+
   Plus,
   ArrowUp,
   BriefcaseBusiness,
@@ -49,7 +49,7 @@ import type {
 
 import {
   inputClass,
-  secondaryClass,
+
 } from "@/components/workspace/ui";
 
 interface Props {
@@ -82,7 +82,7 @@ export function AssistantChat({
   const [pendingProposalId, setPendingProposalId] =
     useState<string | null>(null);
 
-  const bottomRef =
+  const transcriptRef =
     useRef<HTMLDivElement>(null);
 
   const inputRef =
@@ -93,9 +93,12 @@ export function AssistantChat({
   const requestLock = useRef(false);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
+    const transcript = transcriptRef.current;
+    if (!transcript || !messages.length) return;
+
+    transcript.scrollTo({
+      top: transcript.scrollHeight,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   }, [messages, busy]);
 
@@ -269,22 +272,18 @@ export function AssistantChat({
   }
 
   return (
-    <section className="flex min-h-[620px] flex-col overflow-hidden rounded-2xl border border-app-border bg-app-background">
+    <section aria-labelledby="assistant-workspace" className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-app-border bg-app-background">
       {/* La cabecera indica el estado del asistente y permite elegir el ámbito de la conversación. */}
 
-      <header className="border-b border-app-border bg-app-surface p-4 sm:p-5">
+      <header className="border-b border-brand-border bg-brand-deep px-4 py-5 text-brand-foreground sm:px-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-xl bg-[#20563e] text-white">
-              <Sparkles size={24} />
-            </div>
-
             <div>
-              <h2 className="font-semibold">
-                LexDesk AI
+              <h2 id="assistant-workspace" className="text-lg font-semibold">
+                Mesa de consulta
               </h2>
 
-              <p className="mt-1 flex items-center gap-1.5 text-xs text-app-subtle">
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-brand-muted">
                 <span
                   className={
                     "size-2 rounded-full " +
@@ -305,7 +304,7 @@ export function AssistantChat({
             type="button"
             onClick={newConversation}
             disabled={busy || Boolean(pendingProposalId)}
-            className={secondaryClass}
+            className="app-button border border-brand-border text-brand-foreground hover:bg-brand-hover disabled:opacity-50"
           >
             <Plus size={17} />
 
@@ -313,10 +312,10 @@ export function AssistantChat({
           </button>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-5 grid gap-2 border-t border-brand-border pt-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-5">
           <label
             htmlFor="assistant-case"
-            className="flex items-center gap-2 text-xs font-medium text-app-subtle"
+            className="flex items-center gap-2 text-xs font-medium text-brand-muted"
           >
             <BriefcaseBusiness size={16} />
 
@@ -325,6 +324,7 @@ export function AssistantChat({
 
           <select
             id="assistant-case"
+            aria-describedby="assistant-scope"
             value={caseId}
             onChange={(event) =>
               changeCase(event.target.value)
@@ -348,17 +348,22 @@ export function AssistantChat({
               </option>
             ))}
           </select>
+          <p id="assistant-scope" className="text-xs text-brand-muted sm:col-start-2">
+            {caseId ? "Consulta limitada al expediente seleccionado." : "Consulta general del despacho."}
+          </p>
         </div>
       </header>
 
       {/* Las propuestas se muestran junto a las preguntas y respuestas del historial. */}
 
       <div
+        ref={transcriptRef}
         role="log"
         aria-label="Conversación con LexDesk AI"
         aria-live="polite"
         aria-relevant="additions"
-        className="max-h-[65vh] min-h-[400px] flex-1 overflow-y-auto p-4 sm:p-6"
+        tabIndex={0}
+        className={"min-h-64 flex-1 p-4 focus-visible:-outline-offset-2 sm:p-7 " + (messages.length ? "max-h-[65svh] overflow-y-auto" : "")}
       >
         {!enabled ? (
           <div className="mx-auto mt-20 max-w-md text-center">
@@ -385,21 +390,15 @@ export function AssistantChat({
             }}
           />
         ) : (
-          <div className="mx-auto max-w-4xl space-y-7">
+          <div className="mx-auto max-w-3xl divide-y divide-app-border">
             {messages.map((message) =>
               message.role === "proposal" ? (
                 <article
                   key={message.id}
-                  className="flex items-start gap-3"
+                  className="py-5"
                 >
-                  <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#20563e] text-white">
-                    <Sparkles size={19} />
-                  </div>
-
-                  <div className="min-w-0 flex-1 space-y-3">
-                    <p className="text-xs font-semibold">
-                      LexDesk AI
-                    </p>
+                  <div className="space-y-3">
+                    <p className="text-xs font-semibold text-app-accent">Propuesta de LexDesk AI</p>
 
                     <p className="text-sm leading-6">
                       {message.content}
@@ -426,11 +425,7 @@ export function AssistantChat({
         )}
 
         {busy && (
-          <div className="mx-auto mt-6 flex max-w-4xl items-center gap-3">
-            <div className="grid size-9 place-items-center rounded-xl bg-[#20563e] text-white">
-              <Sparkles size={19} />
-            </div>
-
+          <div role="status" className="mx-auto mt-4 flex max-w-3xl items-center gap-3">
             <div className="flex items-center gap-3 rounded-xl border border-app-border bg-app-surface p-4">
               <LoaderCircle
                 size={18}
@@ -438,19 +433,18 @@ export function AssistantChat({
               />
 
               <span className="text-sm text-app-subtle">
-                Consultando información...
+                Consultando las fuentes disponibles…
               </span>
             </div>
           </div>
         )}
 
-        <div ref={bottomRef} />
       </div>
 
       {/* El formulario se bloquea mientras el usuario tenga una propuesta por resolver. */}
 
       <footer className="border-t border-app-border bg-app-surface p-4 sm:p-5">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-3xl">
           {error && (
             <div
               role="alert"
@@ -466,7 +460,7 @@ export function AssistantChat({
           )}
 
           {pendingProposalId && (
-            <p className="mb-3 rounded-lg bg-warning-surface p-3 text-xs text-warning-foreground">
+            <p role="status" className="mb-3 rounded-lg bg-warning-surface p-3 text-xs text-warning-foreground">
               Confirma o descarta la actuación
               propuesta antes de continuar.
             </p>
@@ -474,7 +468,7 @@ export function AssistantChat({
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-app-border p-3 focus-within:border-app-accent"
+            className="rounded-lg border border-app-input bg-app-background p-3 focus-within:ring-2 focus-within:ring-app-accent"
           >
             <textarea
               ref={inputRef}
@@ -503,12 +497,8 @@ export function AssistantChat({
 
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-app-subtle">
-                <Sparkles size={15} />
-
-                <span>LexDesk AI</span>
-
-                <span className="hidden sm:inline">
-                  · {question.length}/1000
+                <span>
+                  {question.length}/1000
                 </span>
               </div>
 
@@ -521,7 +511,7 @@ export function AssistantChat({
                   Boolean(pendingProposalId) ||
                   question.trim().length < 3
                 }
-                className="grid size-10 place-items-center rounded-xl bg-[#20563e] text-white transition-colors hover:bg-[#174737] disabled:opacity-40"
+                className="grid size-10 place-items-center rounded-xl bg-brand-action text-brand-foreground transition-colors hover:bg-brand-hover disabled:opacity-40"
               >
                 {busy ? (
                   <LoaderCircle

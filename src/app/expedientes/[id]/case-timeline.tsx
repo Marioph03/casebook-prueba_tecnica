@@ -85,7 +85,7 @@ export function CaseTimeline({
           </div>
 
           <p className="mt-1 text-sm text-app-subtle">
-            Historial de actividad del expediente.
+            De la actuación más reciente a la más antigua.
           </p>
         </div>
 
@@ -154,7 +154,7 @@ export function CaseTimeline({
                     iconColor
                   }
                 >
-                  <Icon size={18} />
+                  <Icon size={18} aria-hidden="true" />
                 </div>
 
                 <div className="min-w-0 flex-1 pt-0.5">
@@ -163,7 +163,7 @@ export function CaseTimeline({
                       {event.title}
                     </h3>
 
-                    <span className="rounded-full bg-app-muted px-2 py-0.5 text-[10px] font-medium text-app-subtle">
+                    <span className={"rounded-md px-2 py-0.5 text-xs font-medium " + iconColor}>
                       {eventSourceLabels[event.source]}
                     </span>
                   </div>
@@ -174,7 +174,7 @@ export function CaseTimeline({
 
                     {" · "}
 
-                    {formatEventDate(event.occurred_at)}
+                    <time dateTime={event.occurred_at}>{formatEventDate(event.occurred_at)}</time>
                   </p>
 
                   {event.description && (

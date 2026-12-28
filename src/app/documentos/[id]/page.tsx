@@ -27,7 +27,7 @@ type Props = { params: Promise<{ id: string }> };
 type DocumentRecord = Pick<DocumentDetail,
   "id" | "display_name" | "category" | "description" | "document_date" | "created_at" |
   "mime_type" | "size_bytes" | "storage_status" | "reading_status" | "archived_at" | "version" |
-  "pages_processed" | "pages_total"
+  "pages_processed" | "pages_total" | "sha256"
 > & {
   client: { id: string; name: string } | null;
   linkedCase: { id: string; reference: string } | null;
@@ -45,7 +45,7 @@ async function DocumentContent({ params }: Props) {
     .select(`
       id, display_name, category, description, document_date, created_at,
       mime_type, size_bytes, storage_status, reading_status, archived_at, version,
-      pages_processed, pages_total,
+      pages_processed, pages_total, sha256,
       client:clients(id, name), linkedCase:cases(id, reference)
     `)
     .eq("org_id", workspace.orgId)
@@ -82,7 +82,7 @@ async function DocumentContent({ params }: Props) {
         )}
       </Heading>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <DocumentViewer id={id} name={document.display_name} mimeType={document.mime_type} available={available} />
 
         <aside className="space-y-6">
@@ -90,11 +90,11 @@ async function DocumentContent({ params }: Props) {
             <h2 className="mb-4 font-semibold">Datos del documento</h2>
             <dl className="space-y-4 text-sm">
               <div>
-                <dt className="mb-1 text-xs text-app-subtle">Estado</dt>
+                <dt className="mb-1 text-xs text-app-subtle">Almacenamiento</dt>
                 <dd><DocumentStatusBadge status={document.storage_status} archived={archived} /></dd>
               </div>
               <div>
-                <dt className="mb-1 text-xs text-app-subtle">Procesamiento</dt>
+                <dt className="mb-1 text-xs text-app-subtle">Lectura para LexDesk AI</dt>
                 <dd><ReadingStatusBadge status={document.reading_status} /></dd>
               </div>
               {document.client && (
@@ -119,10 +119,6 @@ async function DocumentContent({ params }: Props) {
                 <dt className="mb-1 text-xs text-app-subtle">Incorporado</dt>
                 <dd>{formatDocumentDate(document.created_at)}</dd>
               </div>
-              <div>
-                <dt className="mb-1 text-xs text-app-subtle">Tamaño</dt>
-                <dd>{formatFileSize(document.size_bytes)}</dd>
-              </div>
               {document.description && (
                 <div>
                   <dt className="mb-1 text-xs text-app-subtle">Descripción</dt>
@@ -140,6 +136,24 @@ async function DocumentContent({ params }: Props) {
             available={available}
             archived={archived}
           />
+
+          <details className={panelClass + " min-w-0"}>
+            <summary className="cursor-pointer rounded-xl px-5 py-4 text-sm font-semibold">Datos técnicos</summary>
+            <dl className="space-y-3 border-t border-app-border px-5 py-4 text-sm">
+              <div>
+                <dt className="mb-1 text-xs text-app-subtle">Formato</dt>
+                <dd className="break-all font-mono text-xs">{document.mime_type}</dd>
+              </div>
+              <div>
+                <dt className="mb-1 text-xs text-app-subtle">Tamaño</dt>
+                <dd>{formatFileSize(document.size_bytes)}</dd>
+              </div>
+              <div>
+                <dt className="mb-1 text-xs text-app-subtle">Huella SHA-256</dt>
+                <dd className="break-all font-mono text-xs">{document.sha256 ?? "No disponible"}</dd>
+              </div>
+            </dl>
+          </details>
         </aside>
       </div>
     </WorkspaceShell>

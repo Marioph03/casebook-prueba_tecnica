@@ -114,7 +114,7 @@ export function DocumentIndexing({
 
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">
-            Análisis inteligente
+            Lectura para LexDesk AI
           </h2>
 
           <p className="mt-1 text-xs leading-5 text-app-subtle">
@@ -126,7 +126,7 @@ export function DocumentIndexing({
 
       <div className="my-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-app-background p-3">
         <span className="text-sm font-medium">
-          Estado del análisis
+          Estado de lectura
         </span>
 
         <ReadingStatusBadge status={status} />
@@ -142,9 +142,14 @@ export function DocumentIndexing({
             </span>
           </div>
 
-          <div className="h-2 overflow-hidden rounded-full bg-app-muted">
+          <div role="progressbar"
+            aria-label="Páginas procesadas"
+            aria-valuemin={0}
+            aria-valuemax={Math.max(1, pagesTotal)}
+            aria-valuenow={Math.min(pagesProcessed, Math.max(1, pagesTotal))}
+            className="h-2 overflow-hidden rounded-full bg-app-muted">
             <div
-              className="h-full rounded-full bg-[#20563e]"
+              className="h-full rounded-full bg-app-control"
               style={{
                 width: `${Math.min(
                   100,

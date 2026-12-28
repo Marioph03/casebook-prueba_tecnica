@@ -244,7 +244,7 @@ export function TaskForm({
 
       <section className={panelClass + " p-6"}>
         <h2 className="mb-6 text-lg font-semibold">
-          Planificación
+          Fecha y hora
         </h2>
 
         <fieldset
@@ -253,7 +253,7 @@ export function TaskForm({
         >
           <div>
             <label htmlFor="due_date" className={labelClass}>
-              Fecha de vencimiento
+              Fecha de vencimiento (opcional)
             </label>
 
             <input
@@ -268,7 +268,7 @@ export function TaskForm({
 
           <div>
             <label htmlFor="due_time" className={labelClass}>
-              Hora
+              Hora (opcional)
             </label>
 
             <input
@@ -277,6 +277,7 @@ export function TaskForm({
               name="due_time"
               type="time"
               disabled={!dueDate}
+              aria-describedby="task-schedule-help"
               defaultValue={
                 dueDate
                   ? initial?.due_time?.slice(0, 5) ?? ""
@@ -287,8 +288,8 @@ export function TaskForm({
           </div>
         </fieldset>
 
-        <p className="mt-4 text-xs text-app-subtle">
-          Zona horaria: Europe/Madrid.
+        <p id="task-schedule-help" className="mt-4 text-xs text-app-subtle">
+          Selecciona una fecha para añadir una hora. Zona horaria de Madrid.
         </p>
       </section>
 
@@ -302,7 +303,7 @@ export function TaskForm({
         </div>
       )}
 
-      <div className="flex justify-end gap-3">
+      <div className="flex flex-wrap justify-end gap-3">
         <Link
           href={
             selectedDate

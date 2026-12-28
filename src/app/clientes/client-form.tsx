@@ -39,20 +39,26 @@ export function ClientForm({client}:{client?:Client}) {
   return <form action={action} className="max-w-3xl space-y-5">
     {client&&<><input type="hidden" name="id" value={client.id}/><input type="hidden" name="version" value={client.version}/></>}
     <section className={panelClass+" p-5 sm:p-7"}>
-      <h2 className="mb-5 text-lg font-semibold">Datos principales</h2>
+      <h2 className="mb-5 text-lg font-semibold">Identificación</h2>
       <div className="grid gap-5 sm:grid-cols-2">
         <div><label htmlFor="type" className="mb-2 block text-sm font-medium">Tipo de cliente *</label><select id="type" name="type" value={values.type} onChange={e=>update("type",e.target.value)} className={inputClass}><option value="individual">Persona física</option><option value="company">Persona jurídica</option></select></div>
         <div><label htmlFor="status" className="mb-2 block text-sm font-medium">Estado *</label><select id="status" name="status" value={values.status} onChange={e=>update("status",e.target.value)} className={inputClass}><option value="active">Activo</option><option value="prospect">Potencial</option><option value="inactive">Inactivo</option></select></div>
         <div className="sm:col-span-2">{textField("name",values.type==="company"?"Razón social":"Nombre completo",150,"text",true)}</div>
+        {textField("tax_id","Identificador fiscal ficticio",32)}
+      </div>
+    </section>
+    <section className={panelClass+" p-5 sm:p-7"}>
+      <h2 className="mb-5 text-lg font-semibold">Datos de contacto</h2>
+      <div className="grid gap-5 sm:grid-cols-2">
         {textField("email","Correo electrónico",254,"email")}
         {textField("phone","Teléfono",25,"tel")}
-        {textField("tax_id","Identificador fiscal ficticio",32)}
         {textField("city","Ciudad",100)}
         <div className="sm:col-span-2">{textField("address","Dirección ficticia",250)}</div>
       </div>
     </section>
     <section className={panelClass+" p-5 sm:p-7"}><label htmlFor="notes" className="mb-3 block text-base font-semibold">Notas</label>
-      <textarea id="notes" name="notes" rows={4} maxLength={4000} value={values.notes} onChange={e=>update("notes",e.target.value)} className={inputClass+" h-auto resize-y py-3"}/>
+      <textarea aria-invalid={Boolean(errorFor("notes"))} aria-describedby={errorFor("notes") ? "notes-error" : undefined} id="notes" name="notes" rows={4} maxLength={4000} value={values.notes} onChange={e=>update("notes",e.target.value)} className={inputClass+" h-auto resize-y py-3"}/>
+      {errorFor("notes") && <p id="notes-error" className="mt-1 text-xs text-danger-foreground">{errorFor("notes")}</p>}
       <p className="mt-2 text-right text-xs text-app-subtle">{values.notes.length}/4000</p>
     </section>
     {state.error && <div role="alert" className="rounded-lg border border-warning-border bg-warning-surface p-4 text-sm text-warning-foreground">

@@ -263,8 +263,8 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
             <table className="w-full min-w-[750px] text-left text-sm">
               <thead className="border-b border-app-border bg-app-background text-xs text-app-subtle">
                 <tr>
-                  <th className="px-5 py-3">Referencia</th>
-                  <th className="px-5 py-3">Expediente</th>
+                  <th className="px-5 py-3" scope="col">Referencia</th>
+                  <th className="px-5 py-3" scope="col">Expediente</th>
                   <th className="px-5 py-3">Cliente</th>
                   <th className="px-5 py-3">Estado</th>
                   <th className="px-5 py-3">Apertura</th>
@@ -278,7 +278,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
                     key={item.id}
                     className="hover:bg-app-background"
                   >
-                    <td className="px-5 py-4 font-medium text-app-accent">
+                    <td className="px-5 py-4 font-mono text-xs font-medium text-app-accent">
                       <Link
                         href={`/expedientes/${item.id}`}
                         className="hover:underline"
@@ -287,7 +287,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
                       </Link>
                     </td>
 
-                    <td className="px-5 py-4 font-medium">
+                    <td className="min-w-44 px-5 py-4 font-semibold">
                       <Link
                         href={`/expedientes/${item.id}`}
                         className="text-app-accent hover:underline"

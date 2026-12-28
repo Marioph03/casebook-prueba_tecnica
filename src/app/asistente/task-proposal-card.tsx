@@ -127,7 +127,11 @@ export function TaskProposalCard({
   const fields = [
     {
       label: "Expediente",
-      value: proposal.caseReference,
+      value: (
+        <Link href={"/expedientes/" + proposal.caseId} className="text-app-accent hover:underline">
+          {proposal.caseReference}
+        </Link>
+      ),
     },
     {
       label: "Tipo",
@@ -147,7 +151,7 @@ export function TaskProposalCard({
     {
       label: "Hora",
       value:
-        proposal.due_time ?? "Sin hora",
+        proposal.due_time?.slice(0, 5) ?? "Sin hora",
     },
     {
       label: "Responsable",
@@ -164,9 +168,9 @@ export function TaskProposalCard({
   ];
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-app-border bg-app-surface">
-      <header className="flex items-center gap-3 border-b border-app-border p-4">
-        <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-success-surface text-app-accent">
+    <article className="overflow-hidden rounded-lg border border-app-border bg-app-surface">
+      <header className="flex flex-wrap items-center gap-3 border-b border-app-border p-4">
+        <div className="grid size-9 shrink-0 place-items-center rounded-md bg-success-surface text-app-accent">
           <ClipboardList size={23} />
         </div>
 
@@ -175,9 +179,7 @@ export function TaskProposalCard({
             Propuesta de actuación
           </h3>
 
-          <p className="mt-1 text-xs text-app-subtle">
-            Generada por LexDesk AI
-          </p>
+
         </div>
 
         <span
@@ -213,7 +215,7 @@ export function TaskProposalCard({
           )}
         </div>
 
-        <dl className="grid grid-cols-2 gap-4">
+        <dl className="grid gap-4 border-y border-app-border py-4 min-[400px]:grid-cols-2">
           {fields.map((field) => (
             <div key={field.label}>
               <dt className="text-xs text-app-subtle">

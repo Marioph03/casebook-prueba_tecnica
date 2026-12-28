@@ -213,168 +213,14 @@ async function Content({ params }: Props) {
 
           Abierto el {formatCaseDate(item.opened_on)}
         </span>
+
+        <Link href="#gestion-expediente" className="rounded px-1 py-1 text-xs font-medium text-app-accent hover:underline xl:hidden">
+          Gestión del expediente
+        </Link>
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0 space-y-6">
-          <section className={panelClass + " p-6"}>
-            <div className="mb-5 flex items-center gap-2">
-              <BriefcaseBusiness
-                size={20}
-                className="text-app-accent"
-              />
-
-              <h2 className="text-lg font-semibold">
-                Información general
-              </h2>
-            </div>
-
-            <dl className="grid gap-6 sm:grid-cols-2">
-              <DetailField
-                label="Referencia"
-                value={item.reference}
-              />
-
-              <DetailField
-                label="Jurisdicción"
-                value={
-                  jurisdictionLabels[item.jurisdiction]
-                }
-              />
-
-              <DetailField
-                label="Materia"
-                value={item.subject}
-              />
-
-              <DetailField
-                label="Fase procesal"
-                value={item.phase}
-              />
-
-              <DetailField
-                label="Fecha de apertura"
-                value={formatCaseDate(item.opened_on)}
-              />
-
-              <DetailField
-                label="Fecha de cierre"
-                value={
-                  item.closed_on
-                    ? formatCaseDate(item.closed_on)
-                    : "Sin cerrar"
-                }
-              />
-            </dl>
-          </section>
-
-          <section className={panelClass + " p-6"}>
-            <div className="mb-5 flex items-center gap-2">
-              <Scale
-                size={20}
-                className="text-app-accent"
-              />
-
-              <h2 className="text-lg font-semibold">
-                Información judicial
-              </h2>
-            </div>
-
-            <dl className="grid gap-6 sm:grid-cols-2">
-              <DetailField
-                label="Parte contraria"
-                value={item.opposing_party}
-              />
-
-              <DetailField
-                label="Juzgado u organismo"
-                value={item.court}
-              />
-
-              <DetailField
-                label="Número de procedimiento"
-                value={item.court_case_number}
-              />
-
-              <DetailField
-                label="NIG"
-                value={item.nig}
-              />
-            </dl>
-          </section>
-
-          <section className={panelClass + " p-6"}>
-            <div className="mb-5 flex items-center gap-2">
-              <FileText
-                size={20}
-                className="text-app-accent"
-              />
-
-              <h2 className="text-lg font-semibold">
-                Descripción y antecedentes
-              </h2>
-            </div>
-
-            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-app-secondary">
-              {item.description ||
-                "No se ha añadido una descripción."}
-            </p>
-          </section>
-
-          {item.transition_reason && (
-            <section className={panelClass + " p-6"}>
-              <div className="mb-4 flex items-center gap-2">
-                <Clock3
-                  size={20}
-                  className="text-app-accent"
-                />
-
-                <h2 className="font-semibold">
-                  Último motivo de transición
-                </h2>
-              </div>
-
-              <p className="whitespace-pre-wrap break-words text-sm text-app-secondary">
-                {item.transition_reason}
-              </p>
-            </section>
-          )}
-
-          <div className="mt-6">
-            <Suspense fallback={<PanelLoadState />}>
-              <RelatedDocuments
-                clientId={item.client_id}
-                caseId={item.id}
-                canUpload={editable}
-              />
-            </Suspense>
-          </div>
-
-          {caseTasksResult.error || openTasksResult.error ? (
-            <section
-              role="alert"
-              className="rounded-xl bg-danger-surface p-5 text-sm text-danger-foreground"
-            >
-              No se pudieron cargar las tareas del expediente.
-            </section>
-          ) : (
-            <CaseTasks
-              caseId={item.id}
-              tasks={(caseTasksResult.data ?? []) as TaskListRow[]}
-              editable={editable}
-              total={caseTasksResult.count ?? 0}
-              openCount={openTasksResult.count ?? 0}
-              renderedAt={taskRenderedAt}
-            />
-          )}
-
-          <Suspense fallback={<PanelLoadState />}>
-            <CaseHistory caseId={item.id} editable={editable} supabase={supabase} workspace={workspace} />
-          </Suspense>
-        </div>
-
-        <aside className="space-y-6">
-          <section className={panelClass + " p-5"}>
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:grid-rows-[auto_1fr]">
+          <section className={panelClass + " min-w-0 p-5 xl:col-start-2 xl:row-start-1"}>
             <div className="mb-5 flex items-center gap-2">
               <UserRound
                 size={19}
@@ -424,6 +270,163 @@ async function Content({ params }: Props) {
             </Link>
           </section>
 
+        <div className="min-w-0 space-y-6 xl:col-start-1 xl:row-span-2 xl:row-start-1">
+          <section className={panelClass + " p-6"}>
+            <div className="mb-5 flex items-center gap-2">
+              <BriefcaseBusiness
+                size={20}
+                className="text-app-accent"
+              />
+
+              <h2 className="text-lg font-semibold">
+                Datos del asunto
+              </h2>
+            </div>
+
+            <dl className="grid gap-6 sm:grid-cols-2">
+              <DetailField
+                label="Referencia"
+                value={item.reference}
+              />
+
+              <DetailField
+                label="Jurisdicción"
+                value={
+                  jurisdictionLabels[item.jurisdiction]
+                }
+              />
+
+              <DetailField
+                label="Materia"
+                value={item.subject}
+              />
+
+              <DetailField
+                label="Fase procesal"
+                value={item.phase}
+              />
+
+              <DetailField
+                label="Fecha de apertura"
+                value={formatCaseDate(item.opened_on)}
+              />
+
+              <DetailField
+                label="Fecha de cierre"
+                value={
+                  item.closed_on
+                    ? formatCaseDate(item.closed_on)
+                    : "Sin cerrar"
+                }
+              />
+            </dl>
+          </section>
+
+          <section className={panelClass + " p-6"}>
+            <div className="mb-5 flex items-center gap-2">
+              <FileText
+                size={20}
+                className="text-app-accent"
+              />
+
+              <h2 className="text-lg font-semibold">
+                Descripción y antecedentes
+              </h2>
+            </div>
+
+            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-app-secondary">
+              {item.description ||
+                "No se ha añadido una descripción."}
+            </p>
+          </section>
+
+          {caseTasksResult.error || openTasksResult.error ? (
+            <section
+              role="alert"
+              className="rounded-xl bg-danger-surface p-5 text-sm text-danger-foreground"
+            >
+              No se pudieron cargar las tareas del expediente.
+            </section>
+          ) : (
+            <CaseTasks
+              caseId={item.id}
+              tasks={(caseTasksResult.data ?? []) as TaskListRow[]}
+              editable={editable}
+              total={caseTasksResult.count ?? 0}
+              openCount={openTasksResult.count ?? 0}
+              renderedAt={taskRenderedAt}
+            />
+          )}
+
+          <Suspense fallback={<PanelLoadState />}>
+            <RelatedDocuments
+              clientId={item.client_id}
+              caseId={item.id}
+              canUpload={editable}
+            />
+          </Suspense>
+
+          <Suspense fallback={<PanelLoadState />}>
+            <CaseHistory caseId={item.id} editable={editable} supabase={supabase} workspace={workspace} />
+          </Suspense>
+
+          <section className={panelClass + " p-6"}>
+            <div className="mb-5 flex items-center gap-2">
+              <Scale
+                size={20}
+                className="text-app-accent"
+              />
+
+              <h2 className="text-lg font-semibold">
+                Información judicial
+              </h2>
+            </div>
+
+            <dl className="grid gap-6 sm:grid-cols-2">
+              <DetailField
+                label="Parte contraria"
+                value={item.opposing_party}
+              />
+
+              <DetailField
+                label="Juzgado u organismo"
+                value={item.court}
+              />
+
+              <DetailField
+                label="Número de procedimiento"
+                value={item.court_case_number}
+              />
+
+              <DetailField
+                label="NIG"
+                value={item.nig}
+              />
+            </dl>
+          </section>
+
+          {item.transition_reason && (
+            <section className={panelClass + " p-6"}>
+              <div className="mb-4 flex items-center gap-2">
+                <Clock3
+                  size={20}
+                  className="text-app-accent"
+                />
+
+                <h2 className="font-semibold">
+                  Último motivo de transición
+                </h2>
+              </div>
+
+              <p className="whitespace-pre-wrap break-words text-sm text-app-secondary">
+                {item.transition_reason}
+              </p>
+            </section>
+          )}
+
+        </div>
+
+        <aside id="gestion-expediente" className="scroll-mt-5 space-y-6 xl:col-start-2 xl:row-start-2">
           <CaseLifecycle
             id={item.id}
             version={item.version}

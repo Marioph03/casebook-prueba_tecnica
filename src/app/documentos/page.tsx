@@ -377,11 +377,11 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
                 </th>
 
                 <th className="px-5 py-3">
-                  Estado
+                  Almacenamiento
                 </th>
 
                 <th className="px-5 py-3">
-                  Procesamiento
+                  Lectura para IA
                 </th>
 
                 <th className="px-5 py-3">

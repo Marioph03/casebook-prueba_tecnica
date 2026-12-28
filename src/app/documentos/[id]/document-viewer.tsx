@@ -234,7 +234,7 @@ export function DocumentViewer({
             src={url}
             title={`Vista previa de ${name}`}
             referrerPolicy="no-referrer"
-            className="h-[720px] w-full border-0 bg-app-muted"
+            className="h-[65svh] min-h-80 w-full sm:h-[75svh] border-0 bg-app-muted"
           />
 
           <div className="border-t border-app-border p-3">

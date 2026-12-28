@@ -441,13 +441,13 @@ async function Content({ searchParams }: Props) {
         ) : (
           <>
             <TableViewport label="Listado de tareas">
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[720px] text-left text-sm">
                 <thead className="bg-app-background text-xs text-app-subtle">
                   <tr>
                     <th className="px-5 py-3">Tarea</th>
                     <th className="px-5 py-3">Expediente</th>
-                    <th className="px-5 py-3">Prioridad</th>
                     <th className="px-5 py-3">Vencimiento</th>
+                    <th className="px-5 py-3">Prioridad</th>
                     <th className="px-5 py-3">Estado</th>
                     <th className="px-5 py-3">Acciones</th>
                   </tr>
@@ -471,13 +471,13 @@ async function Content({ searchParams }: Props) {
                         className="hover:bg-app-background"
                       >
                         <td className="px-5 py-4">
-                          <p className="min-w-40 font-medium">
+                          <p className="min-w-40 break-words font-semibold">
                             {task.title}
                           </p>
 
                           {task.origin === "ai_confirmed" && (
-                            <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-success-surface px-2 py-1 text-[10px] font-medium text-app-accent">
-                              <Sparkles size={12} />
+                            <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-success-surface px-2 py-1 text-xs font-medium text-app-accent">
+                              <Sparkles size={12} aria-hidden="true" />
                               Creada con IA
                             </span>
                           )}
@@ -496,12 +496,8 @@ async function Content({ searchParams }: Props) {
                           </Link>
                         </td>
 
-                        <td className="px-5 py-4">
-                          <TaskPriorityBadge priority={task.priority} />
-                        </td>
-
                         <td className="whitespace-nowrap px-5 py-4">
-                          <p className={overdue ? "font-medium text-danger-foreground" : ""}>
+                          <p className={overdue ? "font-semibold tabular-nums text-danger-foreground" : "tabular-nums"}>
                             {task.due_date
                               ? formatTaskDate(task.due_date)
                               : "Sin fecha"}
@@ -512,6 +508,10 @@ async function Content({ searchParams }: Props) {
                               {task.due_time.slice(0, 5)}
                             </p>
                           )}
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <TaskPriorityBadge priority={task.priority} />
                         </td>
 
                         <td className="px-5 py-4">

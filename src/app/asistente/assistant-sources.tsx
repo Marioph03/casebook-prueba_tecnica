@@ -55,7 +55,7 @@ export function AssistantSources({
   if (!sources.length) return null;
 
   return (
-    <section className="mt-5 space-y-2">
+    <section className="mt-5 space-y-2 border-t border-app-border pt-4">
       <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-app-subtle">
         Fuentes consultadas ({sources.length})
       </h3>
@@ -73,10 +73,10 @@ export function AssistantSources({
           <article
             key={source.id}
             id={`${messageId}-${source.id}`}
-            className="scroll-mt-6 rounded-xl border border-app-border bg-app-surface"
+            className="scroll-mt-6 rounded-lg border border-app-border bg-app-background target:ring-2 target:ring-app-accent"
           >
-            <div className="flex items-center gap-3 p-3">
-              <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-success-surface text-app-accent">
+            <div className="flex items-start gap-2 p-3 sm:items-center sm:gap-3">
+              <div className="hidden size-8 shrink-0 place-items-center text-app-accent sm:grid">
                 <Icon size={20} />
               </div>
 
@@ -103,10 +103,10 @@ export function AssistantSources({
                 onClick={() =>
                   toggleSource(source.id)
                 }
-                aria-label="Mostrar u ocultar fragmento"
+                aria-label={isExpanded ? "Ocultar fragmento de " + source.title : "Ver fragmento de " + source.title}
                 aria-expanded={isExpanded}
                 aria-controls={excerptId}
-                className="grid size-8 shrink-0 place-items-center rounded-lg hover:bg-app-muted"
+                className="grid size-9 shrink-0 place-items-center rounded-md hover:bg-app-muted"
               >
                 <ChevronDown
                   size={17}
@@ -124,14 +124,14 @@ export function AssistantSources({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Abrir ${source.title}`}
-                className="text-app-subtle hover:text-app-accent"
+                className="grid size-9 shrink-0 place-items-center rounded-md text-app-subtle hover:bg-app-muted hover:text-app-accent"
               >
                 <ArrowUpRight size={17} />
               </Link>
             </div>
 
-            {isExpanded && (
               <div
+                hidden={!isExpanded}
                 id={excerptId}
                 className="border-t border-app-border p-4"
               >
@@ -143,13 +143,12 @@ export function AssistantSources({
                   {source.excerpt}
                 </p>
               </div>
-            )}
 
             {source.partial && (
               <div className="flex items-center gap-2 border-t border-app-border px-3 py-2 text-xs text-warning-foreground">
                 <AlertTriangle size={14} />
 
-                Documento parcialmente indexado
+                Lectura parcial del documento
               </div>
             )}
           </article>

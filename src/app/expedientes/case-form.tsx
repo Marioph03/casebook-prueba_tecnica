@@ -57,10 +57,19 @@ export function CaseForm({
     const message = state.fields?.[name]?.[0];
 
     return message ? (
-      <p className="mt-1 text-xs text-danger-foreground">
+      <p id={name + "-error"} className="mt-1 text-xs text-danger-foreground">
         {message}
       </p>
     ) : null;
+  }
+
+  function fieldAccessibility(name: string) {
+    const invalid = Boolean(state.fields?.[name]?.[0]);
+
+    return {
+      "aria-invalid": invalid,
+      "aria-describedby": invalid ? name + "-error" : undefined,
+    };
   }
 
   // La información procesal comparte una estructura de campo. Cada entrada aporta su nombre, etiqueta y longitud máxima.
@@ -132,7 +141,7 @@ export function CaseForm({
 
       <section className={panelClass + " p-6"}>
         <h2 className={sectionClass}>
-          Información general
+          Identificación del expediente
         </h2>
 
         <div className="grid gap-5 md:grid-cols-2">
@@ -142,6 +151,7 @@ export function CaseForm({
             </label>
 
             <input
+              {...fieldAccessibility("title")}
               id="title"
               name="title"
               defaultValue={initial?.title ?? ""}
@@ -188,6 +198,7 @@ export function CaseForm({
               </>
             ) : (
               <select
+                {...fieldAccessibility("client_id")}
                 id="client_id"
                 name="client_id"
                 defaultValue=""
@@ -221,6 +232,7 @@ export function CaseForm({
             </label>
 
             <select
+              {...fieldAccessibility("jurisdiction")}
               id="jurisdiction"
               name="jurisdiction"
               defaultValue={initial?.jurisdiction ?? ""}
@@ -253,6 +265,7 @@ export function CaseForm({
 
             <input
               type="date"
+              {...fieldAccessibility("opened_on")}
               id="opened_on"
               name="opened_on"
               defaultValue={initial?.opened_on ?? today}
@@ -268,11 +281,11 @@ export function CaseForm({
 
       <section className={panelClass + " p-6"}>
         <h2 className={sectionClass}>
-          Información jurídica
+          Materia y fase procesal
         </h2>
 
         <div className="grid gap-5 md:grid-cols-2">
-          {fields.map((field) => (
+          {fields.slice(0, 2).map((field) => (
             <div key={field.name}>
               <label
                 htmlFor={field.name}
@@ -282,6 +295,7 @@ export function CaseForm({
               </label>
 
               <input
+                {...fieldAccessibility(field.name)}
                 id={field.name}
                 name={field.name}
                 defaultValue={
@@ -311,6 +325,7 @@ export function CaseForm({
         </label>
 
         <textarea
+          {...fieldAccessibility("description")}
           id="description"
           name="description"
           defaultValue={initial?.description ?? ""}
@@ -327,6 +342,39 @@ export function CaseForm({
         <p className="mt-2 text-xs text-app-subtle">
           Máximo 8.000 caracteres.
         </p>
+      </section>
+
+      <section className={panelClass + " p-6"}>
+        <h2 className={sectionClass}>
+          Datos judiciales y administrativos
+        </h2>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          {fields.slice(2).map((field) => (
+            <div key={field.name}>
+              <label
+                htmlFor={field.name}
+                className={labelClass}
+              >
+                {field.label}
+              </label>
+
+              <input
+                {...fieldAccessibility(field.name)}
+                id={field.name}
+                name={field.name}
+                defaultValue={
+                  initial?.[field.name] ?? ""
+                }
+                placeholder={field.placeholder}
+                maxLength={field.maxLength}
+                className={inputClass}
+              />
+
+              {fieldError(field.name)}
+            </div>
+          ))}
+        </div>
       </section>
 
       <div className="flex flex-wrap justify-end gap-3">

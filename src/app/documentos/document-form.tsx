@@ -74,9 +74,9 @@ type Stage =
 
 const stageLabels: Record<Stage, string> = {
   idle: "",
-  reserving: "Reservando documento...",
-  uploading: "Subiendo archivo...",
-  verifying: "Verificando integridad...",
+  reserving: "Preparando la subida…",
+  uploading: "Subiendo el archivo…",
+  verifying: "Verificando la integridad…",
   complete: "Documento guardado",
 };
 
@@ -740,19 +740,26 @@ export function DocumentForm({
           </div>
         )}
 
-        {busy && (
-          <div
-            role="status"
-            className="flex items-center gap-3 rounded-lg bg-success-surface p-4 text-sm text-app-accent"
-          >
-            <LoaderCircle
-              size={20}
-              className="animate-spin"
-            />
-
-            {stageLabels[stage]}
-          </div>
-        )}
+        <div role="status">
+          {busy && (
+            <ol aria-label="Progreso de la subida" className="space-y-2 rounded-lg border border-app-border bg-app-surface p-4 text-sm">
+              {([
+                ["reserving", "Preparación"],
+                ["uploading", "Subida"],
+                ["verifying", "Verificación"],
+              ] as const).map(([step, label]) => (
+                <li key={step} aria-current={stage === step ? "step" : undefined}>
+                  {stage === step ? (
+                    <span className="flex items-center gap-2 font-semibold text-app-accent">
+                      <LoaderCircle size={16} aria-hidden="true" className="motion-safe:animate-spin" />
+                      {stageLabels[step]}
+                    </span>
+                  ) : <span className="text-app-subtle">{label}</span>}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
 
         <button
           type="submit"

@@ -6,8 +6,8 @@
 import { useState } from "react";
 
 import {
-  Sparkles,
-  UserRound,
+
+
   Copy,
   Check,
   AlertTriangle,
@@ -92,47 +92,11 @@ export function AssistantMessage({
   }
 
   return (
-    <article
-      className={
-        "flex items-start gap-3 " +
-        (isUser
-          ? "flex-row-reverse"
-          : "")
-      }
-    >
-      <div
-        className={
-          "grid size-9 shrink-0 place-items-center rounded-xl " +
-          (isUser
-            ? "bg-app-muted text-app-accent"
-            : "bg-[#20563e] text-white")
-        }
-      >
-        {isUser ? (
-          <UserRound size={19} />
-        ) : (
-          <Sparkles size={19} />
-        )}
-      </div>
-
-      <div
-        className={
-          "min-w-0 " +
-          (isUser
-            ? "max-w-[85%]"
-            : "flex-1")
-        }
-      >
-        <div
-          className={
-            "mb-2 flex items-center gap-2 " +
-            (isUser
-              ? "justify-end"
-              : "")
-          }
-        >
+    <article className="py-5 first:pt-0">
+      <div className="min-w-0">
+        <header className="mb-3 flex items-center gap-3">
           <span className="text-xs font-semibold">
-            {isUser ? "Tú" : "LexDesk AI"}
+            {isUser ? "Tu consulta" : "Respuesta de LexDesk AI"}
           </span>
 
           <time
@@ -150,16 +114,9 @@ export function AssistantMessage({
               new Date(message.createdAt)
             )}
           </time>
-        </div>
+        </header>
 
-        <div
-          className={
-            "rounded-2xl p-4 " +
-            (isUser
-              ? "rounded-tr-sm bg-[#20563e] text-white"
-              : "rounded-tl-sm border border-app-border bg-app-surface")
-          }
-        >
+        <div className={isUser ? "border-l-2 border-app-input pl-3 sm:pl-4" : "rounded-lg border border-app-border bg-app-surface p-3 sm:p-5"}>
           {message.role === "assistant" &&
             message.response.insufficientInformation && (
               <div className="mb-4 flex items-start gap-2 rounded-lg bg-warning-surface p-3 text-xs leading-5 text-warning-foreground">

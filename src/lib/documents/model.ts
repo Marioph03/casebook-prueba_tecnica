@@ -34,12 +34,12 @@ export const storageStatusLabels: Record<StorageStatus, string> = {
 };
 
 export const readingStatusLabels: Record<ReadingStatus, string> = {
-  unprocessed: "Sin procesar",
-  processing: "Procesando",
-  indexed: "Indexado",
-  partial: "Procesado parcialmente",
-  no_text: "Sin texto extraíble",
-  error: "Error de procesamiento",
+  unprocessed: "Pendiente de lectura",
+  processing: "Leyendo documento",
+  indexed: "Disponible para IA",
+  partial: "Lectura parcial",
+  no_text: "Sin texto legible",
+  error: "No se pudo leer",
 };
 
 export interface DocumentListRow {

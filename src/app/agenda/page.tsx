@@ -177,20 +177,20 @@ async function Content({ searchParams }: Props) {
         </div>
       ) : (
         <>
-          <div className="mb-6 grid gap-4 sm:grid-cols-3">
+          <div className="mb-4 grid grid-cols-3 gap-2 sm:mb-6 sm:gap-4">
             {metrics.map((metric) => (
               <section
                 key={metric.label}
-                className={panelClass + " p-5"}
+                className={panelClass + " min-w-0 p-2.5 sm:p-5"}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-app-subtle">
+                  <p className="text-xs leading-4 text-app-subtle sm:text-sm">
                     {metric.label}
                   </p>
 
                   <div
                     className={
-                      "grid size-10 shrink-0 place-items-center rounded-lg " +
+                      "hidden size-10 shrink-0 place-items-center rounded-lg sm:grid " +
                       metric.color
                     }
                   >
@@ -198,7 +198,7 @@ async function Content({ searchParams }: Props) {
                   </div>
                 </div>
 
-                <p className="mt-3 text-3xl font-semibold">
+                <p className="mt-2 text-xl font-semibold tabular-nums sm:mt-3 sm:text-3xl">
                   {metric.value}
                 </p>
               </section>
