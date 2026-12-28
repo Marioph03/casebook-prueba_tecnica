@@ -1,3 +1,6 @@
+-- Protege los metadatos de documentos archivados y limita la acumulación de propuestas de IA por
+-- usuario y despacho.
+
 begin;
 
 create or replace function
@@ -8,6 +11,7 @@ set search_path = ''
 as $$
 begin
 
+  -- Se protegen los campos descriptivos de los documentos que ya están archivados.
   if old.archived_at is not null
     and (
       new.display_name is distinct from old.display_name
@@ -68,6 +72,7 @@ begin
     and status = 'pending'
     and expires_at > now();
 
+  -- El límite de pendientes cuenta las propuestas que todavía están vigentes.
   if pending_count >= 5 then
     raise exception 'AI_PENDING_PROPOSAL_LIMIT';
   end if;
@@ -79,6 +84,8 @@ begin
     and user_id = new.user_id
     and created_at >= now() - interval '1 hour';
 
+  -- El límite temporal cuenta las propuestas creadas durante la última hora, aunque alguna ya se haya
+  -- resuelto.
   if recent_count >= 30 then
     raise exception 'AI_HOURLY_PROPOSAL_LIMIT';
   end if;

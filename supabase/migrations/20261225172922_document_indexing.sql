@@ -1,3 +1,6 @@
+-- Crea el almacenamiento de fragmentos de texto y la operación que sustituye el índice de un documento
+-- y su estado de lectura.
+
 -- =====================================================
 -- LEXDESK AI - DOCUMENT INDEXING
 -- =====================================================
@@ -68,6 +71,7 @@ to authenticated;
 grant all on public.document_chunks
 to service_role;
 
+-- El fragmento hereda las restricciones del documento al que pertenece.
 create policy document_chunks_read
 on public.document_chunks
 for select
@@ -171,6 +175,8 @@ begin
     raise exception 'Invalid indexing result';
   end if;
 
+  -- El borrado del índice anterior, la inserción del nuevo y el estado de lectura quedan en la misma
+  -- transacción.
   delete from public.document_chunks
   where org_id = p_org_id
     and document_id = p_document_id;

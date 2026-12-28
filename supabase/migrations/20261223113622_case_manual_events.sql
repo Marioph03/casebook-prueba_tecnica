@@ -1,3 +1,5 @@
+-- Incorpora actuaciones manuales a un expediente y registra la auditoría en la misma operación.
+
 create or replace function public.add_case_event(
   p_org_id uuid,
   p_case_id uuid,
@@ -16,6 +18,7 @@ declare
   v_case_status text;
   v_archived_at timestamptz;
 begin
+  -- La autoría sale de la sesión y la membresía debe corresponder con el despacho del expediente.
   if v_actor is null then
     raise exception 'Authentication required';
   end if;
@@ -46,6 +49,7 @@ begin
     raise exception 'Description too long';
   end if;
 
+  -- Bloquea la fila del expediente mientras se comprueba que todavía admite actuaciones manuales.
   select c.status::text, c.archived_at
     into v_case_status, v_archived_at
   from public.cases c
@@ -63,6 +67,8 @@ begin
     raise exception 'Case is read only';
   end if;
 
+  -- Primero se genera el identificador del evento y se usa después para enlazar su entrada de
+  -- auditoría.
   insert into public.case_events (
     org_id,
     case_id,

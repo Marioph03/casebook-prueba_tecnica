@@ -1,3 +1,6 @@
+// Calcula meses y días para representar el calendario. Mantiene separadas las operaciones de fecha y
+// los nombres que se muestran en la agenda.
+
 import { getMadridToday } from "./model";
 
 export interface CalendarDay {
@@ -29,6 +32,7 @@ export function isValidMonth(
   );
 }
 
+// Desplaza el mes respetando los cambios de año que se producen en enero y diciembre.
 export function shiftMonth(
   month: string,
   amount: number
@@ -57,6 +61,8 @@ export function getMonthLabel(
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+// Compone las semanas que debe mostrar la cuadrícula, incluidos los días de los meses contiguos que
+// completan la vista.
 export function getCalendarDays(
   month: string
 ): CalendarDay[] {

@@ -1,3 +1,6 @@
+// Muestra la confirmación para archivar o restaurar un documento. La ficha comunica el resultado sin
+// perder el contexto del archivo.
+
 "use client";
 
 import { useState } from "react";
@@ -39,6 +42,8 @@ export function DocumentArchiveAction({
   const [error, setError] =
     useState<string | null>(null);
 
+  // Envía el cambio de archivo junto con la versión que se mostró en la ficha y vuelve a consultar el
+  // estado si se guardó.
   async function execute() {
     if (busy) return;
 
@@ -92,9 +97,9 @@ export function DocumentArchiveAction({
             role="dialog"
             aria-modal="true"
             aria-labelledby="archive-document-title"
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            className="w-full max-w-md rounded-xl bg-app-surface p-6 shadow-xl"
           >
-            <div className="mb-4 grid size-12 place-items-center rounded-xl bg-amber-50 text-amber-700">
+            <div className="mb-4 grid size-12 place-items-center rounded-xl bg-warning-surface text-warning-foreground">
               <AlertTriangle size={25} />
             </div>
 
@@ -107,7 +112,7 @@ export function DocumentArchiveAction({
                 : "Archivar documento"}
             </h2>
 
-            <p className="mt-3 text-sm leading-6 text-[#63756b]">
+            <p className="mt-3 text-sm leading-6 text-app-subtle">
               {archived
                 ? "El documento volverá a aparecer en el listado principal."
                 : "El documento dejará de aparecer en el listado principal. Su archivo y su historial se conservarán y podrás restaurarlo posteriormente."}
@@ -116,7 +121,7 @@ export function DocumentArchiveAction({
             {error && (
               <p
                 role="alert"
-                className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                className="mt-4 rounded-lg bg-danger-surface p-3 text-sm text-danger-foreground"
               >
                 {error}
               </p>

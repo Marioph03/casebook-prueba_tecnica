@@ -1,3 +1,6 @@
+// Define tipos, etiquetas y presentación de fechas para las actuaciones de un expediente. Distingue
+// eventos automáticos, manuales y confirmados mediante IA.
+
 export const manualEventLabels = {
   "manual.note": "Nota jurídica",
   "manual.call": "Llamada telefónica",

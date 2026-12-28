@@ -1,3 +1,6 @@
+// Presenta las transiciones de estado y las acciones de archivo disponibles para un expediente.
+// Solicita un motivo cuando la transición lo requiere.
+
 "use client";
 
 import { useActionState, useState } from "react";
@@ -76,7 +79,7 @@ export function CaseLifecycle({
       <div className="mb-5 flex items-center gap-2">
         <ArrowRightLeft
           size={19}
-          className="text-[#20563e]"
+          className="text-app-accent"
         />
 
         <h2 className="font-semibold">
@@ -87,7 +90,7 @@ export function CaseLifecycle({
       {state.error && (
         <div
           role="alert"
-          className="mb-4 flex gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+          className="mb-4 flex gap-2 rounded-lg bg-danger-surface p-3 text-sm text-danger-foreground"
         >
           <AlertCircle size={17} className="shrink-0" />
           {state.error}
@@ -97,7 +100,7 @@ export function CaseLifecycle({
       {state.success && (
         <div
           role="status"
-          className="mb-4 flex gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700"
+          className="mb-4 flex gap-2 rounded-lg bg-success-surface p-3 text-sm text-success-foreground"
         >
           <CheckCircle2 size={17} className="shrink-0" />
           {state.success}
@@ -120,7 +123,7 @@ export function CaseLifecycle({
             value="restore"
           />
 
-          <p className="text-sm text-[#63756b]">
+          <p className="text-sm text-app-subtle">
             Este expediente está archivado.
             Puedes restaurarlo para recuperar su acceso
             desde el listado principal.
@@ -217,7 +220,7 @@ export function CaseLifecycle({
                   }
                 />
 
-                <p className="mt-1 text-xs text-[#63756b]">
+                <p className="mt-1 text-xs text-app-subtle">
                   El motivo quedará registrado en el historial.
                 </p>
               </div>
@@ -244,7 +247,7 @@ export function CaseLifecycle({
           </form>
 
           {status === "closed" && (
-            <div className="mt-5 border-t border-[#e0e6df] pt-5">
+            <div className="mt-5 border-t border-app-border pt-5">
               {!confirmArchive ? (
                 <button
                   type="button"
@@ -275,7 +278,7 @@ export function CaseLifecycle({
                     value="archive"
                   />
 
-                  <p className="text-sm text-[#63756b]">
+                  <p className="text-sm text-app-subtle">
                     El expediente desaparecerá del listado
                     principal, pero conservará todos sus datos.
                   </p>

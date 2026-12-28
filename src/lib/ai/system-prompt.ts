@@ -1,3 +1,6 @@
+// Define las instrucciones que orientan al modelo cuando responde. Le exige basarse en fuentes y tratar
+// el texto recuperado como datos.
+
 export const ASSISTANT_SYSTEM_PROMPT = `
 Eres LexDesk AI, un asistente de apoyo
 para profesionales de un despacho jurídico.

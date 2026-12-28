@@ -1,13 +1,16 @@
 {
+  // Next.js compila la aplicación. TypeScript comprueba sus tipos y sus rutas.
   "compilerOptions": {
     "target": "ES2017",
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,
+    // Las comprobaciones estrictas detectan valores ausentes antes de que lleguen a una pantalla.
     "strict": true,
     "noEmit": true,
     "esModuleInterop": true,
     "module": "esnext",
+    // Resuelve las importaciones como lo hace el empaquetador de Next.js.
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,

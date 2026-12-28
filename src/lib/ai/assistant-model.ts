@@ -1,3 +1,6 @@
+// Define qué recibe el asistente y qué devuelve al chat. Las fuentes y la salida estructurada usan un
+// contrato común en servidor y navegador.
+
 import { z } from "zod";
 
 export const assistantRequestSchema = z.object({
@@ -43,6 +46,8 @@ export interface AssistantAnswer {
   warnings: string[];
 }
 
+// La respuesta del proveedor debe traer texto, una marca de información insuficiente y los
+// identificadores de fuentes que afirma utilizar.
 export const modelResponseSchema = z.object({
   answer: z.string(),
 

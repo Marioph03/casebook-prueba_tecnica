@@ -1,3 +1,6 @@
+// Carga la ficha completa de un documento. Reúne su vista previa, la información de archivo, sus
+// relaciones y el estado del análisis.
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -53,12 +56,14 @@ async function DocumentContent({ params }: Props) {
   if (error) throw new Error("No se pudo cargar el documento.");
   if (!document) notFound();
 
+  // La disponibilidad del archivo y el estado de archivo de la ficha condicionan las acciones de
+  // edición.
   const available = document.storage_status === "stored";
   const archived = Boolean(document.archived_at);
 
   return (
     <WorkspaceShell workspace={workspace}>
-      <Link href="/documentos" className="mb-5 inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline">
+      <Link href="/documentos" className="mb-5 inline-flex items-center gap-2 text-sm text-app-accent hover:underline">
         <ArrowLeft size={16} />
         Volver a documentos
       </Link>
@@ -85,42 +90,42 @@ async function DocumentContent({ params }: Props) {
             <h2 className="mb-4 font-semibold">Datos del documento</h2>
             <dl className="space-y-4 text-sm">
               <div>
-                <dt className="mb-1 text-xs text-[#63756b]">Estado</dt>
+                <dt className="mb-1 text-xs text-app-subtle">Estado</dt>
                 <dd><DocumentStatusBadge status={document.storage_status} archived={archived} /></dd>
               </div>
               <div>
-                <dt className="mb-1 text-xs text-[#63756b]">Procesamiento</dt>
+                <dt className="mb-1 text-xs text-app-subtle">Procesamiento</dt>
                 <dd><ReadingStatusBadge status={document.reading_status} /></dd>
               </div>
               {document.client && (
                 <div>
-                  <dt className="mb-1 text-xs text-[#63756b]">Cliente</dt>
-                  <dd><Link href={`/clientes/${document.client.id}`} className="text-[#20563e] hover:underline">{document.client.name}</Link></dd>
+                  <dt className="mb-1 text-xs text-app-subtle">Cliente</dt>
+                  <dd><Link href={`/clientes/${document.client.id}`} className="text-app-accent hover:underline">{document.client.name}</Link></dd>
                 </div>
               )}
               {document.linkedCase && (
                 <div>
-                  <dt className="mb-1 text-xs text-[#63756b]">Expediente</dt>
-                  <dd><Link href={`/expedientes/${document.linkedCase.id}`} className="text-[#20563e] hover:underline">{document.linkedCase.reference}</Link></dd>
+                  <dt className="mb-1 text-xs text-app-subtle">Expediente</dt>
+                  <dd><Link href={`/expedientes/${document.linkedCase.id}`} className="text-app-accent hover:underline">{document.linkedCase.reference}</Link></dd>
                 </div>
               )}
               {document.document_date && (
                 <div>
-                  <dt className="mb-1 text-xs text-[#63756b]">Fecha del documento</dt>
+                  <dt className="mb-1 text-xs text-app-subtle">Fecha del documento</dt>
                   <dd>{formatDocumentDate(document.document_date)}</dd>
                 </div>
               )}
               <div>
-                <dt className="mb-1 text-xs text-[#63756b]">Incorporado</dt>
+                <dt className="mb-1 text-xs text-app-subtle">Incorporado</dt>
                 <dd>{formatDocumentDate(document.created_at)}</dd>
               </div>
               <div>
-                <dt className="mb-1 text-xs text-[#63756b]">Tamaño</dt>
+                <dt className="mb-1 text-xs text-app-subtle">Tamaño</dt>
                 <dd>{formatFileSize(document.size_bytes)}</dd>
               </div>
               {document.description && (
                 <div>
-                  <dt className="mb-1 text-xs text-[#63756b]">Descripción</dt>
+                  <dt className="mb-1 text-xs text-app-subtle">Descripción</dt>
                   <dd className="whitespace-pre-wrap break-words">{document.description}</dd>
                 </div>
               )}

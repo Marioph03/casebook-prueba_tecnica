@@ -1,3 +1,6 @@
+-- Permite recuperar fragmentos de documentos mediante búsqueda de texto completo para usarlos como
+-- fuentes del asistente.
+
 create function public.search_document_chunks(
   p_org_id uuid,
   p_case_id uuid,
@@ -79,6 +82,8 @@ as $$
   );
 $$;
 
+-- La búsqueda se concede a sesiones autenticadas y dentro de la función se vuelve a comprobar la
+-- membresía.
 revoke all on function public.search_document_chunks(
   uuid,
   uuid,

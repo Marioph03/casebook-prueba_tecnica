@@ -1,3 +1,6 @@
+// Configura la compilación y el servidor de Next.js. Los paquetes externos se cargan desde Node cuando
+// una dependencia necesita conservar su distribución original.
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {

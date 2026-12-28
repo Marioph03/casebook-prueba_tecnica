@@ -1,3 +1,6 @@
+// Recoge datos de expedientes, documentos y tareas para fundamentar una respuesta. Cada búsqueda usa el
+// despacho autenticado y, si se eligió, el expediente correspondiente.
+
 import "server-only";
 
 import { requireWorkspace } from "@/lib/auth/workspace";
@@ -21,6 +24,7 @@ interface SearchRow {
   relevance: number;
 }
 
+// El presupuesto de caracteres limita el texto que puede salir hacia el proveedor en una sola consulta.
 const MAX_CONTEXT_CHARACTERS = 22000;
 
 export async function retrieveAssistantContext(
@@ -35,6 +39,8 @@ export async function retrieveAssistantContext(
 
   let contextLength = 0;
 
+  // Cada fuente nueva recibe un identificador de cita y solo entra si queda espacio en el contexto de
+  // la pregunta.
   function addSource(
     source: Omit<AssistantSource, "id">
   ) {
@@ -67,7 +73,7 @@ export async function retrieveAssistantContext(
     contextLength += length;
   }
 
-  // 1. Validate the selected case.
+  // Primero se comprueba que el expediente seleccionado esté accesible en el despacho.
 
   if (request.caseId) {
     const { data: item, error } =
@@ -125,7 +131,7 @@ export async function retrieveAssistantContext(
     });
   }
 
-  // 2. Retrieve relevant document chunks.
+  // Se buscan fragmentos de texto que coincidan con los términos de la pregunta.
 
   const searchQuery = buildSearchQuery(
     request.question
@@ -169,7 +175,7 @@ export async function retrieveAssistantContext(
     }
   }
 
-  // 3. Retrieve case document inventory.
+  // Con expediente seleccionado, los metadatos sirven para responder sobre los archivos registrados.
 
   if (request.caseId) {
     const { data, error, count } =
@@ -236,7 +242,7 @@ export async function retrieveAssistantContext(
     }
   }
 
-  // 4. Retrieve open tasks.
+  // Las tareas abiertas se incluyen cuando hay un expediente o la pregunta trata de actuaciones.
 
   const taskQuestion =
     /tarea|actuaci[oó]n|reuni[oó]n|reuniones|vencimiento|pendiente|agenda|plazo|fecha|atrasad|vencid/i

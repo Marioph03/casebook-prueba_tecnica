@@ -1,3 +1,5 @@
+-- Añade la búsqueda paginada de clientes y la comprobación de coincidencias antes de guardar una ficha.
+
 -- Apply as a NEW timestamped Supabase migration, after initial_schema.
 -- Queries execute as caller and obey existing RLS; no service key required.
 

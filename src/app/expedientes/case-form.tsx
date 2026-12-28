@@ -1,3 +1,6 @@
+// Comparte los campos de creación y edición del expediente. Las opciones de cliente y los valores
+// iniciales llegan validados desde el servidor.
+
 "use client";
 
 import { useActionState } from "react";
@@ -44,17 +47,17 @@ export function CaseForm({
   );
 
   const labelClass =
-    "mb-1.5 block text-sm font-medium text-[#23372e]";
+    "mb-1.5 block text-sm font-medium text-app-foreground";
 
   const sectionClass =
-    "mb-5 text-lg font-semibold text-[#182b25]";
+    "mb-5 text-lg font-semibold text-app-foreground";
 
   // Cada campo muestra el primer mensaje de validación que ha devuelto el servidor.
   function fieldError(name: string) {
     const message = state.fields?.[name]?.[0];
 
     return message ? (
-      <p className="mt-1 text-xs text-red-600">
+      <p className="mt-1 text-xs text-danger-foreground">
         {message}
       </p>
     ) : null;
@@ -121,7 +124,7 @@ export function CaseForm({
       {state.error && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-lg border border-danger-border bg-danger-surface p-4 text-sm text-danger-foreground"
         >
           {state.error}
         </div>
@@ -176,10 +179,10 @@ export function CaseForm({
                         client.id === initial.client_id
                     )?.name ?? "Cliente vinculado"
                   }
-                  className={inputClass + " bg-neutral-50"}
+                  className={inputClass + " bg-app-muted"}
                 />
 
-                <p className="mt-1 text-xs text-neutral-500">
+                <p className="mt-1 text-xs text-app-subtle">
                   El cliente no puede modificarse.
                 </p>
               </>
@@ -321,7 +324,7 @@ export function CaseForm({
 
         {fieldError("description")}
 
-        <p className="mt-2 text-xs text-[#63756b]">
+        <p className="mt-2 text-xs text-app-subtle">
           Máximo 8.000 caracteres.
         </p>
       </section>

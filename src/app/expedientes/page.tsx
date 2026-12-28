@@ -1,5 +1,7 @@
+// Busca expedientes por título, referencia y estado. Mantiene una vista de archivados y conserva los
+// filtros en los enlaces de paginación.
+
 import { Suspense } from "react";
-import Form from "next/form";
 import Link from "next/link";
 import {
   BriefcaseBusiness,
@@ -13,6 +15,7 @@ import {
 
 import { requireWorkspace, type WorkspaceContext } from "@/lib/auth/workspace";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
+import { FilterForm } from "@/components/workspace/filter-form";
 import { CaseStatusBadge } from "@/components/workspace/case-status-badge";
 
 import {
@@ -43,6 +46,8 @@ const one = (value: string | string[] | undefined) =>
 
 type Props = { searchParams: Promise<Query> };
 
+// Aplica los filtros de organización, estado y archivo antes de pedir el intervalo de filas
+// correspondiente.
 async function CaseResults({ searchParams, workspace, supabase }: Props & WorkspaceContext) {
   const params = await searchParams;
 
@@ -122,12 +127,12 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
     <>
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         <div className={panelClass + " flex items-center gap-4 p-5"}>
-          <div className="grid size-12 place-items-center rounded-xl bg-emerald-50 text-emerald-800">
+          <div className="grid size-12 place-items-center rounded-xl bg-success-surface text-success-foreground">
             <BriefcaseBusiness size={24} />
           </div>
 
           <div>
-            <p className="text-sm text-[#63756b]">
+            <p className="text-sm text-app-subtle">
               Expedientes encontrados
             </p>
 
@@ -139,10 +144,10 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
       </div>
 
       <div className={panelClass}>
-        <Form
+        <FilterForm
           key={JSON.stringify([q, status, archived])}
           action="/expedientes"
-          className="flex flex-wrap items-end gap-3 border-b border-[#e0e6df] p-4"
+          className="flex flex-wrap items-end gap-3 border-b border-app-border p-4"
         >
           <div className="min-w-[220px] flex-1">
             <label
@@ -155,7 +160,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
             <div className="relative">
               <Search
                 size={17}
-                className="absolute left-3 top-3.5 text-[#63756b]"
+                className="absolute left-3 top-3.5 text-app-subtle"
               />
 
               <input
@@ -226,10 +231,10 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
               Limpiar
             </Link>
           )}
-        </Form>
+        </FilterForm>
 
         {hasError ? (
-          <p role="alert" className="p-6 text-sm text-red-700">
+          <p role="alert" className="p-6 text-sm text-danger-foreground">
             No se pudieron cargar los expedientes.
             Inténtalo de nuevo.
           </p>
@@ -255,7 +260,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[750px] text-left text-sm">
-              <thead className="border-b border-[#e0e6df] bg-[#f7f8f5] text-xs text-[#63756b]">
+              <thead className="border-b border-app-border bg-app-background text-xs text-app-subtle">
                 <tr>
                   <th className="px-5 py-3">Referencia</th>
                   <th className="px-5 py-3">Expediente</th>
@@ -266,13 +271,13 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-[#e0e6df]">
+              <tbody className="divide-y divide-app-border">
                 {cases.map((item) => (
                   <tr
                     key={item.id}
-                    className="hover:bg-[#f7f8f5]"
+                    className="hover:bg-app-background"
                   >
-                    <td className="px-5 py-4 font-medium text-[#20563e]">
+                    <td className="px-5 py-4 font-medium text-app-accent">
                       <Link
                         href={`/expedientes/${item.id}`}
                         className="hover:underline"
@@ -284,7 +289,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
                     <td className="px-5 py-4 font-medium">
                       <Link
                         href={`/expedientes/${item.id}`}
-                        className="text-[#20563e] hover:underline"
+                        className="text-app-accent hover:underline"
                       >
                         {item.title}
                       </Link>
@@ -293,7 +298,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
                     <td className="px-5 py-4">
                       <Link
                         href={`/clientes/${item.client_id}`}
-                        className="text-[#20563e] hover:underline"
+                        className="text-app-accent hover:underline"
                       >
                         {item.client?.name ?? "—"}
                       </Link>
@@ -306,7 +311,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
                       />
                     </td>
 
-                    <td className="px-5 py-4 text-[#63756b]">
+                    <td className="px-5 py-4 text-app-subtle">
                       {formatCaseDate(item.opened_on)}
                     </td>
 
@@ -316,7 +321,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
                           href={`/expedientes/${item.id}`}
                           title="Ver expediente"
                           aria-label={`Ver expediente ${item.reference}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[#20563e] hover:bg-emerald-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-app-accent hover:bg-success-surface"
                         >
                           <Eye size={16} />
                           Ver
@@ -327,7 +332,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
                             href={`/expedientes/${item.id}/editar`}
                             title="Editar expediente"
                             aria-label={`Editar expediente ${item.reference}`}
-                            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[#20563e] hover:bg-emerald-50"
+                            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-app-accent hover:bg-success-surface"
                           >
                             <Pencil size={15} />
                             Editar
@@ -343,7 +348,7 @@ async function CaseResults({ searchParams, workspace, supabase }: Props & Worksp
         )}
 
         {!hasError && (
-          <div className="flex items-center justify-between border-t border-[#e0e6df] p-4 text-sm text-[#63756b]">
+          <div className="flex items-center justify-between border-t border-app-border p-4 text-sm text-app-subtle">
             <span>
               {total} expedientes · Página {page} de {pages}
             </span>

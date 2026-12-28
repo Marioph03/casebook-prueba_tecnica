@@ -1,3 +1,6 @@
+// Inicia y cierra la sesión de Supabase. Tras el acceso, comprueba que la cuenta tenga un perfil y
+// pertenezca a un despacho disponible.
+
 "use server";
 
 import { redirect } from "next/navigation";

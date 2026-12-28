@@ -1,3 +1,8 @@
+-- Crea las tareas y reuniones vinculadas a expedientes. Define su ciclo, los permisos de acceso y los
+-- eventos que genera cada cambio.
+
+-- La tarea siempre tiene un expediente y una persona asignada del mismo despacho. La hora solo tiene
+-- sentido cuando hay fecha.
 create table public.tasks (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null,
@@ -37,6 +42,7 @@ begin
   new.title := btrim(new.title);
   new.description := nullif(btrim(new.description), '');
 
+  -- El alta empieza en pendiente. Los demás estados se alcanzan mediante transiciones posteriores.
   if tg_op = 'INSERT' then
     if new.status <> 'pending' then raise exception 'New tasks must be pending'; end if;
     return new;
@@ -99,6 +105,7 @@ create trigger tasks_guard before insert or update on public.tasks
 create trigger tasks_audit after insert or update on public.tasks
   for each row execute function lexdesk_private.log_task_change();
 
+-- Los permisos de columna y las políticas de fila actúan juntos sobre las operaciones de cada usuario.
 alter table public.tasks enable row level security;
 revoke all on public.tasks from public, anon, authenticated;
 grant select on public.tasks to authenticated;

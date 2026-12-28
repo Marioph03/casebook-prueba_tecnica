@@ -1,3 +1,6 @@
+// Reúne el detalle del expediente con su cliente, sus documentos, sus tareas y su cronología. Las
+// acciones de la cabecera dependen del estado de la ficha.
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -58,11 +61,11 @@ function DetailField({
 }) {
   return (
     <div>
-      <dt className="mb-1 text-xs font-medium text-[#63756b]">
+      <dt className="mb-1 text-xs font-medium text-app-subtle">
         {label}
       </dt>
 
-      <dd className="break-words text-sm font-medium text-[#23372e]">
+      <dd className="break-words text-sm font-medium text-app-foreground">
         {value || "No especificado"}
       </dd>
     </div>
@@ -130,10 +133,14 @@ async function Content({ params }: Props) {
     );
   }
 
+  // Las acciones que necesitan modificar el expediente quedan sujetas a su estado de cierre y archivo.
   const editable =
     !item.archived_at && item.status !== "closed";
 
+  // La lista recibe un instante común para evaluar vencimientos de forma consistente durante ese
+  // renderizado.
   const taskRenderedAt = new Date().toISOString();
+  // La lista de actuaciones visibles y el total de abiertas son dos consultas independientes.
   const [caseTasksResult, openTasksResult] = await Promise.all([
     supabase
       .from("tasks")
@@ -156,7 +163,7 @@ async function Content({ params }: Props) {
     <WorkspaceShell workspace={workspace}>
       <Link
         href="/expedientes"
-        className="mb-5 inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"
+        className="mb-5 inline-flex items-center gap-2 text-sm text-app-accent hover:underline"
       >
         <ArrowLeft size={16} />
         Volver a expedientes
@@ -172,7 +179,7 @@ async function Content({ params }: Props) {
               href={`/asistente?case=${item.id}`}
               className={secondaryClass}
             >
-              <Sparkles size={17} className="text-[#20563e]" />
+              <Sparkles size={17} className="text-app-accent" />
               Consultar con IA
             </Link>
 
@@ -195,13 +202,13 @@ async function Content({ params }: Props) {
           archived={Boolean(item.archived_at)}
         />
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#63756b]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-app-surface px-3 py-1 text-xs font-medium text-app-subtle">
           <Scale size={14} />
 
           {jurisdictionLabels[item.jurisdiction]}
         </span>
 
-        <span className="inline-flex items-center gap-1.5 text-xs text-[#63756b]">
+        <span className="inline-flex items-center gap-1.5 text-xs text-app-subtle">
           <CalendarDays size={14} />
 
           Abierto el {formatCaseDate(item.opened_on)}
@@ -214,7 +221,7 @@ async function Content({ params }: Props) {
             <div className="mb-5 flex items-center gap-2">
               <BriefcaseBusiness
                 size={20}
-                className="text-[#20563e]"
+                className="text-app-accent"
               />
 
               <h2 className="text-lg font-semibold">
@@ -265,7 +272,7 @@ async function Content({ params }: Props) {
             <div className="mb-5 flex items-center gap-2">
               <Scale
                 size={20}
-                className="text-[#20563e]"
+                className="text-app-accent"
               />
 
               <h2 className="text-lg font-semibold">
@@ -300,7 +307,7 @@ async function Content({ params }: Props) {
             <div className="mb-5 flex items-center gap-2">
               <FileText
                 size={20}
-                className="text-[#20563e]"
+                className="text-app-accent"
               />
 
               <h2 className="text-lg font-semibold">
@@ -308,7 +315,7 @@ async function Content({ params }: Props) {
               </h2>
             </div>
 
-            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-[#43564c]">
+            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-app-secondary">
               {item.description ||
                 "No se ha añadido una descripción."}
             </p>
@@ -319,7 +326,7 @@ async function Content({ params }: Props) {
               <div className="mb-4 flex items-center gap-2">
                 <Clock3
                   size={20}
-                  className="text-[#20563e]"
+                  className="text-app-accent"
                 />
 
                 <h2 className="font-semibold">
@@ -327,7 +334,7 @@ async function Content({ params }: Props) {
                 </h2>
               </div>
 
-              <p className="whitespace-pre-wrap break-words text-sm text-[#43564c]">
+              <p className="whitespace-pre-wrap break-words text-sm text-app-secondary">
                 {item.transition_reason}
               </p>
             </section>
@@ -346,7 +353,7 @@ async function Content({ params }: Props) {
           {caseTasksResult.error || openTasksResult.error ? (
             <section
               role="alert"
-              className="rounded-xl bg-red-50 p-5 text-sm text-red-700"
+              className="rounded-xl bg-danger-surface p-5 text-sm text-danger-foreground"
             >
               No se pudieron cargar las tareas del expediente.
             </section>
@@ -371,7 +378,7 @@ async function Content({ params }: Props) {
             <div className="mb-5 flex items-center gap-2">
               <UserRound
                 size={19}
-                className="text-[#20563e]"
+                className="text-app-accent"
               />
 
               <h2 className="font-semibold">
@@ -380,7 +387,7 @@ async function Content({ params }: Props) {
             </div>
 
             <div className="mb-5 flex items-center gap-3">
-              <div className="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-50 font-semibold text-[#20563e]">
+              <div className="grid size-11 shrink-0 place-items-center rounded-full bg-success-surface font-semibold text-app-accent">
                 {client.name.slice(0, 2).toUpperCase()}
               </div>
 
@@ -389,7 +396,7 @@ async function Content({ params }: Props) {
                   {client.name}
                 </p>
 
-                <p className="text-xs text-[#63756b]">
+                <p className="text-xs text-app-subtle">
                   {client.archived_at
                     ? "Cliente archivado"
                     : "Cliente del despacho"}
@@ -411,7 +418,7 @@ async function Content({ params }: Props) {
 
             <Link
               href={`/clientes/${client.id}`}
-              className="mt-5 block text-sm font-medium text-[#20563e] hover:underline"
+              className="mt-5 block text-sm font-medium text-app-accent hover:underline"
             >
               Ver ficha del cliente
             </Link>
@@ -452,6 +459,7 @@ async function Content({ params }: Props) {
   );
 }
 
+// Carga los eventos recientes por fecha y usa el identificador como desempate para mantener el orden.
 async function CaseHistory({ caseId, editable, supabase, workspace }: WorkspaceContext & {
   caseId: string;
   editable: boolean;
@@ -469,7 +477,7 @@ async function CaseHistory({ caseId, editable, supabase, workspace }: WorkspaceC
     return (
       <section className={panelClass + " p-6"}>
         <h2 className="mb-3 text-lg font-semibold">Cronología de actuaciones</h2>
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-danger-foreground">
           No se pudo cargar el historial de actuaciones.
         </p>
       </section>

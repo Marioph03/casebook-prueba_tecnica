@@ -1,3 +1,6 @@
+// Muestra una selección de las tareas del expediente y el número de actuaciones abiertas. Enlaza al
+// listado filtrado cuando hay más tareas.
+
 import Link from "next/link";
 
 import {
@@ -42,12 +45,12 @@ export function CaseTasks({
       id="tareas"
       className={panelClass + " overflow-hidden"}
     >
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e0e6df] p-5">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-app-border p-5">
         <div>
           <div className="flex items-center gap-2">
             <ListTodo
               size={20}
-              className="text-[#20563e]"
+              className="text-app-accent"
             />
 
             <h2 className="font-semibold">
@@ -55,7 +58,7 @@ export function CaseTasks({
             </h2>
           </div>
 
-          <p className="mt-1 text-xs text-[#63756b]">
+          <p className="mt-1 text-xs text-app-subtle">
             {total} actuaciones · {openCount} abiertas
           </p>
         </div>
@@ -80,8 +83,8 @@ export function CaseTasks({
         emptyMessage="Este expediente todavía no tiene tareas asociadas."
       />
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e6df] p-4">
-        <p className="text-xs text-[#63756b]">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-app-border p-4">
+        <p className="text-xs text-app-subtle">
           {!editable
             ? "Expediente en modo de solo lectura."
             : `Mostrando ${tasks.length} de ${total} actuaciones.`}

@@ -1,3 +1,6 @@
+// Coordina la carga de un archivo desde el navegador. Conserva la reserva mientras se sube el binario y
+// permite retomar la finalización si hubo un fallo recuperable.
+
 "use client";
 
 import {
@@ -61,6 +64,7 @@ interface Props {
   initialCaseId?: string;
 }
 
+// Cada etapa distingue la selección del archivo, la subida del binario y la confirmación del servidor.
 type Stage =
   | "idle"
   | "reserving"
@@ -124,8 +128,9 @@ export function DocumentForm({
   );
 
   const labelClass =
-    "mb-1.5 block text-sm font-medium text-[#23372e]";
+    "mb-1.5 block text-sm font-medium text-app-foreground";
 
+  // Comprueba el tipo y el tamaño antes de pedir una reserva al servidor.
   function selectFile(selected: File) {
     setError(null);
 
@@ -157,6 +162,7 @@ export function DocumentForm({
     setName(selected.name.slice(0, 180));
   }
 
+  // Vuelve a dejar la selección local sin archivo para que pueda elegirse otro.
   function removeFile() {
     setFile(null);
     setName("");
@@ -167,6 +173,8 @@ export function DocumentForm({
     }
   }
 
+  // Finaliza una reserva existente y conserva el identificador real del documento al mostrar la
+  // confirmación.
   async function completeReservation(id: string) {
     setStage("verifying");
 
@@ -186,6 +194,8 @@ export function DocumentForm({
     router.refresh();
   }
 
+  // Valida el formulario, reserva una ubicación, sube el archivo a Storage y pide al servidor que
+  // verifique el resultado.
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
   ) {
@@ -303,6 +313,7 @@ export function DocumentForm({
     }
   }
 
+  // Cierra una reserva que quedó pendiente y permite empezar de nuevo con otro archivo.
   async function discardReservation() {
     if (!reservationId) return;
 
@@ -330,20 +341,20 @@ export function DocumentForm({
       >
         <CheckCircle2
           size={52}
-          className="mx-auto mb-5 text-emerald-600"
+          className="mx-auto mb-5 text-success-foreground"
         />
 
         <h2 className="text-xl font-semibold">
           Documento guardado correctamente
         </h2>
 
-        <p className="mt-3 text-sm text-[#63756b]">
+        <p className="mt-3 text-sm text-app-subtle">
           El archivo se ha almacenado y verificado.
           Ya está disponible en el gestor documental.
         </p>
 
         {duplicate && (
-          <p className="mt-5 rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
+          <p className="mt-5 rounded-lg bg-warning-surface p-4 text-sm text-warning-foreground">
             Existe otro archivo con contenido idéntico
             asociado a este cliente.
           </p>
@@ -412,7 +423,7 @@ export function DocumentForm({
             Seleccionar archivo
           </h2>
 
-          <p className="mb-5 text-sm text-[#63756b]">
+          <p className="mb-5 text-sm text-app-subtle">
             Incorpora un documento al archivo jurídico.
           </p>
 
@@ -465,30 +476,30 @@ export function DocumentForm({
               className={
                 "flex min-h-56 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors " +
                 (dragging
-                  ? "border-[#20563e] bg-emerald-50"
-                  : "border-[#d4dfd4] bg-[#f7f8f5] hover:border-[#20563e]")
+                  ? "border-app-accent bg-success-surface"
+                  : "border-app-input bg-app-background hover:border-app-accent")
               }
             >
               <UploadCloud
                 size={38}
-                className="mb-4 text-[#20563e]"
+                className="mb-4 text-app-accent"
               />
 
               <span className="font-semibold">
                 Arrastra tu archivo hasta aquí
               </span>
 
-              <span className="mt-2 text-sm text-[#63756b]">
+              <span className="mt-2 text-sm text-app-subtle">
                 o haz clic para seleccionarlo
               </span>
 
-              <span className="mt-4 text-xs text-[#63756b]">
+              <span className="mt-4 text-xs text-app-subtle">
                 PDF o TXT · Máximo 10 MiB
               </span>
             </button>
           ) : (
-            <div className="flex items-center gap-4 rounded-xl border border-[#d4dfd4] bg-[#f7f8f5] p-4">
-              <div className="grid size-12 shrink-0 place-items-center rounded-lg bg-emerald-50 text-[#20563e]">
+            <div className="flex items-center gap-4 rounded-xl border border-app-input bg-app-background p-4">
+              <div className="grid size-12 shrink-0 place-items-center rounded-lg bg-success-surface text-app-accent">
                 <FileText size={25} />
               </div>
 
@@ -497,7 +508,7 @@ export function DocumentForm({
                   {file.name}
                 </p>
 
-                <p className="mt-1 text-sm text-[#63756b]">
+                <p className="mt-1 text-sm text-app-subtle">
                   {formatFileSize(file.size)}
                 </p>
               </div>
@@ -507,7 +518,7 @@ export function DocumentForm({
                 disabled={locked}
                 onClick={removeFile}
                 aria-label="Eliminar archivo seleccionado"
-                className="rounded-lg p-2 text-[#63756b] hover:bg-red-50 hover:text-red-700 disabled:opacity-40"
+                className="rounded-lg p-2 text-app-subtle hover:bg-danger-surface hover:text-danger-foreground disabled:opacity-40"
               >
                 <X size={19} />
               </button>
@@ -686,7 +697,7 @@ export function DocumentForm({
                 ))}
               </select>
 
-              <p className="mt-2 text-xs text-[#63756b]">
+              <p className="mt-2 text-xs text-app-subtle">
                 Solo se muestran expedientes disponibles
                 del cliente seleccionado.
               </p>
@@ -698,7 +709,7 @@ export function DocumentForm({
           <div className="mb-3 flex items-center gap-2">
             <ShieldCheck
               size={21}
-              className="text-[#20563e]"
+              className="text-app-accent"
             />
 
             <h2 className="font-semibold">
@@ -706,7 +717,7 @@ export function DocumentForm({
             </h2>
           </div>
 
-          <ul className="space-y-3 text-sm text-[#63756b]">
+          <ul className="space-y-3 text-sm text-app-subtle">
             <li>✓ Almacenamiento privado</li>
             <li>✓ Acceso limitado al despacho</li>
             <li>✓ Verificación del formato</li>
@@ -718,7 +729,7 @@ export function DocumentForm({
         {error && (
           <div
             role="alert"
-            className="flex gap-2 rounded-lg bg-red-50 p-4 text-sm text-red-700"
+            className="flex gap-2 rounded-lg bg-danger-surface p-4 text-sm text-danger-foreground"
           >
             <AlertCircle
               size={18}
@@ -732,7 +743,7 @@ export function DocumentForm({
         {busy && (
           <div
             role="status"
-            className="flex items-center gap-3 rounded-lg bg-emerald-50 p-4 text-sm text-[#20563e]"
+            className="flex items-center gap-3 rounded-lg bg-success-surface p-4 text-sm text-app-accent"
           >
             <LoaderCircle
               size={20}

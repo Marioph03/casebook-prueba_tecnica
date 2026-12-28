@@ -1,3 +1,6 @@
+// Guarda tareas y reuniones, valida sus fechas y aplica sus cambios de estado. Después de guardar,
+// actualiza las pantallas donde se muestran.
+
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -10,6 +13,7 @@ import {
   type TaskStatus,
 } from "@/lib/tasks/model";
 
+// Comprueba los datos de la actuación, incluida la relación entre fecha y hora.
 const taskSchema = z.object({
   case_id: z.string().uuid(),
 
@@ -42,6 +46,7 @@ type TaskResult =
   | { success: true; id: string }
   | { success: false; error: string };
 
+// Hace que Inicio, Agenda, Tareas y el expediente vuelvan a leer los datos después de guardar.
 function refreshTaskPaths(caseId: string) {
   revalidatePath("/");
   revalidatePath("/tareas");
@@ -49,6 +54,7 @@ function refreshTaskPaths(caseId: string) {
   revalidatePath(`/expedientes/${caseId}`);
 }
 
+// Decide entre alta y edición y usa la versión de la tarea cuando se actualiza un registro existente.
 export async function saveTask(
   input: unknown,
   id?: string,
@@ -166,6 +172,7 @@ const transitionSchema = z.object({
   ]),
 });
 
+// Valida el identificador, la organización y el estado de destino antes de actualizar la tarea.
 export async function changeTaskStatus(
   input: unknown
 ): Promise<TaskResult> {

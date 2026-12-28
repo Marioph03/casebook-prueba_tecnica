@@ -1,3 +1,6 @@
+// Abre la edición de un documento disponible del despacho. La pantalla carga los metadatos que se
+// pueden cambiar y su versión actual.
+
 import { Suspense } from "react";
 
 import Link from "next/link";
@@ -69,7 +72,7 @@ async function Content({ params }: Props) {
     <WorkspaceShell workspace={workspace}>
       <Link
         href={`/documentos/${id}`}
-        className="mb-5 inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"
+        className="mb-5 inline-flex items-center gap-2 text-sm text-app-accent hover:underline"
       >
         <ArrowLeft size={16} />
 

@@ -1,3 +1,6 @@
+// Recibe las actuaciones manuales del expediente y las guarda mediante la operación de Supabase que
+// también registra su auditoría.
+
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -34,6 +37,8 @@ const schema = z.object({
     .max(4000),
 });
 
+// La operación comprueba el expediente y delega en la base de datos el guardado conjunto del evento y
+// su auditoría.
 export async function createCaseEvent(
   _state: EventActionState,
   form: FormData

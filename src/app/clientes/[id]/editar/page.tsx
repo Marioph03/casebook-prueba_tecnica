@@ -1,3 +1,6 @@
+// Carga el cliente del despacho y abre el formulario de edición con su versión actual. La ficha debe
+// estar disponible para poder editarla.
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -19,6 +22,6 @@ async function Content({params}:{params:Promise<{id:string}>}){
   const client=data as Client;
   // Un cliente archivado sigue disponible para consulta. La ficha ofrece la opción de restaurarlo antes de editar.
   if(client.archived_at)redirect("/clientes/"+id);
-  return <WorkspaceShell workspace={workspace}><Link href={"/clientes/"+id} className="mb-5 inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"><ArrowLeft size={16}/> Volver a la ficha</Link><Heading title="Editar cliente" description={client.name}/><ClientForm client={client}/></WorkspaceShell>;
+  return <WorkspaceShell workspace={workspace}><Link href={"/clientes/"+id} className="mb-5 inline-flex items-center gap-2 text-sm text-app-accent hover:underline"><ArrowLeft size={16}/> Volver a la ficha</Link><Heading title="Editar cliente" description={client.name}/><ClientForm client={client}/></WorkspaceShell>;
 }
 export default function Page({params}:{params:Promise<{id:string}>}){return <Suspense fallback={<LoadState/>}><Content params={params}/></Suspense>;}

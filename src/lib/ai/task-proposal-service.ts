@@ -1,3 +1,6 @@
+// Interpreta una petición de creación con el modelo y la hora de Madrid. Devuelve un borrador
+// estructurado que el usuario podrá revisar.
+
 import "server-only";
 
 import {
@@ -53,6 +56,8 @@ REGLAS:
 20. No generes más de una actuación.
 `;
 
+// Entrega al modelo la fecha y hora de Madrid para que expresiones como mañana puedan interpretarse con
+// una referencia.
 export async function interpretTaskRequest(
   question: string
 ) {

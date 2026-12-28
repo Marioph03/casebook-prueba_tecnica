@@ -1,3 +1,6 @@
+// Contiene el formulario de consulta individual del asistente. Sirve para enviar una pregunta y revisar
+// la respuesta, los avisos y las fuentes de esa consulta.
+
 "use client";
 
 import { useState } from "react";
@@ -50,6 +53,7 @@ export function AssistantTest({
   const [answer, setAnswer] =
     useState<AssistantAnswer | null>(null);
 
+  // Envía una consulta individual en el ámbito elegido y conserva el resultado para revisar su salida.
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>
   ) {
@@ -140,15 +144,15 @@ export function AssistantTest({
             maxLength={1000}
             required
             disabled={busy}
-            className="w-full resize-y rounded-lg border border-[#dce4da] p-3 text-sm outline-none focus:border-[#20563e]"
+            className="w-full resize-y rounded-lg border border-app-border p-3 text-sm outline-none focus:border-app-accent"
           />
 
-          <p className="mt-1 text-right text-xs text-[#63756b]">
+          <p className="mt-1 text-right text-xs text-app-subtle">
             {question.length}/1000
           </p>
         </div>
 
-        <p className="text-xs leading-5 text-[#63756b]">
+        <p className="text-xs leading-5 text-app-subtle">
           Esta demostración utiliza un proveedor
           externo de inteligencia artificial.
           Introduce exclusivamente datos ficticios.
@@ -180,7 +184,7 @@ export function AssistantTest({
       {error && (
         <p
           role="alert"
-          className="rounded-xl bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-xl bg-danger-surface p-4 text-sm text-danger-foreground"
         >
           {error}
         </p>
@@ -194,7 +198,7 @@ export function AssistantTest({
           <div className="flex items-center gap-2">
             <Sparkles
               size={22}
-              className="text-[#20563e]"
+              className="text-app-accent"
             />
 
             <h2 className="font-semibold">
@@ -203,7 +207,7 @@ export function AssistantTest({
           </div>
 
           {answer.insufficientInformation && (
-            <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+            <div className="flex items-start gap-2 rounded-lg bg-warning-surface p-3 text-sm text-warning-foreground">
               <AlertTriangle
                 size={18}
                 className="shrink-0"
@@ -219,7 +223,7 @@ export function AssistantTest({
           </p>
 
           {answer.sources.length > 0 && (
-            <div className="space-y-3 border-t border-[#e0e6df] pt-5">
+            <div className="space-y-3 border-t border-app-border pt-5">
               <h3 className="text-sm font-semibold">
                 Fuentes consultadas
               </h3>
@@ -227,29 +231,29 @@ export function AssistantTest({
               {answer.sources.map((source) => (
                 <article
                   key={source.id}
-                  className="rounded-lg border border-[#dce4da] p-4"
+                  className="rounded-lg border border-app-border p-4"
                 >
                   <div className="flex items-start gap-3">
                     <FileText
                       size={20}
-                      className="shrink-0 text-[#20563e]"
+                      className="shrink-0 text-app-accent"
                     />
 
                     <div className="min-w-0 flex-1">
                       <Link
                         href={source.href}
-                        className="break-words text-sm font-medium text-[#20563e] hover:underline"
+                        className="break-words text-sm font-medium text-app-accent hover:underline"
                       >
                         [{source.id}] {source.title}
                       </Link>
 
                       {source.pageNumber !== null && (
-                        <p className="mt-1 text-xs text-[#63756b]">
+                        <p className="mt-1 text-xs text-app-subtle">
                           Página {source.pageNumber}
                         </p>
                       )}
 
-                      <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-[#63756b]">
+                      <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-app-subtle">
                         {source.excerpt.slice(0, 350)}
                       </p>
                     </div>
@@ -260,11 +264,11 @@ export function AssistantTest({
           )}
 
           {answer.warnings.length > 0 && (
-            <div className="space-y-2 rounded-lg bg-amber-50 p-4">
+            <div className="space-y-2 rounded-lg bg-warning-surface p-4">
               {answer.warnings.map((warning) => (
                 <p
                   key={warning}
-                  className="text-xs text-amber-800"
+                  className="text-xs text-warning-foreground"
                 >
                   {warning}
                 </p>
@@ -272,7 +276,7 @@ export function AssistantTest({
             </div>
           )}
 
-          <p className="border-t border-[#e0e6df] pt-4 text-xs text-[#63756b]">
+          <p className="border-t border-app-border pt-4 text-xs text-app-subtle">
             Respuesta generada por inteligencia
             artificial. Requiere revisión profesional.
           </p>

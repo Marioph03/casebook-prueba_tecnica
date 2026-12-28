@@ -1,3 +1,6 @@
+// Gestiona la incorporación de documentos y el acceso a sus archivos privados. Separa la reserva, la
+// verificación del binario y las operaciones sobre metadatos.
+
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -22,6 +25,7 @@ import {
 
 const BUCKET = "legal-documents";
 
+// El servidor define qué cliente, expediente, categoría, tipo de archivo y tamaño admite una reserva.
 const reservationSchema = z.object({
   client_id: z.string().uuid(),
 
@@ -78,6 +82,8 @@ type FinalizationResult =
       error: string;
     };
 
+// Prepara la fila pendiente y devuelve la ubicación privada en la que el navegador debe subir el
+// archivo.
 export async function reserveDocument(
   input: unknown
 ): Promise<ReservationResult> {
@@ -170,6 +176,8 @@ export async function reserveDocument(
   };
 }
 
+// Vuelve a descargar el binario, lo verifica y consolida la reserva. Una reserva ya finalizada puede
+// volver a consultarse sin duplicar la carga.
 export async function finalizeDocument(
   id: string
 ): Promise<FinalizationResult> {
@@ -306,6 +314,8 @@ export async function finalizeDocument(
       .neq("id", id)
       .limit(1);
 
+  // Una coincidencia de huella dentro del cliente se comunica al usuario. Los trámites de carga
+  // conservan su propio identificador.
   const duplicate =
     !duplicateError &&
     Boolean(duplicates?.length);
@@ -348,6 +358,8 @@ export async function finalizeDocument(
   };
 }
 
+// Resuelve una carga abandonada o fallida y limpia el objeto asociado cuando la reserva se pudo marcar
+// como fallida.
 export async function failDocumentUpload(
   id: string
 ): Promise<void> {
@@ -429,6 +441,8 @@ type FileAccessResult =
       error: string;
     };
 
+// Comprueba que el documento pertenece al despacho y ya está almacenado antes de firmar un enlace
+// temporal.
 export async function getDocumentFileUrl(
   id: string,
   download = false
@@ -472,6 +486,7 @@ export async function getDocumentFileUrl(
     document.mime_type
   );
 
+  // La URL privada dura cinco minutos. Para una descarga se indica además el nombre del archivo.
   const expiresIn = 300;
 
   const { data, error: signedError } =
@@ -499,6 +514,8 @@ export async function getDocumentFileUrl(
   };
 }
 
+// Actualiza la ficha solo si el documento sigue disponible y conserva la versión que recibió el
+// formulario.
 export async function updateDocumentMetadata(
   id: string,
   input: unknown
@@ -518,6 +535,8 @@ export async function updateDocumentMetadata(
     };
   }
 
+  // La versión sirve como condición de la actualización. Los campos editados son los metadatos de la
+  // ficha.
   const { version, ...metadata } = parsed.data;
 
   const { data, error } = await supabase
@@ -555,6 +574,8 @@ export async function updateDocumentMetadata(
   return { success: true };
 }
 
+// Aplica el archivo o la restauración a la versión esperada y actualiza las pantallas donde se lista el
+// documento.
 export async function setDocumentArchived(
   id: string,
   archive: boolean,

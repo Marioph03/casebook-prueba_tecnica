@@ -1,3 +1,6 @@
+// Muestra los documentos, expedientes y tareas citados por el asistente. Los enlaces permiten comprobar
+// cada referencia en LexDesk.
+
 "use client";
 
 import { useState } from "react";
@@ -40,6 +43,7 @@ export function AssistantSources({
   const [expanded, setExpanded] =
     useState<string[]>([]);
 
+  // Actualiza la fuente desplegada sin modificar las citas ni el mensaje del que provienen.
   function toggleSource(id: string) {
     setExpanded((previous) =>
       previous.includes(id)
@@ -52,7 +56,7 @@ export function AssistantSources({
 
   return (
     <section className="mt-5 space-y-2">
-      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#63756b]">
+      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-app-subtle">
         Fuentes consultadas ({sources.length})
       </h3>
 
@@ -69,10 +73,10 @@ export function AssistantSources({
           <article
             key={source.id}
             id={`${messageId}-${source.id}`}
-            className="scroll-mt-6 rounded-xl border border-[#dce4da] bg-white"
+            className="scroll-mt-6 rounded-xl border border-app-border bg-app-surface"
           >
             <div className="flex items-center gap-3 p-3">
-              <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-emerald-50 text-[#20563e]">
+              <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-success-surface text-app-accent">
                 <Icon size={20} />
               </div>
 
@@ -81,12 +85,12 @@ export function AssistantSources({
                   href={source.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="break-words text-sm font-medium text-[#20563e] hover:underline"
+                  className="break-words text-sm font-medium text-app-accent hover:underline"
                 >
                   [{source.id}] {source.title}
                 </Link>
 
-                <p className="mt-1 text-xs text-[#63756b]">
+                <p className="mt-1 text-xs text-app-subtle">
                   {sourceLabels[source.type]}
 
                   {source.pageNumber !== null &&
@@ -102,7 +106,7 @@ export function AssistantSources({
                 aria-label="Mostrar u ocultar fragmento"
                 aria-expanded={isExpanded}
                 aria-controls={excerptId}
-                className="grid size-8 shrink-0 place-items-center rounded-lg hover:bg-neutral-100"
+                className="grid size-8 shrink-0 place-items-center rounded-lg hover:bg-app-muted"
               >
                 <ChevronDown
                   size={17}
@@ -120,7 +124,7 @@ export function AssistantSources({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Abrir ${source.title}`}
-                className="text-[#63756b] hover:text-[#20563e]"
+                className="text-app-subtle hover:text-app-accent"
               >
                 <ArrowUpRight size={17} />
               </Link>
@@ -129,9 +133,9 @@ export function AssistantSources({
             {isExpanded && (
               <div
                 id={excerptId}
-                className="border-t border-[#e0e6df] p-4"
+                className="border-t border-app-border p-4"
               >
-                <p className="mb-2 text-xs font-medium text-[#63756b]">
+                <p className="mb-2 text-xs font-medium text-app-subtle">
                   Fragmento recuperado
                 </p>
 
@@ -142,7 +146,7 @@ export function AssistantSources({
             )}
 
             {source.partial && (
-              <div className="flex items-center gap-2 border-t border-[#e0e6df] px-3 py-2 text-xs text-amber-700">
+              <div className="flex items-center gap-2 border-t border-app-border px-3 py-2 text-xs text-warning-foreground">
                 <AlertTriangle size={14} />
 
                 Documento parcialmente indexado

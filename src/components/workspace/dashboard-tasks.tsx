@@ -1,3 +1,6 @@
+// Prepara el resumen de tareas del panel de inicio. Separa próximas actuaciones, vencimientos y
+// reuniones para que el despacho pueda revisarlos rápidamente.
+
 import Link from "next/link";
 
 import {
@@ -186,6 +189,8 @@ export async function DashboardTasks() {
     )
   );
 
+  // Relaciona cada tarea con la información breve de su expediente antes de entregarla a las listas del
+  // panel.
   function enrichTasks(
     tasks: TaskListRow[]
   ): SummaryTask[] {
@@ -215,7 +220,7 @@ export async function DashboardTasks() {
         ? "—"
         : pendingResult.count ?? 0,
       icon: ListTodo,
-      color: "bg-neutral-100 text-neutral-700",
+      color: "bg-app-muted text-app-secondary",
       href: "/tareas?status=pending",
     },
     {
@@ -224,7 +229,7 @@ export async function DashboardTasks() {
         ? "—"
         : inProgressResult.count ?? 0,
       icon: Clock,
-      color: "bg-blue-50 text-blue-700",
+      color: "bg-info-surface text-info-foreground",
       href: "/tareas?status=in_progress",
     },
     {
@@ -233,7 +238,7 @@ export async function DashboardTasks() {
         ? "—"
         : overdueCountResult.count ?? 0,
       icon: AlertTriangle,
-      color: "bg-red-50 text-red-700",
+      color: "bg-danger-surface text-danger-foreground",
       href: "/tareas?overdue=yes",
     },
     {
@@ -242,7 +247,7 @@ export async function DashboardTasks() {
         ? "—"
         : meetingCountResult.count ?? 0,
       icon: UsersRound,
-      color: "bg-emerald-50 text-emerald-700",
+      color: "bg-success-surface text-success-foreground",
       href: "/agenda",
     },
   ];
@@ -288,7 +293,7 @@ export async function DashboardTasks() {
             Planificación jurídica
           </h2>
 
-          <p className="mt-1 text-sm text-[#63756b]">
+          <p className="mt-1 text-sm text-app-subtle">
             Controla tus actuaciones y próximos vencimientos.
           </p>
         </div>
@@ -313,7 +318,7 @@ export async function DashboardTasks() {
             }
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-[#63756b]">
+              <p className="text-sm text-app-subtle">
                 {metric.label}
               </p>
 
@@ -340,11 +345,11 @@ export async function DashboardTasks() {
             key={panel.title}
             className={panelClass + " overflow-hidden"}
           >
-            <header className="border-b border-[#e0e6df] p-5">
+            <header className="border-b border-app-border p-5">
               <div className="flex items-center gap-2">
                 <panel.icon
                   size={20}
-                  className="text-[#20563e]"
+                  className="text-app-accent"
                 />
 
                 <h3 className="font-semibold">
@@ -352,7 +357,7 @@ export async function DashboardTasks() {
                 </h3>
               </div>
 
-              <p className="mt-1 text-xs text-[#63756b]">
+              <p className="mt-1 text-xs text-app-subtle">
                 {panel.description}
               </p>
             </header>
@@ -360,7 +365,7 @@ export async function DashboardTasks() {
             {panel.error || casesResult.error ? (
               <p
                 role="alert"
-                className="p-5 text-sm text-red-700"
+                className="p-5 text-sm text-danger-foreground"
               >
                 No se pudieron cargar las actuaciones.
               </p>
@@ -373,10 +378,10 @@ export async function DashboardTasks() {
               />
             )}
 
-            <footer className="border-t border-[#e0e6df] p-4">
+            <footer className="border-t border-app-border p-4">
               <Link
                 href={panel.href}
-                className="inline-flex items-center gap-2 text-sm font-medium text-[#20563e] hover:underline"
+                className="inline-flex items-center gap-2 text-sm font-medium text-app-accent hover:underline"
               >
                 {panel.action}
                 <ArrowRight size={16} />

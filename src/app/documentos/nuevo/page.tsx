@@ -1,3 +1,6 @@
+// Prepara los clientes y expedientes que se ofrecen al incorporar un documento. Los parámetros de la
+// URL permiten iniciar la carga desde una ficha relacionada.
+
 import { Suspense } from "react";
 
 import Link from "next/link";
@@ -79,7 +82,7 @@ async function Content({ searchParams }: Props) {
     <WorkspaceShell workspace={workspace}>
       <Link
         href="/documentos"
-        className="mb-5 inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"
+        className="mb-5 inline-flex items-center gap-2 text-sm text-app-accent hover:underline"
       >
         <ArrowLeft size={16} />
 
@@ -95,7 +98,7 @@ async function Content({ searchParams }: Props) {
         <section className={panelClass + " p-6"}>
           <p
             role="alert"
-            className="text-sm text-red-700"
+            className="text-sm text-danger-foreground"
           >
             No se pudieron cargar los clientes
             y expedientes.

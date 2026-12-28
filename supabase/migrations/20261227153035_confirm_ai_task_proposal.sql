@@ -1,3 +1,6 @@
+-- Confirma una propuesta y crea la tarea en la misma transacción. Los reintentos devuelven el
+-- identificador original y el proceso escribe la trazabilidad.
+
 create function public.confirm_ai_task_proposal(
   p_proposal_id uuid
 )
@@ -14,6 +17,7 @@ begin
     raise exception 'ACCESS_DENIED';
   end if;
 
+  -- El bloqueo de la propuesta evita que dos confirmaciones simultáneas puedan crear dos tareas.
   select *
   into proposal
   from lexdesk_private.ai_task_proposals
@@ -38,6 +42,7 @@ begin
     raise exception 'PROPOSAL_NOT_PENDING';
   end if;
 
+  -- Se comprueba la vigencia con la hora real después de obtener el bloqueo.
   if proposal.expires_at <= clock_timestamp() then
     raise exception 'PROPOSAL_EXPIRED';
   end if;
@@ -69,6 +74,8 @@ begin
     confirmed_at = clock_timestamp()
   where id = proposal.id;
 
+  -- La tarea recibe los datos revisados de la propuesta. Su origen se determina en el trigger de
+  -- inserción.
   insert into public.tasks (
     id,
     org_id,
@@ -94,6 +101,7 @@ begin
     proposal.due_time
   );
 
+  -- El registro técnico conserva el identificador de la propuesta que dio origen a la tarea.
   insert into public.audit_events (
     org_id,
     actor_id,
@@ -114,6 +122,7 @@ begin
     )
   );
 
+  -- La cronología presenta la confirmación con una fuente que identifica el origen de IA.
   insert into public.case_events (
     org_id,
     case_id,

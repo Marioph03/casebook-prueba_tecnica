@@ -1,3 +1,6 @@
+-- Crea el modelo base de LexDesk. Las organizaciones aíslan sus clientes, expedientes y documentos, y
+-- las operaciones relevantes dejan rastro en la cronología o la auditoría.
+
 -- LexDesk / migration 001: authenticated workspace, customers, cases and files.
 -- For an empty Supabase project. Apply once with Supabase CLI.
 -- No credentials, real customer data or demonstration accounts in this file.
@@ -9,6 +12,7 @@ create schema if not exists lexdesk_private;
 revoke all on schema lexdesk_private from public, anon, authenticated;
 grant usage on schema lexdesk_private to authenticated, service_role;
 
+-- Los tipos enumerados acotan los roles y estados que podrán guardar las tablas del despacho.
 create type public.member_role as enum ('admin', 'lawyer');
 create type public.client_type as enum ('individual', 'company');
 create type public.client_status as enum ('prospect', 'active', 'inactive');
@@ -27,12 +31,14 @@ create table public.organizations (
   name text not null check (char_length(btrim(name)) between 1 and 150),
   created_at timestamptz not null default now()
 );
+-- El perfil pertenece a la cuenta de Auth y guarda la información visible que usa LexDesk.
 create table public.profiles (
   user_id uuid primary key references auth.users(id) on delete restrict,
   display_name text not null check (char_length(btrim(display_name)) between 1 and 100),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- La membresía enlaza un usuario con un despacho, su rol y si puede acceder en este momento.
 create table public.memberships (
   org_id uuid not null references public.organizations(id) on delete restrict,
   user_id uuid not null references public.profiles(user_id) on delete restrict,
@@ -169,6 +175,8 @@ create table public.case_events (
   foreign key (org_id, actor_id) references public.memberships(org_id, user_id) on delete restrict
 );
 create index case_events_case_idx on public.case_events(org_id, case_id, occurred_at desc);
+-- La auditoría técnica guarda la acción y su referencia por separado de la cronología que ve el
+-- abogado.
 create table public.audit_events (
   id uuid primary key default gen_random_uuid(),
   org_id uuid not null references public.organizations(id) on delete restrict,
@@ -192,6 +200,8 @@ as $$
     where m.org_id = target_org and m.user_id = (select auth.uid()) and m.active
   );
 $$;
+-- Las políticas pueden comprobar el rol administrativo usando la misma membresía activa que identifica
+-- al despacho.
 create function lexdesk_private.is_admin(target_org uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $$
@@ -202,6 +212,7 @@ as $$
   );
 $$;
 
+-- Las tablas que no llevan versionado solo necesitan refrescar la fecha de modificación.
 create function lexdesk_private.touch_simple()
 returns trigger language plpgsql set search_path = ''
 as $$
@@ -258,6 +269,7 @@ declare
   parent_archived timestamptz;
   actor uuid := auth.uid();
 begin
+  -- Se normaliza el título antes de validar el alta o la edición del expediente.
   new.title := btrim(new.title);
   if new.opened_on > today then raise exception 'Opening date cannot be in the future'; end if;
   if tg_op = 'INSERT' then
@@ -304,6 +316,8 @@ begin
     is distinct from
     (to_jsonb(old) - array['status','transition_reason','closed_on','archived_at','updated_at','updated_by','version'])
     then raise exception 'Reopen closed case before editing'; end if;
+  -- Los saltos de estado se comprueban en la base para que cualquier canal de escritura respete las
+  -- mismas reglas.
   if new.status is distinct from old.status then
     if not (
       (old.status = 'open' and new.status in ('in_progress','on_hold','closed')) or
@@ -319,6 +333,7 @@ begin
       new.transition_reason := btrim(new.transition_reason);
     else new.transition_reason := null;
     end if;
+    -- El sistema fija la fecha de cierre al cerrar y la limpia si se reabre el expediente.
     if new.status = 'closed' then
       new.closed_on := today;
     elsif old.status = 'closed' then
@@ -362,6 +377,7 @@ begin
       raise exception 'Access denied';
     end if;
     if auth.uid() is not null then new.created_by := auth.uid(); end if;
+    -- La ubicación del binario se deriva de la organización, del documento y de su tipo.
     new.storage_key := new.org_id::text || '/' || new.id::text || '/original.' ||
       case when new.mime_type = 'application/pdf' then 'pdf' else 'txt' end;
     new.storage_status := 'pending';
@@ -487,6 +503,7 @@ revoke all on public.organizations, public.profiles, public.memberships, public.
 
 grant select on public.organizations, public.profiles, public.memberships, public.clients,
   public.cases, public.documents, public.case_events, public.audit_events to authenticated;
+-- El perfil se puede editar solo en la columna de nombre visible mediante los permisos del usuario.
 grant update (display_name) on public.profiles to authenticated;
 
 grant insert (org_id, type, name, tax_id, email, phone, address, city, status, notes)
@@ -522,6 +539,7 @@ using (lexdesk_private.is_member(id));
 create policy memberships_read on public.memberships for select to authenticated
 using ((user_id = (select auth.uid()) and active) or lexdesk_private.is_admin(org_id));
 
+-- El perfil se consulta desde la cuenta que lo posee.
 create policy profiles_read_own on public.profiles for select to authenticated
 using (user_id = (select auth.uid()) and exists (
   select 1 from public.memberships m where m.user_id = (select auth.uid()) and m.active
@@ -563,6 +581,7 @@ with check (lexdesk_private.is_member(org_id) and
 
 create policy case_events_read on public.case_events for select to authenticated
 using (lexdesk_private.is_member(org_id));
+-- Leer el historial de auditoría exige el rol administrativo dentro del mismo despacho.
 create policy audit_read_admin on public.audit_events for select to authenticated
 using (lexdesk_private.is_admin(org_id));
 
@@ -573,6 +592,7 @@ using (lexdesk_private.is_admin(org_id));
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('legal-documents', 'legal-documents', false, 10485760, array['application/pdf','text/plain']);
 
+-- La subida debe coincidir con una reserva privada y el expediente todavía debe admitir archivos.
 create policy lexdesk_storage_insert on storage.objects
 for insert to authenticated with check (
   bucket_id = 'legal-documents' and exists (
@@ -588,6 +608,7 @@ for insert to authenticated with check (
       ))
   )
 );
+-- La política de Storage vincula el binario con la ficha documental y su organización.
 create policy lexdesk_storage_read on storage.objects
 for select to authenticated using (
   bucket_id = 'legal-documents' and exists (

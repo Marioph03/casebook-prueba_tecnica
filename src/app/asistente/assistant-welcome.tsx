@@ -1,3 +1,6 @@
+// Muestra ejemplos para iniciar una conversación nueva. Las sugerencias cambian según si se consulta
+// todo el despacho o un expediente concreto.
+
 "use client";
 
 import {
@@ -14,6 +17,7 @@ import {
   caseSuggestions,
 } from "@/lib/ai/chat-model";
 
+// Las sugerencias se guardan como datos y esta tabla les asigna los iconos que muestra el navegador.
 const suggestionIcons = {
   documents: FileSearch,
   tasks: ListTodo,
@@ -44,7 +48,7 @@ export function AssistantWelcome({
         ¿En qué puedo ayudarte?
       </h2>
 
-      <p className="mt-3 max-w-lg text-center text-sm leading-6 text-[#63756b]">
+      <p className="mt-3 max-w-lg text-center text-sm leading-6 text-app-subtle">
         Consulta documentación, revisa
         expedientes y organiza tus actuaciones
         con el asistente inteligente de LexDesk.
@@ -64,16 +68,16 @@ export function AssistantWelcome({
                   suggestion.question
                 )
               }
-              className="group rounded-xl border border-[#dce4da] bg-white p-4 text-left transition-colors hover:border-[#20563e] hover:bg-emerald-50/50"
+              className="group rounded-xl border border-app-border bg-app-surface p-4 text-left transition-colors hover:border-app-accent hover:bg-success-surface/50"
             >
               <div className="mb-3 flex items-center justify-between">
-                <div className="grid size-10 place-items-center rounded-lg bg-emerald-50 text-[#20563e]">
+                <div className="grid size-10 place-items-center rounded-lg bg-success-surface text-app-accent">
                   <Icon size={21} />
                 </div>
 
                 <ArrowUpRight
                   size={16}
-                  className="text-[#63756b] group-hover:text-[#20563e]"
+                  className="text-app-subtle group-hover:text-app-accent"
                 />
               </div>
 
@@ -81,7 +85,7 @@ export function AssistantWelcome({
                 {suggestion.title}
               </h3>
 
-              <p className="mt-1 text-xs leading-5 text-[#63756b]">
+              <p className="mt-1 text-xs leading-5 text-app-subtle">
                 {suggestion.description}
               </p>
             </button>

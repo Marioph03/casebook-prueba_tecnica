@@ -1,3 +1,6 @@
+// Ordena las actuaciones del expediente y distingue su procedencia. Ofrece el registro manual cuando el
+// expediente admite cambios.
+
 import {
   Activity,
   Archive,
@@ -73,7 +76,7 @@ export function CaseTimeline({
           <div className="flex items-center gap-2">
             <Activity
               size={20}
-              className="text-[#20563e]"
+              className="text-app-accent"
             />
 
             <h2 className="text-lg font-semibold">
@@ -81,12 +84,12 @@ export function CaseTimeline({
             </h2>
           </div>
 
-          <p className="mt-1 text-sm text-[#63756b]">
+          <p className="mt-1 text-sm text-app-subtle">
             Historial de actividad del expediente.
           </p>
         </div>
 
-        <span className="rounded-full bg-[#f0f3ef] px-3 py-1 text-xs font-medium text-[#63756b]">
+        <span className="rounded-full bg-app-muted px-3 py-1 text-xs font-medium text-app-subtle">
           {total} actuaciones
         </span>
       </div>
@@ -98,23 +101,23 @@ export function CaseTimeline({
       )}
 
       {!editable && (
-        <p className="mb-6 rounded-lg bg-neutral-50 p-3 text-sm text-[#63756b]">
+        <p className="mb-6 rounded-lg bg-app-muted p-3 text-sm text-app-subtle">
           El historial está disponible en modo de solo lectura.
         </p>
       )}
 
       {events.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[#d4dfd4] py-10 text-center">
+        <div className="rounded-lg border border-dashed border-app-input py-10 text-center">
           <CalendarDays
             size={28}
-            className="mx-auto mb-3 text-[#63756b]"
+            className="mx-auto mb-3 text-app-subtle"
           />
 
           <p className="font-medium">
             No hay actuaciones registradas
           </p>
 
-          <p className="mt-1 text-sm text-[#63756b]">
+          <p className="mt-1 text-sm text-app-subtle">
             La actividad del expediente aparecerá aquí.
           </p>
         </div>
@@ -128,10 +131,10 @@ export function CaseTimeline({
 
             const iconColor =
               event.source === "human"
-                ? "bg-emerald-50 text-emerald-700"
+                ? "bg-success-surface text-success-foreground"
                 : event.source === "ai_confirmed"
-                  ? "bg-violet-50 text-violet-700"
-                  : "bg-slate-100 text-slate-600";
+                  ? "bg-violet-surface text-violet-foreground"
+                  : "bg-app-muted text-app-subtle";
 
             return (
               <li
@@ -141,7 +144,7 @@ export function CaseTimeline({
                 {index < events.length - 1 && (
                   <div
                     aria-hidden="true"
-                    className="absolute bottom-0 left-[19px] top-10 w-px bg-[#dce5dc]"
+                    className="absolute bottom-0 left-[19px] top-10 w-px bg-app-selected"
                   />
                 )}
 
@@ -156,16 +159,16 @@ export function CaseTimeline({
 
                 <div className="min-w-0 flex-1 pt-0.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="break-words text-sm font-semibold text-[#23372e]">
+                    <h3 className="break-words text-sm font-semibold text-app-foreground">
                       {event.title}
                     </h3>
 
-                    <span className="rounded-full bg-[#f0f3ef] px-2 py-0.5 text-[10px] font-medium text-[#63756b]">
+                    <span className="rounded-full bg-app-muted px-2 py-0.5 text-[10px] font-medium text-app-subtle">
                       {eventSourceLabels[event.source]}
                     </span>
                   </div>
 
-                  <p className="mt-1 text-xs text-[#63756b]">
+                  <p className="mt-1 text-xs text-app-subtle">
                     {eventLabels[event.event_type] ??
                       "Actuación"}
 
@@ -175,12 +178,12 @@ export function CaseTimeline({
                   </p>
 
                   {event.description && (
-                    <div className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-[#f7f8f5] p-3 text-sm leading-6 text-[#43564c]">
+                    <div className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-app-background p-3 text-sm leading-6 text-app-secondary">
                       {event.description}
                     </div>
                   )}
 
-                  <p className="mt-2 text-xs text-[#63756b]">
+                  <p className="mt-2 text-xs text-app-subtle">
                     {event.actor_id === currentUserId
                       ? "Registrado por ti"
                       : event.actor_id
@@ -195,7 +198,7 @@ export function CaseTimeline({
       )}
 
       {total > events.length && (
-        <p className="mt-6 border-t border-[#e0e6df] pt-4 text-center text-xs text-[#63756b]">
+        <p className="mt-6 border-t border-app-border pt-4 text-center text-xs text-app-subtle">
           Mostrando las {events.length} actuaciones más
           recientes de un total de {total}.
         </p>

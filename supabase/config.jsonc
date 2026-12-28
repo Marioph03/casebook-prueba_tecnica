@@ -1,4 +1,5 @@
 {
+  // Configuración de Supabase para el desarrollo local de LexDesk. La nube usa sus propios ajustes.
   "$schema": "https://supabase.com/schemas/config/v1.json",
   // For detailed configuration reference documentation, visit:
   // https://supabase.com/docs/guides/local-development/cli/config
@@ -37,6 +38,7 @@
     }
   },
 
+  // PostgreSQL local aplica las migraciones del repositorio al preparar el entorno.
   "db": {
     // Port to use for the local database URL.
     "port": 54322,
@@ -101,6 +103,7 @@
     // },
   },
 
+  // Realtime controla si el entorno local emite cambios de la base a clientes suscritos.
   "realtime": {
     "enabled": true,
     // Bind realtime via either IPv4 or IPv6. (default: IPv4)
@@ -121,6 +124,7 @@
 
   // Email testing server. Emails sent with the local dev setup are not actually sent - rather, they
   // are monitored, and you can view the emails that would have been sent from the web interface.
+  // Este buzón de desarrollo permite revisar los correos de prueba generados localmente.
   "local_smtp": {
     "enabled": true,
     // Port to use for the email testing server web interface.
@@ -132,6 +136,7 @@
     // "sender_name": "Admin",
   },
 
+  // Storage conserva los archivos. Las fichas y sus permisos se definen en las migraciones.
   "storage": {
     "enabled": true,
     // The maximum file size allowed (e.g. "5MB", "500KB").
@@ -185,6 +190,7 @@
   },
 
   // El bloque de autenticación local define las URL y el comportamiento de las sesiones de desarrollo.
+  // Auth gestiona las sesiones y los enlaces de confirmación en el entorno local.
   "auth": {
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used

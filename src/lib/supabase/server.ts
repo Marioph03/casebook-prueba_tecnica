@@ -1,3 +1,6 @@
+// Adapta el cliente autenticado de Supabase a las cookies de Next.js. Las consultas quedan asociadas a
+// la sesión de la petición.
+
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { connection } from "next/server";

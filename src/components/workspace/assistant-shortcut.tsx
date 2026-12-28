@@ -1,3 +1,6 @@
+// Presenta en Inicio un acceso directo al asistente y explica qué información se puede consultar desde
+// allí.
+
 import Link from "next/link";
 
 import {
@@ -40,7 +43,7 @@ export function AssistantShortcut() {
 
         <Link
           href="/asistente"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-[#20563e] transition-colors hover:bg-emerald-50"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-app-surface px-5 py-3 text-sm font-semibold text-app-accent transition-colors hover:bg-success-surface"
         >
           Abrir asistente
 

@@ -1,3 +1,6 @@
+// Valida la ficha que se va a editar y carga el formulario correspondiente. Los expedientes cerrados o
+// archivados quedan fuera de este flujo.
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -87,7 +90,7 @@ async function Content({ params }: Props) {
     <WorkspaceShell workspace={workspace}>
       <Link
         href="/expedientes"
-        className="mb-5 inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"
+        className="mb-5 inline-flex items-center gap-2 text-sm text-app-accent hover:underline"
       >
         <ArrowLeft size={16} />
         Expedientes

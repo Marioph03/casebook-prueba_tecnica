@@ -1,3 +1,6 @@
+// Comparte la edición y la creación de actuaciones. Después de guardar, vuelve al listado, al
+// expediente o al mes de la agenda según el origen de la navegación.
+
 "use client";
 
 import { useState, type SubmitEvent } from "react";
@@ -51,8 +54,10 @@ export function TaskForm({
   );
 
   const labelClass =
-    "mb-2 block text-sm font-medium text-[#23372e]";
+    "mb-2 block text-sm font-medium text-app-foreground";
 
+  // Después de guardar, recupera el contexto de la agenda o del expediente para volver a la pantalla de
+  // origen.
   async function handleSubmit(
     event: SubmitEvent<HTMLFormElement>
   ) {
@@ -135,7 +140,7 @@ export function TaskForm({
                       (item) => item.id === initial.case_id
                     )?.reference ?? "Expediente asociado"
                   }
-                  className={inputClass + " bg-neutral-50"}
+                  className={inputClass + " bg-app-muted"}
                 />
               </>
             ) : (
@@ -282,7 +287,7 @@ export function TaskForm({
           </div>
         </fieldset>
 
-        <p className="mt-4 text-xs text-[#63756b]">
+        <p className="mt-4 text-xs text-app-subtle">
           Zona horaria: Europe/Madrid.
         </p>
       </section>
@@ -290,7 +295,7 @@ export function TaskForm({
       {error && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-lg bg-red-50 p-4 text-sm text-red-700"
+          className="flex items-center gap-2 rounded-lg bg-danger-surface p-4 text-sm text-danger-foreground"
         >
           <AlertCircle size={18} />
           {error}

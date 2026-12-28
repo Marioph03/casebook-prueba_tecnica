@@ -1,3 +1,8 @@
+/*
+ * Define la base visual de LexDesk. Las variables de tema cambian los colores según la preferencia del
+ * usuario sin duplicar la estructura de las pantallas.
+ */
+
 /* Tailwind genera las utilidades que usan las pantallas. Los otros estilos aportan animaciones y componentes base. */
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -7,6 +12,31 @@
 
 /* Estas variables conectan las utilidades de color, tipografía y bordes con los valores del tema. */
 @theme inline {
+  --color-app-background: var(--app-background);
+  --color-app-surface: var(--app-surface);
+  --color-app-muted: var(--app-muted);
+  --color-app-selected: var(--app-selected);
+  --color-app-border: var(--app-border);
+  --color-app-input: var(--app-input);
+  --color-app-foreground: var(--app-foreground);
+  --color-app-secondary: var(--app-secondary);
+  --color-app-subtle: var(--app-subtle);
+  --color-app-accent: var(--app-accent);
+  --color-app-control: var(--app-control);
+  --color-success-surface: var(--success-surface);
+  --color-success-emphasis: var(--success-emphasis);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning-surface: var(--warning-surface);
+  --color-warning-border: var(--warning-border);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger-surface: var(--danger-surface);
+  --color-danger-border: var(--danger-border);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info-surface: var(--info-surface);
+  --color-info-foreground: var(--info-foreground);
+  --color-violet-surface: var(--violet-surface);
+  --color-violet-foreground: var(--violet-foreground);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --color-background: var(--background);
@@ -51,6 +81,31 @@
 
 /* La paleta clara aporta los valores iniciales cuando no se aplica un tema distinto. */
 :root {
+  --app-background: #f7f8f5;
+  --app-surface: #ffffff;
+  --app-muted: #f0f4ee;
+  --app-selected: #e6efe7;
+  --app-border: #e0e6df;
+  --app-input: #d4dfd4;
+  --app-foreground: #182b25;
+  --app-secondary: #43564c;
+  --app-subtle: #586b60;
+  --app-accent: #20563e;
+  --app-control: #047857;
+  --success-surface: #ecfdf5;
+  --success-emphasis: #d1fae5;
+  --success-foreground: #065f46;
+  --warning-surface: #fffbeb;
+  --warning-border: #fde68a;
+  --warning-foreground: #92400e;
+  --danger-surface: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-foreground: #b91c1c;
+  --info-surface: #eff6ff;
+  --info-foreground: #1d4ed8;
+  --violet-surface: #f5f3ff;
+  --violet-foreground: #6d28d9;
+
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -87,6 +142,31 @@
 
 /* La variante oscura sustituye los mismos valores cuando un contenedor tiene la clase dark. */
 .dark {
+  --app-background: #111916;
+  --app-surface: #192522;
+  --app-muted: #22302b;
+  --app-selected: #274238;
+  --app-border: #374c43;
+  --app-input: #52695e;
+  --app-foreground: #eef5ef;
+  --app-secondary: #c7d7ce;
+  --app-subtle: #acbfb3;
+  --app-accent: #92dbb4;
+  --app-control: #65c99d;
+  --success-surface: #1b372d;
+  --success-emphasis: #24493b;
+  --success-foreground: #a1e5c1;
+  --warning-surface: #372e1e;
+  --warning-border: #715a33;
+  --warning-foreground: #f4d18a;
+  --danger-surface: #3b2425;
+  --danger-border: #75464a;
+  --danger-foreground: #fbb6b8;
+  --info-surface: #203344;
+  --info-foreground: #aecdff;
+  --violet-surface: #302940;
+  --violet-foreground: #d9c2ff;
+
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -126,7 +206,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-app-background text-app-foreground;
   }
   html {
     @apply font-sans;

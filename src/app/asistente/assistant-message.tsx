@@ -1,3 +1,6 @@
+// Presenta los mensajes del usuario y las respuestas del asistente. Las citas de una respuesta enlazan
+// con las fuentes que el servidor validó.
+
 "use client";
 
 import { useState } from "react";
@@ -36,6 +39,7 @@ export function AssistantMessage({
 
   const isUser = message.role === "user";
 
+  // Copia el contenido en texto plano y avisa si el navegador no concede acceso al portapapeles.
   async function copyMessage() {
     try {
       await navigator.clipboard.writeText(
@@ -49,6 +53,8 @@ export function AssistantMessage({
     }
   }
 
+  // Convierte en enlaces únicamente los identificadores de cita que aparecen en la lista de fuentes
+  // validadas.
   function renderContent() {
     if (message.role !== "assistant") {
       return message.content;
@@ -74,7 +80,7 @@ export function AssistantMessage({
             <a
               key={index}
               href={`#${message.id}-${match[1]}`}
-              className="mx-0.5 inline-flex rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-[#20563e] hover:bg-emerald-200"
+              className="mx-0.5 inline-flex rounded bg-success-emphasis px-1.5 py-0.5 text-xs font-semibold text-app-accent hover:bg-success-emphasis"
             >
               {match[1]}
             </a>
@@ -98,7 +104,7 @@ export function AssistantMessage({
         className={
           "grid size-9 shrink-0 place-items-center rounded-xl " +
           (isUser
-            ? "bg-[#e0e6df] text-[#20563e]"
+            ? "bg-app-muted text-app-accent"
             : "bg-[#20563e] text-white")
         }
       >
@@ -131,7 +137,7 @@ export function AssistantMessage({
 
           <time
             dateTime={message.createdAt}
-            className="text-[11px] text-[#63756b]"
+            className="text-[11px] text-app-subtle"
           >
             {new Intl.DateTimeFormat(
               "es-ES",
@@ -151,12 +157,12 @@ export function AssistantMessage({
             "rounded-2xl p-4 " +
             (isUser
               ? "rounded-tr-sm bg-[#20563e] text-white"
-              : "rounded-tl-sm border border-[#dce4da] bg-white")
+              : "rounded-tl-sm border border-app-border bg-app-surface")
           }
         >
           {message.role === "assistant" &&
             message.response.insufficientInformation && (
-              <div className="mb-4 flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+              <div className="mb-4 flex items-start gap-2 rounded-lg bg-warning-surface p-3 text-xs leading-5 text-warning-foreground">
                 <AlertTriangle
                   size={17}
                   className="shrink-0"
@@ -181,12 +187,12 @@ export function AssistantMessage({
               />
 
               {message.response.warnings.length > 0 && (
-                <div className="mt-4 space-y-2 rounded-lg bg-amber-50 p-3">
+                <div className="mt-4 space-y-2 rounded-lg bg-warning-surface p-3">
                   {message.response.warnings.map(
                     (warning) => (
                       <p
                         key={warning}
-                        className="text-xs leading-5 text-amber-800"
+                        className="text-xs leading-5 text-warning-foreground"
                       >
                         {warning}
                       </p>
@@ -203,7 +209,7 @@ export function AssistantMessage({
             <button
               type="button"
               onClick={copyMessage}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-[#63756b] hover:bg-neutral-100"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-app-subtle hover:bg-app-muted"
             >
               {copied ? (
                 <Check size={14} />
@@ -214,14 +220,14 @@ export function AssistantMessage({
               {copied ? "Copiado" : "Copiar"}
             </button>
 
-            <span className="text-[11px] text-[#63756b]">
+            <span className="text-[11px] text-app-subtle">
               Generado por IA
             </span>
 
             {copyError && (
               <span
                 role="alert"
-                className="text-xs text-red-700"
+                className="text-xs text-danger-foreground"
               >
                 No se pudo copiar.
               </span>

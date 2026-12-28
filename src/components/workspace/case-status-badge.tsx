@@ -1,3 +1,6 @@
+// Traduce el estado del expediente a una etiqueta visible. Si está archivado, esa marca tiene prioridad
+// visual.
+
 import {
   caseStatusLabels,
   caseStatusColors,
@@ -19,7 +22,7 @@ export function CaseStatusBadge({
       className={
         "inline-flex rounded-full px-2.5 py-1 text-xs font-medium " +
         (archived
-          ? "bg-neutral-100 text-neutral-600"
+          ? "bg-app-muted text-app-subtle"
           : caseStatusColors[status])
       }
     >

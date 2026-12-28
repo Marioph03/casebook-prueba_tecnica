@@ -1,3 +1,6 @@
+// Conecta el servidor con el proveedor de IA configurado. La credencial se lee en el servidor y la
+// bandera de configuración decide si se ofrece el asistente.
+
 import "server-only";
 
 import { createGroq } from "@ai-sdk/groq";

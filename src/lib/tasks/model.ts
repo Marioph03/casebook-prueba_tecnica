@@ -1,3 +1,6 @@
+// Reúne los tipos, etiquetas y reglas de tiempo de las actuaciones. Usa la zona de Madrid para decidir
+// cuándo una tarea está vencida.
+
 export type TaskStatus = "pending" | "in_progress" | "completed" | "cancelled";
 
 export const taskStatusLabels: Record<TaskStatus, string> = {
@@ -81,6 +84,8 @@ export function formatTaskDate(value: string): string {
   return dateLabel.format(new Date(value));
 }
 
+// Solo las actuaciones abiertas con fecha pueden vencer. Para las que vencen hoy, compara también la
+// hora si está indicada.
 export function isTaskOverdue(task: Pick<TaskListRow, "status" | "due_date" | "due_time">, now: Date): boolean {
   if (!isTaskOpen(task.status) || !task.due_date) return false;
 

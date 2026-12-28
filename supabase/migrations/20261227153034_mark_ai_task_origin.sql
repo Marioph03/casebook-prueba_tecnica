@@ -1,3 +1,6 @@
+-- Añade el origen de una tarea y hace que la base lo determine a partir de una propuesta autorizada y
+-- confirmada.
+
 alter table public.tasks
   add column origin text not null default 'human'
     check (origin in ('human', 'ai_confirmed'));
@@ -9,6 +12,8 @@ security definer
 set search_path = ''
 as $$
 begin
+  -- El origen por IA se fija solo cuando coinciden la tarea, el despacho, el expediente y el usuario de
+  -- una propuesta confirmada.
   if exists (
     select 1
     from lexdesk_private.ai_task_proposals p

@@ -1,3 +1,6 @@
+// Valida altas y ediciones de clientes, avisa de posibles duplicados y aplica las operaciones de
+// archivo dentro del despacho autenticado.
+
 "use server";
 
 import { revalidatePath } from "next/cache";

@@ -1,3 +1,6 @@
+// Carga una tarea editable con su expediente y los datos necesarios para rellenar el formulario. La
+// pantalla respeta el estado de ambos registros.
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -79,7 +82,7 @@ async function Content({ params }: Props) {
     <WorkspaceShell workspace={workspace}>
       <Link
         href="/tareas"
-        className="mb-5 inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"
+        className="mb-5 inline-flex items-center gap-2 text-sm text-app-accent hover:underline"
       >
         <ArrowLeft size={16} />
         Volver a tareas

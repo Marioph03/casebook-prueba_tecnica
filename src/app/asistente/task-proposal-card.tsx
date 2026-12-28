@@ -1,3 +1,6 @@
+// Muestra los datos de una actuación propuesta y permite confirmarla o descartarla. La tarjeta conserva
+// el resultado para que el usuario vea qué ocurrió.
+
 "use client";
 
 import { useState } from "react";
@@ -54,6 +57,7 @@ export function TaskProposalCard({
   const [error, setError] =
     useState<string | null>(null);
 
+  // La tarea solo se crea cuando el servidor confirma la propuesta y devuelve un resultado válido.
   async function confirm() {
     if (busy || status !== "pending") {
       return;
@@ -85,6 +89,7 @@ export function TaskProposalCard({
     }
   }
 
+  // Descartar resuelve la propuesta pendiente y devuelve el control al chat.
   async function discard() {
     if (busy || status !== "pending") {
       return;
@@ -159,9 +164,9 @@ export function TaskProposalCard({
   ];
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-[#dce4da] bg-white">
-      <header className="flex items-center gap-3 border-b border-[#dce4da] p-4">
-        <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-[#20563e]">
+    <article className="overflow-hidden rounded-2xl border border-app-border bg-app-surface">
+      <header className="flex items-center gap-3 border-b border-app-border p-4">
+        <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-success-surface text-app-accent">
           <ClipboardList size={23} />
         </div>
 
@@ -170,7 +175,7 @@ export function TaskProposalCard({
             Propuesta de actuación
           </h3>
 
-          <p className="mt-1 text-xs text-[#63756b]">
+          <p className="mt-1 text-xs text-app-subtle">
             Generada por LexDesk AI
           </p>
         </div>
@@ -180,10 +185,10 @@ export function TaskProposalCard({
             "rounded-full px-3 py-1 text-xs font-medium " +
             (
               status === "confirmed"
-                ? "bg-emerald-50 text-emerald-700"
+                ? "bg-success-surface text-success-foreground"
                 : status === "discarded"
-                  ? "bg-neutral-100 text-neutral-600"
-                  : "bg-amber-50 text-amber-700"
+                  ? "bg-app-muted text-app-subtle"
+                  : "bg-warning-surface text-warning-foreground"
             )
           }
         >
@@ -202,7 +207,7 @@ export function TaskProposalCard({
           </h4>
 
           {proposal.description && (
-            <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-[#63756b]">
+            <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-app-subtle">
               {proposal.description}
             </p>
           )}
@@ -211,7 +216,7 @@ export function TaskProposalCard({
         <dl className="grid grid-cols-2 gap-4">
           {fields.map((field) => (
             <div key={field.label}>
-              <dt className="text-xs text-[#63756b]">
+              <dt className="text-xs text-app-subtle">
                 {field.label}
               </dt>
 
@@ -225,7 +230,7 @@ export function TaskProposalCard({
         {error && (
           <p
             role="alert"
-            className="rounded-lg bg-red-50 p-3 text-xs text-red-700"
+            className="rounded-lg bg-danger-surface p-3 text-xs text-danger-foreground"
           >
             {error}
           </p>
@@ -233,7 +238,7 @@ export function TaskProposalCard({
 
         {status === "pending" && (
           <>
-            <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+            <div className="flex items-start gap-2 rounded-lg bg-warning-surface p-3 text-xs leading-5 text-warning-foreground">
               <AlertTriangle
                 size={17}
                 className="shrink-0"
@@ -279,7 +284,7 @@ export function TaskProposalCard({
         )}
 
         {status === "confirmed" && (
-          <div className="space-y-3 rounded-lg bg-emerald-50 p-4 text-emerald-800">
+          <div className="space-y-3 rounded-lg bg-success-surface p-4 text-success-foreground">
             <p className="flex items-center gap-2 text-sm font-medium">
               <Check size={18} />
 
@@ -298,7 +303,7 @@ export function TaskProposalCard({
         )}
 
         {status === "discarded" && (
-          <p className="rounded-lg bg-neutral-100 p-3 text-sm text-neutral-600">
+          <p className="rounded-lg bg-app-muted p-3 text-sm text-app-subtle">
             Propuesta descartada.
             No se ha creado ninguna actuación.
           </p>

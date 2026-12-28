@@ -1,3 +1,7 @@
+-- Crea las propuestas de tareas como registros privados separados de las tareas. Cada propuesta
+-- conserva su creador, su vigencia y, si se confirma, la tarea creada.
+
+-- La propuesta utiliza los mismos valores de prioridad y tipo que espera la tarea al confirmarse.
 create type public.task_priority as enum ('low', 'medium', 'high');
 create type public.task_type as enum ('task', 'meeting', 'important_date');
 
@@ -25,6 +29,7 @@ create table lexdesk_private.ai_task_proposals (
 
   due_time time(0),
 
+  -- El estado deja distinguir el borrador activo de una propuesta ya confirmada o descartada.
   status text not null default 'pending'
     check (
       status in (
@@ -55,6 +60,8 @@ create table lexdesk_private.ai_task_proposals (
   )
 );
 
+-- La tabla es privada. Las operaciones expuestas comprueban quién está autorizado a leer o cambiar cada
+-- propuesta.
 alter table lexdesk_private.ai_task_proposals
 enable row level security;
 

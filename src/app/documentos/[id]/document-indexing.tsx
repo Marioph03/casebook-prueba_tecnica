@@ -1,3 +1,6 @@
+// Explica el estado de lectura del documento y permite iniciar su análisis. Muestra las páginas
+// procesadas y los avisos devueltos por el servidor.
+
 "use client";
 
 import { useState } from "react";
@@ -65,6 +68,7 @@ export function DocumentIndexing({
     status === "partial" ||
     status === "no_text";
 
+  // Solicita la lectura al servidor y actualiza la ficha con el estado que devolvió el análisis.
   async function handleIndex() {
     if (busy || !canIndex) return;
 
@@ -104,7 +108,7 @@ export function DocumentIndexing({
   return (
     <section className={panelClass + " p-5"}>
       <header className="flex items-start gap-3">
-        <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-[#20563e]">
+        <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-success-surface text-app-accent">
           <Sparkles size={23} />
         </div>
 
@@ -113,14 +117,14 @@ export function DocumentIndexing({
             Análisis inteligente
           </h2>
 
-          <p className="mt-1 text-xs leading-5 text-[#63756b]">
+          <p className="mt-1 text-xs leading-5 text-app-subtle">
             Prepara el contenido del documento
             para realizar consultas con LexDesk AI.
           </p>
         </div>
       </header>
 
-      <div className="my-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#f7f8f5] p-3">
+      <div className="my-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-app-background p-3">
         <span className="text-sm font-medium">
           Estado del análisis
         </span>
@@ -130,7 +134,7 @@ export function DocumentIndexing({
 
       {pagesTotal !== null && (
         <div className="mb-5">
-          <div className="mb-2 flex justify-between text-xs text-[#63756b]">
+          <div className="mb-2 flex justify-between text-xs text-app-subtle">
             <span>Páginas procesadas</span>
 
             <span>
@@ -138,7 +142,7 @@ export function DocumentIndexing({
             </span>
           </div>
 
-          <div className="h-2 overflow-hidden rounded-full bg-[#e0e6df]">
+          <div className="h-2 overflow-hidden rounded-full bg-app-muted">
             <div
               className="h-full rounded-full bg-[#20563e]"
               style={{
@@ -154,7 +158,7 @@ export function DocumentIndexing({
       )}
 
       {status === "indexed" && (
-        <div className="mb-4 flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-xs leading-5 text-emerald-800">
+        <div className="mb-4 flex items-start gap-2 rounded-lg bg-success-surface p-3 text-xs leading-5 text-success-foreground">
           <CheckCircle2
             size={17}
             className="mt-0.5 shrink-0"
@@ -166,7 +170,7 @@ export function DocumentIndexing({
       )}
 
       {status === "partial" && (
-        <div className="mb-4 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+        <div className="mb-4 rounded-lg bg-warning-surface p-3 text-xs leading-5 text-warning-foreground">
           El documento se ha procesado parcialmente.
           Algunas páginas pueden no contener texto
           extraíble o superar el límite de análisis.
@@ -174,7 +178,7 @@ export function DocumentIndexing({
       )}
 
       {status === "no_text" && (
-        <div className="mb-4 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+        <div className="mb-4 rounded-lg bg-warning-surface p-3 text-xs leading-5 text-warning-foreground">
           No se ha encontrado texto extraíble.
           Puede tratarse de un documento escaneado.
         </div>
@@ -183,7 +187,7 @@ export function DocumentIndexing({
       {error && (
         <div
           role="alert"
-          className="mb-4 flex items-start gap-2 rounded-lg bg-red-50 p-3 text-xs text-red-700"
+          className="mb-4 flex items-start gap-2 rounded-lg bg-danger-surface p-3 text-xs text-danger-foreground"
         >
           <AlertCircle
             size={17}
@@ -197,7 +201,7 @@ export function DocumentIndexing({
       {message && (
         <p
           role="status"
-          className="mb-4 text-xs text-[#20563e]"
+          className="mb-4 text-xs text-app-accent"
         >
           {message}
         </p>
@@ -233,13 +237,13 @@ export function DocumentIndexing({
               : "Analizar documento"}
         </button>
       ) : (
-        <p className="text-xs text-[#63756b]">
+        <p className="text-xs text-app-subtle">
           El documento no está disponible
           para su análisis.
         </p>
       )}
 
-      <p className="mt-3 text-center text-[11px] leading-5 text-[#63756b]">
+      <p className="mt-3 text-center text-[11px] leading-5 text-app-subtle">
         Hasta 25 páginas por PDF.
         El archivo original no se modifica.
       </p>

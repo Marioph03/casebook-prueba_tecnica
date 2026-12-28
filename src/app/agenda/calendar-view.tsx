@@ -1,3 +1,6 @@
+// Dibuja el calendario mensual en el navegador. Cada día reúne las actuaciones que vencen en esa fecha
+// y ofrece acceso al expediente o a una nueva tarea.
+
 "use client";
 
 import { useState } from "react";
@@ -54,9 +57,9 @@ interface Props {
 }
 
 const typeStyles = {
-  task: "bg-emerald-50 text-emerald-800",
-  meeting: "bg-blue-50 text-blue-800",
-  important_date: "bg-amber-50 text-amber-800",
+  task: "bg-success-surface text-success-foreground",
+  meeting: "bg-info-surface text-info-foreground",
+  important_date: "bg-warning-surface text-warning-foreground",
 };
 
 const typeIcons = {
@@ -101,21 +104,23 @@ export function CalendarView({
   const selectedTasks =
     tasksByDate.get(selectedDate) ?? [];
 
+  // El enlace guarda el mes en la URL para que el navegador pueda volver a esta misma vista.
   function monthHref(value: string) {
     return `/agenda?month=${value}`;
   }
 
+  // El color distingue los tipos de actuación y resalta las que necesitan atención según su estado.
   function eventClass(task: CalendarTask) {
     if (task.status === "cancelled") {
-      return "bg-neutral-100 text-neutral-500 line-through";
+      return "bg-app-muted text-app-subtle line-through";
     }
 
     if (task.status === "completed") {
-      return "bg-neutral-100 text-neutral-600";
+      return "bg-app-muted text-app-subtle";
     }
 
     if (isTaskOverdue(task, now)) {
-      return "bg-red-50 text-red-700";
+      return "bg-danger-surface text-danger-foreground";
     }
 
     return typeStyles[task.type];
@@ -124,11 +129,11 @@ export function CalendarView({
   return (
     <div className="space-y-6">
       <section className={panelClass + " overflow-hidden"}>
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e0e6df] p-5">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border p-5">
           <div className="flex items-center gap-3">
             <CalendarDays
               size={24}
-              className="text-[#20563e]"
+              className="text-app-accent"
             />
 
             <h2 className="text-lg font-semibold">
@@ -169,11 +174,11 @@ export function CalendarView({
 
         <div className="overflow-x-auto">
           <div className="min-w-[700px]">
-            <div className="grid grid-cols-7 border-b border-[#e0e6df] bg-[#f7f8f5]">
+            <div className="grid grid-cols-7 border-b border-app-border bg-app-background">
               {weekDays.map((day) => (
                 <div
                   key={day}
-                  className="py-3 text-center text-xs font-medium text-[#63756b]"
+                  className="py-3 text-center text-xs font-medium text-app-subtle"
                 >
                   {day}
                 </div>
@@ -199,13 +204,13 @@ export function CalendarView({
                     aria-label={`${formatCalendarDay(day.date)}, ${dayTasks.length} actuaciones`}
                     onClick={() => setSelectedDate(day.date)}
                     className={
-                      "min-h-32 min-w-0 border-b border-r border-[#e0e6df] p-2 text-left align-top transition-colors " +
+                      "min-h-32 min-w-0 border-b border-r border-app-border p-2 text-left align-top transition-colors " +
                       (
                         selected
-                          ? "bg-emerald-50 ring-2 ring-inset ring-[#20563e]"
+                          ? "bg-success-surface ring-2 ring-inset ring-app-accent"
                           : day.currentMonth
-                            ? "bg-white hover:bg-[#f7f8f5]"
-                            : "bg-neutral-50 text-neutral-400"
+                            ? "bg-app-surface hover:bg-app-background"
+                            : "bg-app-muted text-app-subtle"
                       )
                     }
                   >
@@ -224,7 +229,7 @@ export function CalendarView({
                       </span>
 
                       {dayTasks.length > 0 && (
-                        <span className="text-xs text-[#63756b]">
+                        <span className="text-xs text-app-subtle">
                           {dayTasks.length}
                         </span>
                       )}
@@ -251,7 +256,7 @@ export function CalendarView({
                       ))}
 
                       {dayTasks.length > 3 && (
-                        <p className="px-1 text-xs font-medium text-[#63756b]">
+                        <p className="px-1 text-xs font-medium text-app-subtle">
                           +{dayTasks.length - 3} más
                         </p>
                       )}
@@ -263,7 +268,7 @@ export function CalendarView({
           </div>
         </div>
 
-        <footer className="flex flex-wrap gap-5 p-4 text-xs text-[#63756b]">
+        <footer className="flex flex-wrap gap-5 p-4 text-xs text-app-subtle">
           {[
             ["bg-emerald-600", "Tarea"],
             ["bg-blue-600", "Reunión"],
@@ -286,13 +291,13 @@ export function CalendarView({
       </section>
 
       <section className={panelClass + " overflow-hidden"}>
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e0e6df] p-5">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border p-5">
           <div>
             <h2 className="font-semibold capitalize">
               {formatCalendarDay(selectedDate)}
             </h2>
 
-            <p className="mt-1 text-xs text-[#63756b]">
+            <p className="mt-1 text-xs text-app-subtle">
               {selectedTasks.length} actuaciones programadas
             </p>
           </div>
@@ -310,19 +315,19 @@ export function CalendarView({
           <div className="flex flex-col items-center justify-center p-12 text-center">
             <CalendarClock
               size={40}
-              className="mb-4 text-[#63756b]"
+              className="mb-4 text-app-subtle"
             />
 
             <h3 className="font-medium">
               Día sin actuaciones
             </h3>
 
-            <p className="mt-2 text-sm text-[#63756b]">
+            <p className="mt-2 text-sm text-app-subtle">
               No hay tareas ni reuniones programadas.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#e0e6df]">
+          <div className="divide-y divide-app-border">
             {selectedTasks.map((task) => {
               const Icon = typeIcons[task.type];
 
@@ -345,7 +350,7 @@ export function CalendarView({
                       {task.title}
                     </p>
 
-                    <p className="mt-1 text-xs text-[#63756b]">
+                    <p className="mt-1 text-xs text-app-subtle">
                       {taskTypeLabels[task.type]}
                       {" · "}
                       {task.due_time
@@ -355,7 +360,7 @@ export function CalendarView({
 
                     <Link
                       href={`/expedientes/${task.case_id}`}
-                      className="mt-2 inline-block text-xs font-medium text-[#20563e] hover:underline"
+                      className="mt-2 inline-block text-xs font-medium text-app-accent hover:underline"
                     >
                       {task.caseReference} — {task.caseTitle}
                     </Link>

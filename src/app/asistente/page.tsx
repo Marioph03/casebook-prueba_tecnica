@@ -1,3 +1,6 @@
+// Prepara los expedientes que se pueden seleccionar en el chat. También resuelve los enlaces directos
+// que llegan con un expediente preseleccionado.
+
 import { Suspense } from "react";
 import { z } from "zod";
 
@@ -98,7 +101,7 @@ async function Content({
       {error || scopeError || invalidScope ? (
         <p
           role="alert"
-          className="rounded-xl bg-red-50 p-5 text-sm text-red-700"
+          className="rounded-xl bg-danger-surface p-5 text-sm text-danger-foreground"
         >
           {error || scopeError
             ? "No se pudo cargar el asistente."

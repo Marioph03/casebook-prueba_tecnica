@@ -1,3 +1,6 @@
+// Reúne los datos de las fichas y los listados de clientes, sus etiquetas en español y el formato de
+// fecha que comparten.
+
 // Estos valores coinciden con la base. Las etiquetas permiten mostrarlos en español en las pantallas.
 export type ClientType = "individual" | "company";
 export type ClientStatus = "prospect" | "active" | "inactive";

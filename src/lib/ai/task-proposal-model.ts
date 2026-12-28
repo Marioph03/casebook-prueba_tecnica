@@ -1,3 +1,6 @@
+// Valida el borrador de una actuación y describe sus estados de respuesta. También reconoce peticiones
+// que el chat debe enviar al flujo de creación.
+
 import { z } from "zod";
 
 export const taskProposalSchema = z.object({
@@ -30,6 +33,7 @@ export const taskProposalSchema = z.object({
     .nullable(),
 });
 
+// El modelo puede devolver una actuación completa o indicar que necesita una aclaración del usuario.
 export const modelTaskProposalSchema = z.object({
   understood: z.boolean(),
 
@@ -83,6 +87,8 @@ export type ConfirmationResult =
       error: string;
     };
 
+// Busca juntos un verbo de creación y un tipo de actuación. Las demás preguntas siguen el flujo de
+// consulta.
 export function isTaskCreationRequest(
   question: string
 ): boolean {

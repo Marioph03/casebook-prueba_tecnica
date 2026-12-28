@@ -1,3 +1,6 @@
+// Renderiza listas breves de actuaciones para el panel. Cada elemento muestra su tipo, fecha y
+// expediente cuando esos datos están disponibles.
+
 import Link from "next/link";
 
 import {
@@ -52,10 +55,10 @@ export function TaskSummaryList({
       <div className="flex flex-col items-center p-8 text-center">
         <CalendarClock
           size={32}
-          className="mb-3 text-[#63756b]"
+          className="mb-3 text-app-subtle"
         />
 
-        <p className="text-sm text-[#63756b]">
+        <p className="text-sm text-app-subtle">
           {emptyMessage}
         </p>
       </div>
@@ -63,7 +66,7 @@ export function TaskSummaryList({
   }
 
   return (
-    <div className="divide-y divide-[#e0e6df]">
+    <div className="divide-y divide-app-border">
       {tasks.map((task) => {
         const Icon = typeIcons[task.type];
 
@@ -78,8 +81,8 @@ export function TaskSummaryList({
               className={
                 "grid size-10 shrink-0 place-items-center rounded-lg " +
                 (overdue
-                  ? "bg-red-50 text-red-700"
-                  : "bg-emerald-50 text-[#20563e]")
+                  ? "bg-danger-surface text-danger-foreground"
+                  : "bg-success-surface text-app-accent")
               }
             >
               <Icon size={20} />
@@ -90,7 +93,7 @@ export function TaskSummaryList({
                 {task.title}
               </p>
 
-              <p className="mt-1 text-xs text-[#63756b]">
+              <p className="mt-1 text-xs text-app-subtle">
                 {taskTypeLabels[task.type]}
                 {" · "}
                 {task.due_date
@@ -104,7 +107,7 @@ export function TaskSummaryList({
               {showCase && (
                 <Link
                   href={`/expedientes/${task.case_id}`}
-                  className="mt-1 inline-block text-xs font-medium text-[#20563e] hover:underline"
+                  className="mt-1 inline-block text-xs font-medium text-app-accent hover:underline"
                 >
                   {task.caseReference ?? "Ver expediente"}
                 </Link>
@@ -126,7 +129,7 @@ export function TaskSummaryList({
               <Link
                 href={`/tareas/${task.id}/editar`}
                 aria-label={`Editar ${task.title}`}
-                className="grid size-9 place-items-center rounded-lg border border-[#dce4da] text-[#20563e] hover:bg-emerald-50"
+                className="grid size-9 place-items-center rounded-lg border border-app-border text-app-accent hover:bg-success-surface"
               >
                 <Pencil size={16} />
               </Link>

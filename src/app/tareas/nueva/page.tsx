@@ -1,3 +1,6 @@
+// Abre el formulario de creación. Un enlace desde un expediente o la agenda puede traer ya
+// seleccionados el expediente y la fecha.
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -47,7 +50,7 @@ async function Content({ searchParams }: Props) {
     <WorkspaceShell workspace={workspace}>
       <Link
         href="/tareas"
-        className="mb-5 inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"
+        className="mb-5 inline-flex items-center gap-2 text-sm text-app-accent hover:underline"
       >
         <ArrowLeft size={16} />
         Volver a tareas
@@ -59,7 +62,7 @@ async function Content({ searchParams }: Props) {
       />
 
       {error ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-danger-foreground">
           No se pudieron cargar los expedientes.
         </p>
       ) : !cases?.length ? (

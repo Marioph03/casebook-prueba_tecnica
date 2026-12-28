@@ -1,3 +1,6 @@
+// Renueva la sesión antes de servir las rutas a las que se aplica. Propaga las cookies renovadas y
+// conserva la respuesta privada.
+
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 

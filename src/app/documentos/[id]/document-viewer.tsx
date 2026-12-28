@@ -1,3 +1,6 @@
+// Solicita acceso temporal al archivo privado para previsualizarlo o descargarlo. Trata de forma
+// distinta los PDF y los documentos de texto.
+
 "use client";
 
 import { useState } from "react";
@@ -49,6 +52,7 @@ export function DocumentViewer({
 
   const hasPreview = Boolean(url) || text !== null;
 
+  // Pide una dirección temporal y, para un TXT, lee además su contenido para mostrarlo en la ficha.
   async function loadPreview() {
     if (busy) return;
 
@@ -91,6 +95,7 @@ export function DocumentViewer({
     }
   }
 
+  // Obtiene una URL firmada para descargar el archivo con el nombre adecuado.
   async function downloadFile() {
     if (busy) return;
 
@@ -123,13 +128,13 @@ export function DocumentViewer({
 
   return (
     <section className={panelClass + " overflow-hidden"}>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e0e6df] p-5">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-app-border p-5">
         <div>
           <h2 className="font-semibold">
             Vista previa
           </h2>
 
-          <p className="mt-1 text-xs text-[#63756b]">
+          <p className="mt-1 text-xs text-app-subtle">
             {isPdf ? "Documento PDF" : "Documento de texto"}
           </p>
         </div>
@@ -164,7 +169,7 @@ export function DocumentViewer({
       {error && (
         <div
           role="alert"
-          className="m-4 flex gap-2 rounded-lg bg-red-50 p-4 text-sm text-red-700"
+          className="m-4 flex gap-2 rounded-lg bg-danger-surface p-4 text-sm text-danger-foreground"
         >
           <AlertCircle size={18} className="shrink-0" />
           {error}
@@ -175,14 +180,14 @@ export function DocumentViewer({
         <div className="flex min-h-80 flex-col items-center justify-center p-8 text-center">
           <LockKeyhole
             size={40}
-            className="mb-4 text-[#63756b]"
+            className="mb-4 text-app-subtle"
           />
 
           <h3 className="font-semibold">
             Archivo no disponible
           </h3>
 
-          <p className="mt-2 text-sm text-[#63756b]">
+          <p className="mt-2 text-sm text-app-subtle">
             El documento todavía no ha sido almacenado
             y verificado correctamente.
           </p>
@@ -190,7 +195,7 @@ export function DocumentViewer({
       ) : busy && !hasPreview ? (
         <div
           role="status"
-          className="flex min-h-80 items-center justify-center gap-3 text-sm text-[#63756b]"
+          className="flex min-h-80 items-center justify-center gap-3 text-sm text-app-subtle"
         >
           <LoaderCircle
             size={24}
@@ -200,8 +205,8 @@ export function DocumentViewer({
           Cargando documento...
         </div>
       ) : !hasPreview ? (
-        <div className="flex min-h-96 flex-col items-center justify-center bg-[#f7f8f5] p-8 text-center">
-          <div className="mb-5 grid size-20 place-items-center rounded-2xl bg-white text-[#20563e] shadow-sm">
+        <div className="flex min-h-96 flex-col items-center justify-center bg-app-background p-8 text-center">
+          <div className="mb-5 grid size-20 place-items-center rounded-2xl bg-app-surface text-app-accent shadow-sm">
             <FileText size={40} />
           </div>
 
@@ -209,7 +214,7 @@ export function DocumentViewer({
             {name}
           </h3>
 
-          <p className="mt-2 text-sm text-[#63756b]">
+          <p className="mt-2 text-sm text-app-subtle">
             Abre el archivo para consultar su contenido.
           </p>
 
@@ -229,16 +234,16 @@ export function DocumentViewer({
             src={url}
             title={`Vista previa de ${name}`}
             referrerPolicy="no-referrer"
-            className="h-[720px] w-full border-0 bg-neutral-100"
+            className="h-[720px] w-full border-0 bg-app-muted"
           />
 
-          <div className="border-t border-[#e0e6df] p-3">
+          <div className="border-t border-app-border p-3">
             <a
               href={url}
               target="_blank"
               rel="noopener noreferrer"
               referrerPolicy="no-referrer"
-              className="inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"
+              className="inline-flex items-center gap-2 text-sm text-app-accent hover:underline"
             >
               <ExternalLink size={16} />
               Abrir en una pestaña nueva
@@ -246,13 +251,13 @@ export function DocumentViewer({
           </div>
         </div>
       ) : (
-        <pre className="max-h-[720px] min-h-96 overflow-auto whitespace-pre-wrap break-words bg-[#f7f8f5] p-6 font-mono text-sm leading-7 text-[#23372e]">
+        <pre className="max-h-[720px] min-h-96 overflow-auto whitespace-pre-wrap break-words bg-app-background p-6 font-mono text-sm leading-7 text-app-foreground">
           {text}
         </pre>
       )}
 
       {expiresAt && (
-        <footer className="flex items-center gap-2 border-t border-[#e0e6df] p-4 text-xs text-[#63756b]">
+        <footer className="flex items-center gap-2 border-t border-app-border p-4 text-xs text-app-subtle">
           <LockKeyhole size={14} />
 
           Enlace temporal válido hasta las{" "}

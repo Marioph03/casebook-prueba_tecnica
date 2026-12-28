@@ -1,3 +1,6 @@
+// Comparte los campos y avisos de alta y edición de clientes. Si el servidor detecta coincidencias, el
+// formulario pide revisarlas antes de continuar.
+
 "use client";
 import { useActionState, useState } from "react";
 import Link from "next/link";
@@ -30,7 +33,7 @@ export function ClientForm({client}:{client?:Client}) {
       <input id={key} name={key} type={type} required={required} maxLength={max} value={values[key]}
         onChange={e=>update(key,e.target.value)} aria-invalid={Boolean(errorFor(key))}
         aria-describedby={errorFor(key)?key+"-error":undefined} className={inputClass}/>
-      {errorFor(key)&&<p id={key+"-error"} className="mt-1 text-xs text-red-700">{errorFor(key)}</p>}
+      {errorFor(key)&&<p id={key+"-error"} className="mt-1 text-xs text-danger-foreground">{errorFor(key)}</p>}
     </div>
   );
   return <form action={action} className="max-w-3xl space-y-5">
@@ -50,9 +53,9 @@ export function ClientForm({client}:{client?:Client}) {
     </section>
     <section className={panelClass+" p-5 sm:p-7"}><label htmlFor="notes" className="mb-3 block text-base font-semibold">Notas</label>
       <textarea id="notes" name="notes" rows={4} maxLength={4000} value={values.notes} onChange={e=>update("notes",e.target.value)} className={inputClass+" h-auto resize-y py-3"}/>
-      <p className="mt-2 text-right text-xs text-[#63756b]">{values.notes.length}/4000</p>
+      <p className="mt-2 text-right text-xs text-app-subtle">{values.notes.length}/4000</p>
     </section>
-    {state.error && <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+    {state.error && <div role="alert" className="rounded-lg border border-warning-border bg-warning-surface p-4 text-sm text-warning-foreground">
       <p>{state.error}</p>
       {!!state.duplicates?.length && <><ul className="mt-3 list-disc space-y-1 pl-5">{state.duplicates.map(item=><li key={item.id}><Link href={"/clientes/"+item.id} className="underline">{item.name}{item.archived_at?" (archivado)":""}</Link></li>)}</ul><label className="mt-4 flex gap-2"><input type="checkbox" name="confirm_duplicate" value="yes" checked={confirm} onChange={e=>setConfirm(e.target.checked)}/> He revisado las coincidencias y quiero continuar.</label></>}
     </div>}

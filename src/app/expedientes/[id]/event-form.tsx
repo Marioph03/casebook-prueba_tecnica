@@ -1,3 +1,6 @@
+// Recoge el tipo, el título y la descripción de una actuación manual. Presenta el resultado de
+// incorporarla a la cronología.
+
 "use client";
 
 import { useActionState, useState } from "react";
@@ -44,14 +47,14 @@ export function EventForm({ caseId }: Props) {
   );
 
   const labelClass =
-    "mb-1.5 block text-sm font-medium text-[#23372e]";
+    "mb-1.5 block text-sm font-medium text-app-foreground";
 
   return (
     <div>
       {state.success && (
         <div
           role="status"
-          className="mb-4 flex items-center gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700"
+          className="mb-4 flex items-center gap-2 rounded-lg bg-success-surface p-3 text-sm text-success-foreground"
         >
           <CheckCircle2 size={17} />
           {state.success}
@@ -68,7 +71,7 @@ export function EventForm({ caseId }: Props) {
           Nueva actuación
         </button>
       ) : (
-        <div className="rounded-xl border border-[#e0e6df] bg-[#f7f8f5] p-5">
+        <div className="rounded-xl border border-app-border bg-app-background p-5">
           <div className="mb-5 flex items-center justify-between">
             <h3 className="font-semibold">
               Registrar actuación
@@ -79,7 +82,7 @@ export function EventForm({ caseId }: Props) {
               disabled={pending}
               onClick={() => setExpanded(false)}
               aria-label="Cerrar formulario"
-              className="rounded-lg p-2 text-[#63756b] hover:bg-neutral-200"
+              className="rounded-lg p-2 text-app-subtle hover:bg-app-muted"
             >
               <X size={18} />
             </button>
@@ -88,7 +91,7 @@ export function EventForm({ caseId }: Props) {
           {state.error && (
             <div
               role="alert"
-              className="mb-4 flex gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+              className="mb-4 flex gap-2 rounded-lg bg-danger-surface p-3 text-sm text-danger-foreground"
             >
               <AlertCircle size={17} className="shrink-0" />
               {state.error}
@@ -168,7 +171,7 @@ export function EventForm({ caseId }: Props) {
                 }
               />
 
-              <p className="mt-1 text-xs text-[#63756b]">
+              <p className="mt-1 text-xs text-app-subtle">
                 Máximo 4.000 caracteres.
               </p>
             </div>

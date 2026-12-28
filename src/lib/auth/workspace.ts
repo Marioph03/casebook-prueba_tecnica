@@ -1,3 +1,6 @@
+// Resuelve la sesión de Supabase en un usuario con perfil y despacho activo. Las páginas y acciones
+// privadas comparten esta comprobación.
+
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 

@@ -1,3 +1,7 @@
+-- Contiene las funciones de búsqueda de clientes para instalaciones que utilizan el SQL de
+-- configuración manual. La migración de clientes incluye el mismo flujo para instalaciones gestionadas
+-- por Supabase.
+
 -- Apply as a NEW timestamped Supabase migration, after initial_schema.
 -- Queries execute as caller and obey existing RLS; no service key required.
 

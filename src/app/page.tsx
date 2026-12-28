@@ -1,3 +1,6 @@
+// Compone el panel de inicio con indicadores, clientes recientes, el acceso a LexDesk AI y el resumen
+// de tareas del despacho.
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Files, FolderClosed, Plus, UsersRound } from "lucide-react";
@@ -25,9 +28,9 @@ async function HomeMetrics({ supabase, workspace: { orgId: org } }: WorkspaceCon
   return (
     <section aria-label="Indicadores" className="grid gap-4 sm:grid-cols-3">
       {cards.map(({ label, count, icon: Icon }) => <article key={label} className={panelClass + " p-5"}>
-        <div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-[#63756b]">{label}</p><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#e8f0e8] text-[#20563e]"><Icon size={19}/></span></div>
+        <div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-app-subtle">{label}</p><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-app-selected text-app-accent"><Icon size={19}/></span></div>
         <p className="mt-4 text-3xl font-semibold tabular-nums">{count ?? "—"}</p>
-        {count === null && <p className="mt-2 text-xs text-red-700">No se pudo consultar.</p>}
+        {count === null && <p className="mt-2 text-xs text-danger-foreground">No se pudo consultar.</p>}
       </article>)}
     </section>
   );
@@ -38,10 +41,10 @@ async function RecentClients({ supabase, workspace }: WorkspaceContext) {
 
   return (
     <section className={panelClass}>
-      <div className="flex items-center justify-between gap-3 border-b border-[#e0e6df] px-5 py-4"><h2 className="font-semibold">Clientes recientes</h2><Link href="/clientes" className="inline-flex items-center gap-1 text-sm font-medium text-[#20563e] hover:underline">Todos los clientes <ArrowUpRight size={16}/></Link></div>
-      {recent.error ? <p role="alert" className="p-5 text-sm text-red-700">No se pudieron cargar los clientes.</p> : !recent.data?.length ?
+      <div className="flex items-center justify-between gap-3 border-b border-app-border px-5 py-4"><h2 className="font-semibold">Clientes recientes</h2><Link href="/clientes" className="inline-flex items-center gap-1 text-sm font-medium text-app-accent hover:underline">Todos los clientes <ArrowUpRight size={16}/></Link></div>
+      {recent.error ? <p role="alert" className="p-5 text-sm text-danger-foreground">No se pudieron cargar los clientes.</p> : !recent.data?.length ?
         <EmptyState title="Aún no tienes clientes" text="Crea tu primer cliente para comenzar a organizar el despacho." href="/clientes/nuevo" action="Nuevo cliente"/> :
-        <ul className="divide-y divide-[#e0e6df]">{recent.data.map(c=><li key={c.id}><Link href={"/clientes/"+c.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-[#f7f8f5]"><div><p className="font-medium">{c.name}</p><p className="mt-1 text-xs text-[#63756b]">Actualizado {shortDate(c.updated_at)}</p></div><ClientStatusBadge status={c.status as ClientStatus}/></Link></li>)}</ul>}
+        <ul className="divide-y divide-app-border">{recent.data.map(c=><li key={c.id}><Link href={"/clientes/"+c.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-app-background"><div><p className="font-medium">{c.name}</p><p className="mt-1 text-xs text-app-subtle">Actualizado {shortDate(c.updated_at)}</p></div><ClientStatusBadge status={c.status as ClientStatus}/></Link></li>)}</ul>}
     </section>
   );
 }

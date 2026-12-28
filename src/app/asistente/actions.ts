@@ -1,3 +1,6 @@
+// Recibe las consultas del chat en el servidor. Comprueba el acceso, valida la pregunta y consume la
+// cuota del despacho antes de pedir una respuesta.
+
 "use server";
 
 import {
@@ -17,6 +20,8 @@ import {
   isAssistantEnabled,
 } from "@/lib/ai/provider";
 
+// La cuota se consume en el servidor antes de realizar la llamada al modelo, usando la organización de
+// la sesión.
 export async function askAssistant(
   input: unknown
 ): Promise<AssistantResult> {

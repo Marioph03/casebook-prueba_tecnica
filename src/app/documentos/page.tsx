@@ -1,5 +1,7 @@
+// Lista los documentos del despacho con búsqueda, filtros y paginación. Puede limitar el listado a un
+// cliente, a un expediente o a ambos.
+
 import { Suspense } from "react";
-import Form from "next/form";
 import Link from "next/link";
 
 import {
@@ -18,6 +20,7 @@ import { z } from "zod";
 import { requireWorkspace, type WorkspaceContext } from "@/lib/auth/workspace";
 
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
+import { FilterForm } from "@/components/workspace/filter-form";
 
 import {
   Heading,
@@ -68,6 +71,8 @@ type RelatedFilters = {
   selectedCaseId: string | null;
 };
 
+// Las consultas usan los filtros de la URL y devuelven únicamente la página del listado que hace falta
+// renderizar.
 async function DocumentResults({ params, supabase, workspace, selectedClientId, selectedCaseId }:
   WorkspaceContext & RelatedFilters & { params: Query }) {
   const q = one(params.q).trim().slice(0, 150);
@@ -178,6 +183,8 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
 
   const hasError = Boolean(documentsResult.error);
 
+  // El listado y la paginación conservan tanto los filtros visibles como el cliente o expediente
+  // preseleccionado.
   const hasFilters = Boolean(q || category || status || archived || selectedClientId || selectedCaseId);
   const pageLink = (next: number) => {
     const pagination = new URLSearchParams({
@@ -195,10 +202,10 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
   return (
     <div className={panelClass}>
       {/* Al cambiar los filtros de la URL, el formulario vuelve a cargar sus valores iniciales. */}
-      <Form
+      <FilterForm
         key={JSON.stringify([q, category, status, archived, selectedClientId, selectedCaseId])}
         action="/documentos"
-        className="flex flex-wrap items-end gap-3 border-b border-[#e0e6df] p-4"
+        className="flex flex-wrap items-end gap-3 border-b border-app-border p-4"
       >
         {selectedClientId && <input type="hidden" name="client" value={selectedClientId} />}
         {selectedCaseId && <input type="hidden" name="case" value={selectedCaseId} />}
@@ -213,7 +220,7 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
           <div className="relative">
             <Search
               size={17}
-              className="absolute left-3 top-3.5 text-[#63756b]"
+              className="absolute left-3 top-3.5 text-app-subtle"
             />
 
             <input
@@ -318,12 +325,12 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
             Limpiar
           </Link>
         )}
-      </Form>
+      </FilterForm>
 
       {hasError ? (
         <p
           role="alert"
-          className="p-6 text-sm text-red-700"
+          className="p-6 text-sm text-danger-foreground"
         >
           No se pudieron cargar los documentos.
           Inténtalo de nuevo.
@@ -354,7 +361,7 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1050px] text-left text-sm">
-            <thead className="border-b border-[#e0e6df] bg-[#f7f8f5] text-xs text-[#63756b]">
+            <thead className="border-b border-app-border bg-app-background text-xs text-app-subtle">
               <tr>
                 <th className="px-5 py-3">
                   Documento
@@ -386,7 +393,7 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[#e0e6df]">
+            <tbody className="divide-y divide-app-border">
               {documents.map((document) => {
                 const isPdf =
                   document.mime_type ===
@@ -397,7 +404,7 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
                 return (
                   <tr
                     key={document.id}
-                    className="hover:bg-[#f7f8f5]"
+                    className="hover:bg-app-background"
                   >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
@@ -405,8 +412,8 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
                           className={
                             "grid size-10 shrink-0 place-items-center rounded-lg " +
                             (isPdf
-                              ? "bg-red-50 text-red-600"
-                              : "bg-blue-50 text-blue-600")
+                              ? "bg-danger-surface text-danger-foreground"
+                              : "bg-info-surface text-info-foreground")
                           }
                         >
                           <FileText size={20} />
@@ -415,13 +422,13 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
                         <div className="min-w-0">
                           <Link
                             href={`/documentos/${document.id}`}
-                            className="block max-w-[260px] truncate font-medium text-[#20563e] hover:underline"
+                            className="block max-w-[260px] truncate font-medium text-app-accent hover:underline"
                             title={document.display_name}
                           >
                             {document.display_name}
                           </Link>
 
-                          <p className="mt-1 text-xs text-[#63756b]">
+                          <p className="mt-1 text-xs text-app-subtle">
                             {isPdf ? "PDF" : "TXT"}
 
                             {" · "}
@@ -445,7 +452,7 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
                     <td className="px-5 py-4">
                       <Link
                         href={`/clientes/${document.client_id}`}
-                        className="font-medium text-[#20563e] hover:underline"
+                        className="font-medium text-app-accent hover:underline"
                       >
                         {document.client?.name ?? "Cliente"}
                       </Link>
@@ -454,12 +461,12 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
                         <Link
                           href={`/expedientes/${linkedCase.id}`}
                           title={linkedCase.title}
-                          className="mt-1 block text-xs text-[#63756b] hover:underline"
+                          className="mt-1 block text-xs text-app-subtle hover:underline"
                         >
                           {linkedCase.reference}
                         </Link>
                       ) : (
-                        <p className="mt-1 text-xs text-[#63756b]">
+                        <p className="mt-1 text-xs text-app-subtle">
                           Sin expediente
                         </p>
                       )}
@@ -485,13 +492,13 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
                           }
                         />
                       ) : (
-                        <span className="text-xs text-[#63756b]">
+                        <span className="text-xs text-app-subtle">
                           No disponible
                         </span>
                       )}
                     </td>
 
-                    <td className="px-5 py-4 text-[#63756b]">
+                    <td className="px-5 py-4 text-app-subtle">
                       {formatDocumentDate(
                         document.created_at
                       )}
@@ -502,7 +509,7 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
                         href={`/documentos/${document.id}`}
                         title="Ver documento"
                         aria-label={`Ver ${document.display_name}`}
-                        className="inline-flex items-center justify-center rounded-lg border border-[#dce4da] p-2 text-[#20563e] hover:bg-[#f0f4ee]"
+                        className="inline-flex items-center justify-center rounded-lg border border-app-border p-2 text-app-accent hover:bg-app-muted"
                       >
                         <Eye size={18} />
                       </Link>
@@ -516,7 +523,7 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
       )}
 
       {!hasError && (
-        <div className="flex items-center justify-between border-t border-[#e0e6df] p-4 text-sm text-[#63756b]">
+        <div className="flex items-center justify-between border-t border-app-border p-4 text-sm text-app-subtle">
           <span>
             {total} documentos · Página {page} de{" "}
             {pages}
@@ -549,6 +556,8 @@ async function DocumentResults({ params, supabase, workspace, selectedClientId, 
   );
 }
 
+// Calcula los indicadores documentales por separado del listado para que puedan cargarse de forma
+// independiente.
 async function DocumentMetrics({ supabase, workspace }: WorkspaceContext) {
   const [totalResult, storedResult, indexedResult] = await Promise.all([
     supabase
@@ -589,7 +598,7 @@ async function DocumentMetrics({ supabase, workspace }: WorkspaceContext) {
         ? "—"
         : totalResult.count ?? 0,
       icon: Files,
-      color: "bg-blue-50 text-blue-700",
+      color: "bg-info-surface text-info-foreground",
     },
     {
       label: "Archivos disponibles",
@@ -597,7 +606,7 @@ async function DocumentMetrics({ supabase, workspace }: WorkspaceContext) {
         ? "—"
         : storedResult.count ?? 0,
       icon: HardDrive,
-      color: "bg-emerald-50 text-emerald-700",
+      color: "bg-success-surface text-success-foreground",
     },
     {
       label: "Documentos indexados",
@@ -605,7 +614,7 @@ async function DocumentMetrics({ supabase, workspace }: WorkspaceContext) {
         ? "—"
         : indexedResult.count ?? 0,
       icon: CheckCircle2,
-      color: "bg-violet-50 text-violet-700",
+      color: "bg-violet-surface text-violet-foreground",
     },
   ];
 
@@ -632,7 +641,7 @@ async function DocumentMetrics({ supabase, workspace }: WorkspaceContext) {
           </div>
 
           <div>
-            <p className="text-sm text-[#63756b]">
+            <p className="text-sm text-app-subtle">
               {metric.label}
             </p>
 
@@ -647,6 +656,7 @@ async function DocumentMetrics({ supabase, workspace }: WorkspaceContext) {
   );
 }
 
+// Muestra los nombres del cliente y del expediente que limitan la consulta y enlaza a sus fichas.
 async function RelatedFilterSummary({ supabase, workspace, selectedClientId, selectedCaseId }:
   WorkspaceContext & RelatedFilters) {
   const [filterClientResult, filterCaseResult] = await Promise.all([
@@ -664,9 +674,9 @@ async function RelatedFilterSummary({ supabase, workspace, selectedClientId, sel
   const filterCase = filterCaseResult.data;
 
   return (
-    <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#d4dfd4] bg-[#f0f5ef] p-4">
+    <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-app-input bg-app-selected p-4">
       <div>
-        <p className="text-sm font-semibold text-[#20563e]">
+        <p className="text-sm font-semibold text-app-accent">
           Documentación filtrada
         </p>
 
@@ -674,7 +684,7 @@ async function RelatedFilterSummary({ supabase, workspace, selectedClientId, sel
           {selectedClientId && (
             <Link
               href={`/clientes/${selectedClientId}`}
-              className="rounded-md border border-[#d4dfd4] bg-white px-3 py-1.5 text-xs font-medium text-[#20563e] hover:underline"
+              className="rounded-md border border-app-input bg-app-surface px-3 py-1.5 text-xs font-medium text-app-accent hover:underline"
             >
               Cliente: {filterClient?.name ?? "No disponible"}
             </Link>
@@ -683,7 +693,7 @@ async function RelatedFilterSummary({ supabase, workspace, selectedClientId, sel
           {selectedCaseId && (
             <Link
               href={`/expedientes/${selectedCaseId}`}
-              className="rounded-md border border-[#d4dfd4] bg-white px-3 py-1.5 text-xs font-medium text-[#20563e] hover:underline"
+              className="rounded-md border border-app-input bg-app-surface px-3 py-1.5 text-xs font-medium text-app-accent hover:underline"
             >
               Expediente: {filterCase?.reference ?? "No disponible"}
             </Link>

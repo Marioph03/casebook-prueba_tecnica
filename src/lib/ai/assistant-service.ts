@@ -1,3 +1,6 @@
+// Combina la recuperación de fuentes, la llamada al modelo y la validación de referencias. Solo
+// devuelve al chat fuentes que pertenecen al contexto de esa consulta.
+
 import "server-only";
 
 import {
@@ -25,6 +28,8 @@ import {
   ASSISTANT_SYSTEM_PROMPT,
 } from "./system-prompt";
 
+// Recupera primero las fuentes autorizadas. Luego valida que el modelo cite fuentes existentes y limita
+// a un reintento las respuestas sin referencias verificables.
 export async function generateAssistantAnswer(
   request: AssistantRequest
 ): Promise<AssistantResult> {
@@ -60,6 +65,7 @@ export async function generateAssistantAnswer(
       timeZone: "Europe/Madrid",
     }).format(new Date());
 
+  // El modelo recibe una representación acotada del contexto y los identificadores que puede citar.
   const prompt = JSON.stringify({
     currentDate,
 
@@ -98,6 +104,8 @@ export async function generateAssistantAnswer(
     abortSignal: AbortSignal.timeout(25000),
   };
 
+  // Esta lista se obtiene del contexto recuperado, porque los identificadores sugeridos por el modelo
+  // aún deben comprobarse.
   const validIds = new Set(
     context.sources.map(
       (source) => source.id
@@ -123,6 +131,8 @@ export async function generateAssistantAnswer(
       });
 
       const answer = response.answer.trim();
+      // Se aceptan referencias tanto en la respuesta estructurada como en el texto, siempre que existan
+      // en el contexto.
       const citedIds = new Set(response.sourceIds);
 
       // La interfaz muestra las fuentes aunque el modelo las indique solo en sourceIds.

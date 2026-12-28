@@ -1,3 +1,6 @@
+// Divide el texto extraído en fragmentos aptos para buscar. El solapamiento conserva parte del contexto
+// alrededor de los cortes.
+
 import {
   CHUNK_SIZE,
   CHUNK_OVERLAP,
@@ -7,6 +10,8 @@ import {
   type IndexingResult,
 } from "./indexing-model";
 
+// Avanza en ventanas que se solapan para que los términos próximos a un corte puedan seguir apareciendo
+// juntos.
 export function splitText(
   text: string,
   size = CHUNK_SIZE,
@@ -78,6 +83,8 @@ export function splitText(
   return chunks;
 }
 
+// Convierte las páginas extraídas en fragmentos y decide si la lectura quedó completa, parcial o sin
+// texto.
 export function buildDocumentIndex(
   extraction: ExtractionResult
 ): IndexingResult {

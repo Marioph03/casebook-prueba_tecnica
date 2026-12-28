@@ -1,3 +1,6 @@
+// Gestiona el ciclo de una actuación sugerida por IA. La interpretación prepara una propuesta y la
+// confirmación del usuario es la que crea la tarea.
+
 "use server";
 
 import { z } from "zod";
@@ -24,6 +27,8 @@ import {
   type ConfirmationResult,
 } from "@/lib/ai/task-proposal-model";
 
+// Antes de registrar una propuesta, comprueba el expediente, la cuota y la coherencia de los datos que
+// interpretó el modelo.
 export async function proposeTask(
   input: unknown
 ): Promise<ProposalResult> {
@@ -95,6 +100,8 @@ export async function proposeTask(
       };
     }
 
+    // El modelo interpreta el borrador después de que se comprueben el expediente y la cuota del
+    // despacho.
     const interpretation =
       await interpretTaskRequest(
         parsed.data.question
@@ -199,6 +206,8 @@ export async function proposeTask(
   }
 }
 
+// Delega en Supabase la confirmación idempotente y vuelve a mostrar los listados y el expediente con la
+// nueva tarea.
 export async function confirmTaskProposal(
   proposalId: string
 ): Promise<ConfirmationResult> {
@@ -261,6 +270,7 @@ export async function confirmTaskProposal(
   };
 }
 
+// La base decide si la propuesta sigue pendiente y pertenece al usuario que la quiere descartar.
 export async function discardTaskProposal(
   proposalId: string
 ) {

@@ -1,3 +1,7 @@
+-- Introduce el contador diario de consultas del asistente por organización y hace que el consumo sea
+-- atómico.
+
+-- El registro se agrupa por despacho y día para compartir la cuota entre sus usuarios.
 create table lexdesk_private.ai_usage (
   org_id uuid not null,
   usage_day date not null,
@@ -49,6 +53,8 @@ begin
     current_day,
     1
   )
+  -- El contador se actualiza aun cuando dos consultas llegan a la vez. La condición de la actualización
+  -- hace cumplir la cuota.
   on conflict (org_id, usage_day)
   do update
     set request_count =

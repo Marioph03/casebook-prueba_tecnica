@@ -1,3 +1,6 @@
+// Carga las actuaciones con fecha del despacho para el mes solicitado y los días contiguos que completa
+// la cuadrícula. La URL permite cambiar de mes y compartir o volver a abrir la misma vista.
+
 import { Suspense } from "react";
 import Link from "next/link";
 
@@ -42,6 +45,7 @@ interface Props {
   }>;
 }
 
+// La consulta usa el intervalo del mes para evitar descargar actuaciones de otras fechas.
 async function Content({ searchParams }: Props) {
   const { supabase, workspace } =
     await requireWorkspace();
@@ -55,6 +59,7 @@ async function Content({ searchParams }: Props) {
   const now = new Date();
   const today = getMadridToday(now);
 
+  // El intervalo incluye los días del mes anterior y siguiente que completan la cuadrícula.
   const days = getCalendarDays(month);
 
   const startDate = days[0].date;
@@ -76,6 +81,8 @@ async function Content({ searchParams }: Props) {
 
   const tasks = (data ?? []) as TaskListRow[];
 
+  // La agenda consulta las referencias de los expedientes en bloque, una vez que conoce qué tareas va a
+  // mostrar.
   const caseIds = [
     ...new Set(tasks.map((task) => task.case_id)),
   ];
@@ -125,7 +132,7 @@ async function Content({ searchParams }: Props) {
       label: "Actuaciones del mes",
       value: monthTasks.length,
       icon: CalendarDays,
-      color: "bg-emerald-50 text-emerald-700",
+      color: "bg-success-surface text-success-foreground",
     },
     {
       label: "Pendientes y en curso",
@@ -133,7 +140,7 @@ async function Content({ searchParams }: Props) {
         (task) => isTaskOpen(task.status)
       ).length,
       icon: ListTodo,
-      color: "bg-blue-50 text-blue-700",
+      color: "bg-info-surface text-info-foreground",
     },
     {
       label: "Vencidas del mes",
@@ -141,7 +148,7 @@ async function Content({ searchParams }: Props) {
         (task) => isTaskOverdue(task, now)
       ).length,
       icon: AlertTriangle,
-      color: "bg-red-50 text-red-700",
+      color: "bg-danger-surface text-danger-foreground",
     },
   ];
 
@@ -163,7 +170,7 @@ async function Content({ searchParams }: Props) {
       {error || casesResult.error ? (
         <div
           role="alert"
-          className="rounded-xl bg-red-50 p-5 text-sm text-red-700"
+          className="rounded-xl bg-danger-surface p-5 text-sm text-danger-foreground"
         >
           No se pudo cargar la agenda.
           Inténtalo de nuevo.
@@ -177,7 +184,7 @@ async function Content({ searchParams }: Props) {
                 className={panelClass + " p-5"}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-[#63756b]">
+                  <p className="text-sm text-app-subtle">
                     {metric.label}
                   </p>
 
@@ -201,7 +208,7 @@ async function Content({ searchParams }: Props) {
           {(count ?? 0) > tasks.length && (
             <p
               role="alert"
-              className="mb-5 rounded-lg bg-amber-50 p-4 text-sm text-amber-800"
+              className="mb-5 rounded-lg bg-warning-surface p-4 text-sm text-warning-foreground"
             >
               La agenda ha alcanzado su límite de
               visualización. Los indicadores y el

@@ -1,3 +1,6 @@
+// Define categorías y estados de documentos, junto con los límites de carga y las funciones que
+// formatean tamaños, fechas y nombres de descarga.
+
 export const documentCategoryLabels = {
   contract: "Contrato",
   communication: "Comunicación",
@@ -100,6 +103,8 @@ export interface DocumentMetadata {
   document_date: string | null;
 }
 
+// Sustituye caracteres problemáticos del nombre y añade la extensión que corresponde al tipo
+// almacenado.
 export function getDocumentFilename(
   name: string,
   mimeType: string

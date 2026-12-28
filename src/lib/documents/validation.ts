@@ -1,3 +1,6 @@
+// Comprueba que el contenido binario corresponde al tipo y tamaño declarados y calcula su huella. La
+// carga y la lectura comparten esta validación.
+
 import "server-only";
 
 import { createHash } from "node:crypto";
@@ -18,6 +21,8 @@ type ValidationResult =
       error: string;
     };
 
+// Comprueba el tamaño real y revisa el contenido según el formato. Solo calcula la huella si el archivo
+// pasa esas comprobaciones.
 export function validateDocumentBytes(
   bytes: Uint8Array,
   mimeType: DocumentMimeType,

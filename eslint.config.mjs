@@ -1,3 +1,6 @@
+// Reúne las reglas de ESLint que se aplican al código de Next.js y TypeScript. Las rutas generadas se
+// excluyen porque sus archivos se reconstruyen automáticamente.
+
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";

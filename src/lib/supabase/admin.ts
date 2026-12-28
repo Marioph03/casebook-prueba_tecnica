@@ -1,3 +1,6 @@
+// Crea el cliente de Supabase reservado para operaciones de servidor que necesitan permisos elevados.
+// Su credencial queda en el entorno del servidor.
+
 import "server-only";
 
 import { createClient } from "@supabase/supabase-js";

@@ -1,3 +1,6 @@
+// Organiza la conversación del asistente. Las preguntas informativas consultan las fuentes del despacho
+// y las peticiones de creación se convierten en propuestas que debe resolver el usuario.
+
 "use client";
 
 import {
@@ -75,6 +78,7 @@ export function AssistantChat({
   const [error, setError] =
     useState<string | null>(null);
 
+  // Este identificador mantiene bloqueado el chat hasta que se confirme o se descarte la propuesta.
   const [pendingProposalId, setPendingProposalId] =
     useState<string | null>(null);
 
@@ -84,6 +88,8 @@ export function AssistantChat({
   const inputRef =
     useRef<HTMLTextAreaElement>(null);
 
+  // El bloqueo en una referencia se aplica en el momento del clic, antes de que React vuelva a mostrar
+  // el formulario.
   const requestLock = useRef(false);
 
   useEffect(() => {
@@ -93,6 +99,8 @@ export function AssistantChat({
     });
   }, [messages, busy]);
 
+  // Bloquea envíos solapados, añade el mensaje del usuario y dirige la petición a la consulta o a la
+  // creación de una propuesta.
   async function sendQuestion(
     value: string
   ) {
@@ -108,6 +116,8 @@ export function AssistantChat({
       return;
     }
 
+    // Una solicitud de creación requiere un expediente, porque la futura tarea debe quedar vinculada a
+    // uno.
     const isCreation = isTaskCreationRequest(content);
 
     if (isCreation && !caseId) {
@@ -157,6 +167,8 @@ export function AssistantChat({
           proposal: result.proposal,
         };
 
+        // La respuesta pendiente es una tarjeta de revisión. La tarea se crea desde esa tarjeta si el
+        // usuario la confirma.
         setPendingProposalId(result.proposal.id);
         setMessages((previous) => [
           ...previous,
@@ -165,6 +177,7 @@ export function AssistantChat({
         return;
       }
 
+      // Las consultas ordinarias pueden limitarse al expediente o abarcar todo el despacho.
       const result = await askAssistant({
         question: content,
         caseId: caseId || null,
@@ -195,6 +208,8 @@ export function AssistantChat({
 
       setQuestion(content);
     } finally {
+      // El bloqueo de la petición se libera aunque falle el servidor. El de propuesta se gestiona por
+      // separado.
       requestLock.current = false;
       setBusy(false);
     }
@@ -208,6 +223,8 @@ export function AssistantChat({
     void sendQuestion(question);
   }
 
+  // Solo se reinicia el historial cuando no hay una solicitud en curso ni una propuesta que todavía se
+  // pueda resolver.
   function newConversation() {
     if (requestLock.current || pendingProposalId) {
       return;
@@ -229,6 +246,8 @@ export function AssistantChat({
     inputRef.current?.focus();
   }
 
+  // Cambiar de expediente reinicia la conversación para que los mensajes no mezclen ámbitos de
+  // consulta.
   function changeCase(value: string) {
     if (requestLock.current || pendingProposalId) {
       return;
@@ -250,10 +269,10 @@ export function AssistantChat({
   }
 
   return (
-    <section className="flex min-h-[620px] flex-col overflow-hidden rounded-2xl border border-[#dce4da] bg-[#f7f8f5]">
-      {/* Header */}
+    <section className="flex min-h-[620px] flex-col overflow-hidden rounded-2xl border border-app-border bg-app-background">
+      {/* La cabecera indica el estado del asistente y permite elegir el ámbito de la conversación. */}
 
-      <header className="border-b border-[#dce4da] bg-white p-4 sm:p-5">
+      <header className="border-b border-app-border bg-app-surface p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="grid size-11 place-items-center rounded-xl bg-[#20563e] text-white">
@@ -265,7 +284,7 @@ export function AssistantChat({
                 LexDesk AI
               </h2>
 
-              <p className="mt-1 flex items-center gap-1.5 text-xs text-[#63756b]">
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-app-subtle">
                 <span
                   className={
                     "size-2 rounded-full " +
@@ -297,7 +316,7 @@ export function AssistantChat({
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label
             htmlFor="assistant-case"
-            className="flex items-center gap-2 text-xs font-medium text-[#63756b]"
+            className="flex items-center gap-2 text-xs font-medium text-app-subtle"
           >
             <BriefcaseBusiness size={16} />
 
@@ -332,7 +351,7 @@ export function AssistantChat({
         </div>
       </header>
 
-      {/* Messages */}
+      {/* Las propuestas se muestran junto a las preguntas y respuestas del historial. */}
 
       <div
         role="log"
@@ -345,14 +364,14 @@ export function AssistantChat({
           <div className="mx-auto mt-20 max-w-md text-center">
             <AlertCircle
               size={38}
-              className="mx-auto mb-4 text-[#63756b]"
+              className="mx-auto mb-4 text-app-subtle"
             />
 
             <h3 className="font-semibold">
               Asistente no disponible
             </h3>
 
-            <p className="mt-2 text-sm text-[#63756b]">
+            <p className="mt-2 text-sm text-app-subtle">
               La inteligencia artificial está
               desactivada o pendiente de configuración.
             </p>
@@ -412,13 +431,13 @@ export function AssistantChat({
               <Sparkles size={19} />
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl border border-[#dce4da] bg-white p-4">
+            <div className="flex items-center gap-3 rounded-xl border border-app-border bg-app-surface p-4">
               <LoaderCircle
                 size={18}
-                className="animate-spin text-[#20563e]"
+                className="animate-spin text-app-accent"
               />
 
-              <span className="text-sm text-[#63756b]">
+              <span className="text-sm text-app-subtle">
                 Consultando información...
               </span>
             </div>
@@ -428,14 +447,14 @@ export function AssistantChat({
         <div ref={bottomRef} />
       </div>
 
-      {/* Composer */}
+      {/* El formulario se bloquea mientras el usuario tenga una propuesta por resolver. */}
 
-      <footer className="border-t border-[#dce4da] bg-white p-4 sm:p-5">
+      <footer className="border-t border-app-border bg-app-surface p-4 sm:p-5">
         <div className="mx-auto max-w-4xl">
           {error && (
             <div
               role="alert"
-              className="mb-3 flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+              className="mb-3 flex items-start gap-2 rounded-lg bg-danger-surface p-3 text-sm text-danger-foreground"
             >
               <AlertCircle
                 size={18}
@@ -447,7 +466,7 @@ export function AssistantChat({
           )}
 
           {pendingProposalId && (
-            <p className="mb-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+            <p className="mb-3 rounded-lg bg-warning-surface p-3 text-xs text-warning-foreground">
               Confirma o descarta la actuación
               propuesta antes de continuar.
             </p>
@@ -455,7 +474,7 @@ export function AssistantChat({
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-[#dce4da] p-3 focus-within:border-[#20563e]"
+            className="rounded-2xl border border-app-border p-3 focus-within:border-app-accent"
           >
             <textarea
               ref={inputRef}
@@ -483,7 +502,7 @@ export function AssistantChat({
             />
 
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs text-[#63756b]">
+              <div className="flex items-center gap-2 text-xs text-app-subtle">
                 <Sparkles size={15} />
 
                 <span>LexDesk AI</span>
@@ -516,7 +535,7 @@ export function AssistantChat({
             </div>
           </form>
 
-          <div className="mt-3 flex items-start justify-center gap-2 text-center text-[11px] leading-5 text-[#63756b]">
+          <div className="mt-3 flex items-start justify-center gap-2 text-center text-[11px] leading-5 text-app-subtle">
             <ShieldCheck
               size={15}
               className="mt-0.5 shrink-0"

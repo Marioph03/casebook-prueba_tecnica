@@ -1,3 +1,6 @@
+// Lista las actuaciones del despacho con filtros por expediente, tipo, prioridad, estado y vencimiento.
+// También muestra su origen y las acciones disponibles.
+
 import { Suspense } from "react";
 import Link from "next/link";
 
@@ -18,6 +21,7 @@ import { z } from "zod";
 import { requireWorkspace } from "@/lib/auth/workspace";
 
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
+import { FilterForm } from "@/components/workspace/filter-form";
 
 import {
   Heading,
@@ -109,6 +113,7 @@ async function Content({ searchParams }: Props) {
 
   const currentTime = getMadridTime(now);
 
+  // El filtro incluye fechas anteriores a hoy y horas que ya pasaron para las tareas que vencen hoy.
   const overdueFilter =
     `due_date.lt.${today},and(due_date.eq.${today},due_time.lt.${currentTime})`;
 
@@ -147,6 +152,8 @@ async function Content({ searchParams }: Props) {
       .or(overdueFilter);
   }
 
+  // Los indicadores parten del despacho completo. Los filtros del listado se construyen en otra
+  // consulta.
   const countQuery = () =>
     supabase
       .from("tasks")
@@ -200,6 +207,8 @@ async function Content({ searchParams }: Props) {
     ...new Set(tasks.map((task) => task.case_id)),
   ];
 
+  // Se cargan juntos los expedientes de la página visible para mostrar referencias y determinar qué
+  // tareas se pueden modificar.
   const casesResult = caseIds.length
     ? await supabase
         .from("cases")
@@ -219,28 +228,30 @@ async function Content({ searchParams }: Props) {
       label: "Total de tareas",
       value: totalResult.error ? "—" : totalResult.count ?? 0,
       icon: ListTodo,
-      color: "bg-emerald-50 text-emerald-700",
+      color: "bg-success-surface text-success-foreground",
     },
     {
       label: "Tareas abiertas",
       value: openResult.error ? "—" : openResult.count ?? 0,
       icon: Clock,
-      color: "bg-blue-50 text-blue-700",
+      color: "bg-info-surface text-info-foreground",
     },
     {
       label: "Completadas",
       value: completedResult.error ? "—" : completedResult.count ?? 0,
       icon: CheckCircle2,
-      color: "bg-emerald-50 text-emerald-700",
+      color: "bg-success-surface text-success-foreground",
     },
     {
       label: "Vencidas",
       value: overdueResult.error ? "—" : overdueResult.count ?? 0,
       icon: AlertTriangle,
-      color: "bg-red-50 text-red-700",
+      color: "bg-danger-surface text-danger-foreground",
     },
   ];
 
+  // La siguiente página conserva tanto los filtros visibles como el expediente del que se inició la
+  // búsqueda.
   function pageHref(nextPage: number) {
     const search = new URLSearchParams();
 
@@ -276,7 +287,7 @@ async function Content({ searchParams }: Props) {
             className={panelClass + " p-5"}
           >
             <div className="flex items-center justify-between">
-              <p className="text-sm text-[#63756b]">
+              <p className="text-sm text-app-subtle">
                 {metric.label}
               </p>
 
@@ -296,15 +307,15 @@ async function Content({ searchParams }: Props) {
       </div>
 
       {caseId && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#dce4da] bg-emerald-50 p-4">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-app-border bg-success-surface p-4">
           <div>
-            <p className="text-sm font-medium text-[#20563e]">
+            <p className="text-sm font-medium text-app-accent">
               Mostrando tareas de un expediente
             </p>
 
             <Link
               href={`/expedientes/${caseId}`}
-              className="mt-1 inline-block text-xs text-[#20563e] hover:underline"
+              className="mt-1 inline-block text-xs text-app-accent hover:underline"
             >
               Volver al expediente
             </Link>
@@ -317,10 +328,10 @@ async function Content({ searchParams }: Props) {
       )}
 
       <section className={panelClass + " overflow-hidden"}>
-        <form
+        <FilterForm
           key={JSON.stringify([caseId, q, status, priority, type, overdueOnly])}
-          method="GET"
-          className="grid gap-3 border-b border-[#e0e6df] p-5 md:grid-cols-2 xl:grid-cols-5"
+          action="/tareas"
+          className="grid gap-3 border-b border-app-border p-5 md:grid-cols-2 xl:grid-cols-5"
         >
           {caseId && (
             <input type="hidden" name="case" value={caseId} />
@@ -329,7 +340,7 @@ async function Content({ searchParams }: Props) {
           <div className="relative">
             <Search
               size={17}
-              className="absolute left-3 top-3.5 text-[#63756b]"
+              className="absolute left-3 top-3.5 text-app-subtle"
             />
 
             <input
@@ -402,21 +413,21 @@ async function Content({ searchParams }: Props) {
             </Link>
           </div>
 
-          <label className="flex items-center gap-2 text-sm text-[#63756b]">
+          <label className="flex items-center gap-2 text-sm text-app-subtle">
             <input
               type="checkbox"
               name="overdue"
               value="yes"
               defaultChecked={overdueOnly}
-              className="accent-[#20563e]"
+              className="accent-app-control"
             />
 
             Solo tareas vencidas
           </label>
-        </form>
+        </FilterForm>
 
         {result.error || casesResult.error ? (
-          <p role="alert" className="p-6 text-sm text-red-700">
+          <p role="alert" className="p-6 text-sm text-danger-foreground">
             No se pudieron cargar las tareas.
           </p>
         ) : !tasks.length ? (
@@ -430,7 +441,7 @@ async function Content({ searchParams }: Props) {
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#f7f8f5] text-xs text-[#63756b]">
+                <thead className="bg-app-background text-xs text-app-subtle">
                   <tr>
                     <th className="px-5 py-3">Tarea</th>
                     <th className="px-5 py-3">Expediente</th>
@@ -441,7 +452,7 @@ async function Content({ searchParams }: Props) {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-[#e0e6df]">
+                <tbody className="divide-y divide-app-border">
                   {tasks.map((task) => {
                     const linkedCase = casesById.get(task.case_id);
 
@@ -456,7 +467,7 @@ async function Content({ searchParams }: Props) {
                     return (
                       <tr
                         key={task.id}
-                        className="hover:bg-[#f7f8f5]"
+                        className="hover:bg-app-background"
                       >
                         <td className="px-5 py-4">
                           <p className="min-w-40 font-medium">
@@ -464,13 +475,13 @@ async function Content({ searchParams }: Props) {
                           </p>
 
                           {task.origin === "ai_confirmed" && (
-                            <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-medium text-[#20563e]">
+                            <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-success-surface px-2 py-1 text-[10px] font-medium text-app-accent">
                               <Sparkles size={12} />
                               Creada con IA
                             </span>
                           )}
 
-                          <p className="mt-1 text-xs text-[#63756b]">
+                          <p className="mt-1 text-xs text-app-subtle">
                             {taskTypeLabels[task.type]}
                           </p>
                         </td>
@@ -478,7 +489,7 @@ async function Content({ searchParams }: Props) {
                         <td className="px-5 py-4">
                           <Link
                             href={`/expedientes/${task.case_id}`}
-                            className="font-medium text-[#20563e] hover:underline"
+                            className="font-medium text-app-accent hover:underline"
                           >
                             {linkedCase?.reference ?? "Ver expediente"}
                           </Link>
@@ -489,14 +500,14 @@ async function Content({ searchParams }: Props) {
                         </td>
 
                         <td className="whitespace-nowrap px-5 py-4">
-                          <p className={overdue ? "font-medium text-red-700" : ""}>
+                          <p className={overdue ? "font-medium text-danger-foreground" : ""}>
                             {task.due_date
                               ? formatTaskDate(task.due_date)
                               : "Sin fecha"}
                           </p>
 
                           {task.due_time && (
-                            <p className="mt-1 text-xs text-[#63756b]">
+                            <p className="mt-1 text-xs text-app-subtle">
                               {task.due_time.slice(0, 5)}
                             </p>
                           )}
@@ -516,7 +527,7 @@ async function Content({ searchParams }: Props) {
                                 <Link
                                   href={`/tareas/${task.id}/editar`}
                                   aria-label={`Editar ${task.title}`}
-                                  className="grid size-9 place-items-center rounded-lg border border-[#dce4da] text-[#20563e] hover:bg-emerald-50"
+                                  className="grid size-9 place-items-center rounded-lg border border-app-border text-app-accent hover:bg-success-surface"
                                 >
                                   <Pencil size={16} />
                                 </Link>
@@ -530,7 +541,7 @@ async function Content({ searchParams }: Props) {
                               />
                             </div>
                           ) : (
-                            <span className="text-xs text-[#63756b]">
+                            <span className="text-xs text-app-subtle">
                               Solo lectura
                             </span>
                           )}
@@ -542,8 +553,8 @@ async function Content({ searchParams }: Props) {
               </table>
             </div>
 
-            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e6df] p-5">
-              <p className="text-xs text-[#63756b]">
+            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-app-border p-5">
+              <p className="text-xs text-app-subtle">
                 {result.count ?? 0} tareas · Página {page} de {totalPages}
               </p>
 

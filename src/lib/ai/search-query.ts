@@ -1,3 +1,8 @@
+// Convierte una pregunta en términos útiles para la búsqueda documental. Elimina palabras frecuentes y
+// limita la consulta que se envía al índice.
+
+// Se omiten términos muy frecuentes en preguntas para que el buscador dé más peso a lo que identifica
+// el documento.
 const stopWords = new Set([
   "que",
   "qué",
@@ -52,6 +57,7 @@ const stopWords = new Set([
   "más",
 ]);
 
+// Normaliza la consulta, conserva términos distintos y limita la lista antes de construir la búsqueda.
 export function buildSearchQuery(
   question: string
 ): string {

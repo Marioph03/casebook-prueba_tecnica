@@ -1,3 +1,6 @@
+// Define los mensajes que puede mostrar la conversación y los ejemplos disponibles en cada ámbito.
+// Separa un mensaje de texto de una propuesta con datos de actuación.
+
 import type {
   AssistantAnswer,
 } from "./assistant-model";
@@ -12,6 +15,7 @@ export interface ChatCaseOption {
   title: string;
 }
 
+// El valor de role determina qué datos adicionales existen y qué componente los puede mostrar.
 export type ChatMessage =
   | {
       id: string;
@@ -61,6 +65,8 @@ export const generalSuggestions = [
   },
 ] as const;
 
+// Estas preguntas solo se ofrecen cuando hay un expediente seleccionado, porque se refieren a sus
+// propios documentos y actuaciones.
 export const caseSuggestions = [
   {
     title: "Resumir expediente",

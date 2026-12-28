@@ -1,3 +1,5 @@
+// Distingue visualmente el estado de almacenamiento del archivo y el estado de su lectura.
+
 import {
   storageStatusLabels,
   readingStatusLabels,
@@ -19,9 +21,9 @@ const baseClass =
   "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium";
 
 const storageStyles: Record<StorageStatus, string> = {
-  pending: "bg-amber-50 text-amber-700",
-  stored: "bg-emerald-50 text-emerald-700",
-  error: "bg-red-50 text-red-700",
+  pending: "bg-warning-surface text-warning-foreground",
+  stored: "bg-success-surface text-success-foreground",
+  error: "bg-danger-surface text-danger-foreground",
 };
 
 const storageIcons = {
@@ -49,7 +51,7 @@ export function DocumentStatusBadge({
         baseClass +
         " " +
         (archived
-          ? "bg-neutral-100 text-neutral-600"
+          ? "bg-app-muted text-app-subtle"
           : storageStyles[status])
       }
     >
@@ -63,12 +65,12 @@ export function DocumentStatusBadge({
 }
 
 const readingStyles: Record<ReadingStatus, string> = {
-  unprocessed: "bg-slate-100 text-slate-600",
-  processing: "bg-blue-50 text-blue-700",
-  indexed: "bg-emerald-50 text-emerald-700",
-  partial: "bg-amber-50 text-amber-700",
-  no_text: "bg-neutral-100 text-neutral-600",
-  error: "bg-red-50 text-red-700",
+  unprocessed: "bg-app-muted text-app-subtle",
+  processing: "bg-info-surface text-info-foreground",
+  indexed: "bg-success-surface text-success-foreground",
+  partial: "bg-warning-surface text-warning-foreground",
+  no_text: "bg-app-muted text-app-subtle",
+  error: "bg-danger-surface text-danger-foreground",
 };
 
 const readingIcons = {

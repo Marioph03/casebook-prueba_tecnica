@@ -1,3 +1,6 @@
+// Lee los bytes de PDF y TXT de forma acotada. Conserva el número de página disponible y registra si
+// solo se pudo extraer parte del contenido.
+
 import "server-only";
 
 import {
@@ -7,6 +10,7 @@ import {
   type ExtractionResult,
 } from "./indexing-model";
 
+// Quita caracteres de control y reduce el espaciado sin eliminar la separación entre párrafos.
 function normalizeText(text: string): string {
   return text
     .replace(/\u0000/g, "")
@@ -16,6 +20,8 @@ function normalizeText(text: string): string {
     .trim();
 }
 
+// Procesa un número limitado de páginas y de caracteres. Libera cada página al terminar y cierra el
+// lector incluso si se produce un error.
 async function extractPdf(
   bytes: Uint8Array
 ): Promise<ExtractionResult> {
@@ -117,6 +123,7 @@ async function extractPdf(
   }
 }
 
+// Decodifica el archivo como UTF-8 y aplica el mismo límite de texto que se usa para los PDF.
 function extractTxt(
   bytes: Uint8Array
 ): ExtractionResult {
@@ -152,6 +159,7 @@ function extractTxt(
   };
 }
 
+// El tipo validado del documento decide qué lector se usa.
 export async function extractDocumentText(
   bytes: Uint8Array,
   mimeType: string

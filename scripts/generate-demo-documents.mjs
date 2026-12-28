@@ -1,3 +1,6 @@
+// Genera los textos ficticios que se usan para demostrar la carga y lectura de documentos. Se puede
+// ejecutar desde la raíz del proyecto y escribe en demo/documents.
+
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -5,6 +8,7 @@ const directory = "demo/documents";
 
 mkdirSync(directory, { recursive: true });
 
+// Cada entrada conserva el nombre del archivo y el texto que aparecerá en el documento ficticio.
 const documents = [
   {
     filename: "01-comunicacion-despido.txt",
@@ -225,6 +229,7 @@ Sin validez jurídica.`,
   },
 ];
 
+// Cada documento se escribe en UTF-8 para conservar tildes y otros caracteres del texto.
 for (const document of documents) {
   writeFileSync(
     join(directory, document.filename),

@@ -1,3 +1,6 @@
+-- Registra un borrador de actuación para un expediente que admite cambios. El registro queda pendiente
+-- de la confirmación de su creador.
+
 create function public.create_ai_task_proposal(
   p_org_id uuid,
   p_case_id uuid,
@@ -22,6 +25,8 @@ begin
     raise exception 'ACCESS_DENIED';
   end if;
 
+  -- Antes de guardar se comprueba que el cliente esté disponible y que el expediente siga abierto a
+  -- actuaciones.
   if not exists (
     select 1
     from public.cases c
@@ -37,6 +42,7 @@ begin
     raise exception 'CASE_NOT_AVAILABLE';
   end if;
 
+  -- La propuesta guarda como dueño al usuario autenticado y recibe su estado inicial de la tabla.
   insert into lexdesk_private.ai_task_proposals (
     org_id,
     case_id,

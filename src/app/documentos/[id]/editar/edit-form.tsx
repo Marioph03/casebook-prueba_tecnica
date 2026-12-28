@@ -1,3 +1,6 @@
+// Permite corregir la información con la que aparece un documento en LexDesk. La versión ayuda a
+// detectar si otra persona modificó la misma ficha.
+
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -49,7 +52,7 @@ export function EditDocumentForm({
     useState<string | null>(null);
 
   const labelClass =
-    "mb-2 block text-sm font-medium text-[#23372e]";
+    "mb-2 block text-sm font-medium text-app-foreground";
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
@@ -197,10 +200,10 @@ export function EditDocumentForm({
         </fieldset>
       </section>
 
-      <div className="flex items-start gap-3 rounded-xl border border-[#d4dfd4] bg-[#f7f8f5] p-5">
+      <div className="flex items-start gap-3 rounded-xl border border-app-input bg-app-background p-5">
         <LockKeyhole
           size={21}
-          className="shrink-0 text-[#20563e]"
+          className="shrink-0 text-app-accent"
         />
 
         <div>
@@ -208,7 +211,7 @@ export function EditDocumentForm({
             Archivo original protegido
           </p>
 
-          <p className="mt-2 text-sm leading-6 text-[#63756b]">
+          <p className="mt-2 text-sm leading-6 text-app-subtle">
             Puedes modificar los metadatos, pero no
             reemplazar el archivo original ni cambiar
             su cliente o expediente asociado.
@@ -219,7 +222,7 @@ export function EditDocumentForm({
       {error && (
         <div
           role="alert"
-          className="flex gap-2 rounded-lg bg-red-50 p-4 text-sm text-red-700"
+          className="flex gap-2 rounded-lg bg-danger-surface p-4 text-sm text-danger-foreground"
         >
           <AlertCircle
             size={18}

@@ -1,3 +1,5 @@
+// Abre el formulario de alta y carga los clientes que pueden recibir un expediente dentro del despacho.
+
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -36,7 +38,7 @@ async function Content() {
     <WorkspaceShell workspace={workspace}>
       <Link
         href="/expedientes"
-        className="mb-5 inline-flex items-center gap-2 text-sm text-[#20563e] hover:underline"
+        className="mb-5 inline-flex items-center gap-2 text-sm text-app-accent hover:underline"
       >
         <ArrowLeft size={16} />
         Expedientes
@@ -48,7 +50,7 @@ async function Content() {
       />
 
       {error ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-danger-foreground">
           No se pudieron cargar los clientes.
         </p>
       ) : !clients?.length ? (

@@ -1,3 +1,5 @@
+-- Cambia a descartada una propuesta pendiente cuando su creador sigue perteneciendo al despacho.
+
 create function public.discard_ai_task_proposal(
   p_proposal_id uuid
 )
@@ -11,6 +13,7 @@ begin
     raise exception 'ACCESS_DENIED';
   end if;
 
+  -- La condición del estado impide descartar una propuesta que se acaba de confirmar.
   update lexdesk_private.ai_task_proposals
   set status = 'discarded'
   where id = p_proposal_id

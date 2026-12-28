@@ -1,3 +1,6 @@
+// Da de alta y edita los datos generales del expediente. Comprueba los permisos, valida las fechas y
+// evita sobrescribir una edición concurrente.
+
 "use server";
 
 import { revalidatePath } from "next/cache";

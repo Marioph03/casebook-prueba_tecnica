@@ -1,3 +1,6 @@
+// Aplica cambios de estado, archivo y restauración en expedientes. Comprueba el permiso, el estado
+// actual y el motivo antes de escribir.
+
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -43,6 +46,7 @@ function failure(message: string): LifecycleState {
   };
 }
 
+// Prepara solo los campos de la acción elegida y comprueba la versión antes de aplicar el cambio.
 export async function updateCaseLifecycle(
   _state: LifecycleState,
   form: FormData
@@ -91,6 +95,8 @@ export async function updateCaseLifecycle(
 
   const currentStatus = item.status as CaseStatus;
 
+  // Cada operación escribe únicamente los campos necesarios para el cambio de estado, archivo o
+  // restauración.
   let payload: {
     status?: CaseStatus;
     transition_reason?: string | null;

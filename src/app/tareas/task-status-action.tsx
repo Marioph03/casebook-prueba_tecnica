@@ -1,3 +1,6 @@
+// Permite cambiar el estado de una tarea desde el listado. Presenta confirmación y errores sin abrir el
+// formulario completo de edición.
+
 "use client";
 
 import { useState } from "react";
@@ -81,7 +84,7 @@ export function TaskStatusAction({
             setNextStatus(event.target.value);
             setError(null);
           }}
-          className="h-9 max-w-36 rounded-lg border border-[#dce4da] bg-white px-2 text-xs"
+          className="h-9 max-w-36 rounded-lg border border-app-border bg-app-surface px-2 text-xs"
         >
           <option value="">Cambiar estado</option>
 
@@ -100,7 +103,7 @@ export function TaskStatusAction({
           disabled={!nextStatus || busy}
           onClick={execute}
           aria-label="Confirmar cambio de estado"
-          className="grid size-9 place-items-center rounded-lg border border-[#dce4da] text-[#20563e] hover:bg-emerald-50 disabled:opacity-40"
+          className="grid size-9 place-items-center rounded-lg border border-app-border text-app-accent hover:bg-success-surface disabled:opacity-40"
         >
           {busy ? (
             <LoaderCircle size={16} className="animate-spin" />
@@ -111,7 +114,7 @@ export function TaskStatusAction({
       </div>
 
       {error && (
-        <p role="alert" className="mt-2 max-w-48 text-xs text-red-700">
+        <p role="alert" className="mt-2 max-w-48 text-xs text-danger-foreground">
           {error}
         </p>
       )}

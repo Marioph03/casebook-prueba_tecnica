@@ -1,3 +1,6 @@
+// Muestra documentos desde la ficha de un cliente o de un expediente. El expediente limita la consulta
+// a sus archivos, mientras que el cliente reúne todos los suyos.
+
 import Link from "next/link";
 
 import {
@@ -94,9 +97,9 @@ export async function RelatedDocuments({
 
   return (
     <section className={panelClass + " overflow-hidden"}>
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e0e6df] p-5">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-app-border p-5">
         <div className="flex items-center gap-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-emerald-50 text-[#20563e]">
+          <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-success-surface text-app-accent">
             <FolderOpen size={22} />
           </div>
 
@@ -105,7 +108,7 @@ export async function RelatedDocuments({
               Documentación
             </h2>
 
-            <p className="mt-1 text-xs text-[#63756b]">
+            <p className="mt-1 text-xs text-app-subtle">
               {error
                 ? "Documentos asociados"
                 : `${total} ${total === 1 ? "documento disponible" : "documentos disponibles"}`}
@@ -127,7 +130,7 @@ export async function RelatedDocuments({
       {error ? (
         <div
           role="alert"
-          className="flex items-center gap-3 p-6 text-sm text-red-700"
+          className="flex items-center gap-3 p-6 text-sm text-danger-foreground"
         >
           <AlertCircle size={20} />
 
@@ -135,7 +138,7 @@ export async function RelatedDocuments({
         </div>
       ) : documents.length === 0 ? (
         <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-          <div className="mb-4 grid size-14 place-items-center rounded-xl bg-[#f7f8f5] text-[#63756b]">
+          <div className="mb-4 grid size-14 place-items-center rounded-xl bg-app-background text-app-subtle">
             <FolderOpen size={28} />
           </div>
 
@@ -143,7 +146,7 @@ export async function RelatedDocuments({
             Todavía no hay documentos
           </h3>
 
-          <p className="mt-2 max-w-sm text-sm leading-6 text-[#63756b]">
+          <p className="mt-2 max-w-sm text-sm leading-6 text-app-subtle">
             {canUpload
               ? "Incorpora contratos, escritos, resoluciones u otros documentos relacionados."
               : "No hay documentación activa asociada a este registro."}
@@ -162,19 +165,19 @@ export async function RelatedDocuments({
         </div>
       ) : (
         <>
-          <div className="divide-y divide-[#e0e6df]">
+          <div className="divide-y divide-app-border">
             {documents.map((document) => (
               <Link
                 key={document.id}
                 href={`/documentos/${document.id}`}
-                className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[#f7f8f5]"
+                className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-app-background"
               >
                 <div
                   className={
                     "grid size-11 shrink-0 place-items-center rounded-lg " +
                     (document.mime_type === "application/pdf"
-                      ? "bg-red-50 text-red-600"
-                      : "bg-blue-50 text-blue-600")
+                      ? "bg-danger-surface text-danger-foreground"
+                      : "bg-info-surface text-info-foreground")
                   }
                 >
                   <FileText size={23} />
@@ -182,13 +185,13 @@ export async function RelatedDocuments({
 
                 <div className="min-w-0 flex-1">
                   <p
-                    className="truncate text-sm font-medium group-hover:text-[#20563e]"
+                    className="truncate text-sm font-medium group-hover:text-app-accent"
                     title={document.display_name}
                   >
                     {document.display_name}
                   </p>
 
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#63756b]">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-app-subtle">
                     <span>
                       {documentCategoryLabels[document.category]}
                     </span>
@@ -209,20 +212,20 @@ export async function RelatedDocuments({
 
                 <ArrowRight
                   size={18}
-                  className="shrink-0 text-[#63756b] transition-transform group-hover:translate-x-1 group-hover:text-[#20563e]"
+                  className="shrink-0 text-app-subtle transition-transform group-hover:translate-x-1 group-hover:text-app-accent"
                 />
               </Link>
             ))}
           </div>
 
-          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e6df] px-5 py-4">
-            <p className="text-xs text-[#63756b]">
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-app-border px-5 py-4">
+            <p className="text-xs text-app-subtle">
               Mostrando {documents.length} de {total}
             </p>
 
             <Link
               href={listHref}
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#20563e] hover:underline"
+              className="inline-flex items-center gap-2 text-sm font-medium text-app-accent hover:underline"
             >
               Ver todos los documentos
 

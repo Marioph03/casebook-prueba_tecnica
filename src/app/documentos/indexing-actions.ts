@@ -1,3 +1,6 @@
+// Lee un documento privado y prepara los fragmentos que podrá encontrar el asistente. Comprueba la
+// integridad del archivo antes de pasar su contenido al lector.
+
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -83,7 +86,7 @@ export async function indexDocument(
   }
 
   try {
-    // Download with the authenticated user's permissions.
+    // Se descarga con la sesión del usuario para aplicar los permisos del archivo privado.
 
     const { data: file, error: downloadError } =
       await supabase.storage
@@ -98,6 +101,8 @@ export async function indexDocument(
       await file.arrayBuffer()
     );
 
+    // La huella debe coincidir con la registrada al subir el documento para analizar exactamente ese
+    // binario.
     const validation = validateDocumentBytes(
       bytes,
       document.mime_type as DocumentMimeType,
@@ -117,13 +122,16 @@ export async function indexDocument(
         document.mime_type
       );
 
+    // La extracción produce páginas. El índice las convierte en fragmentos y calcula el estado de
+    // lectura.
     const index =
       buildDocumentIndex(extraction);
 
-    // The privileged client never leaves the server.
+    // Solo el cliente de servidor tiene permiso para reemplazar el índice en Supabase.
 
     const admin = createAdminClient();
 
+    // El procedimiento de Supabase sustituye los fragmentos y el estado en la misma operación.
     const { error: indexError } =
       await admin.rpc(
         "replace_document_index",

@@ -1,3 +1,6 @@
+// Reúne las formas de los datos de expedientes y su presentación. Contiene las transiciones que se
+// ofrecen en la interfaz y cuándo necesitan motivo.
+
 // Las pantallas comparten estos estados con la base y los presentan con una etiqueta y un color.
 export type CaseStatus =
   | "open"
@@ -74,6 +77,8 @@ export interface CaseClientOption {
   name: string;
 }
 
+// La interfaz solo ofrece destinos que corresponden al estado actual. La base vuelve a comprobar la
+// regla al guardar.
 export const caseTransitions: Record<CaseStatus, CaseStatus[]> = {
   open: ["in_progress", "on_hold", "closed"],
   in_progress: ["on_hold", "closed"],
@@ -92,6 +97,7 @@ export interface CaseDetail extends CaseFormData {
   updated_at: string;
 }
 
+// Cerrar o reabrir un expediente deja constancia del motivo en su historial.
 export function requiresTransitionReason(
   current: CaseStatus,
   next: CaseStatus
