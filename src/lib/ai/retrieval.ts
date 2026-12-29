@@ -3,7 +3,7 @@
 
 import "server-only";
 
-import { requireWorkspace } from "@/lib/auth/workspace";
+import type { WorkspaceContext } from "@/lib/auth/workspace";
 
 import { buildSearchQuery } from "./search-query";
 
@@ -28,11 +28,9 @@ interface SearchRow {
 const MAX_CONTEXT_CHARACTERS = 22000;
 
 export async function retrieveAssistantContext(
-  request: AssistantRequest
+  request: AssistantRequest,
+  { supabase, workspace }: WorkspaceContext,
 ): Promise<RetrievedContext> {
-  const { supabase, workspace } =
-    await requireWorkspace();
-
   const sources: AssistantSource[] = [];
 
   const warnings: string[] = [];

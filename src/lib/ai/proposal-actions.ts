@@ -12,6 +12,8 @@ import {
 import {
   requireWorkspace,
 } from "@/lib/auth/workspace";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { consumeAssistantQuota } from "@/lib/ai/quota";
 
 import {
   isAssistantEnabled,
@@ -63,10 +65,12 @@ export async function proposeTask(
           reference,
           title,
           status,
-          archived_at
+          archived_at,
+          client:clients!inner(archived_at)
         `)
         .eq("org_id", workspace.orgId)
         .eq("id", parsed.data.caseId)
+        .is("client.archived_at", null)
         .maybeSingle();
 
     if (
@@ -82,23 +86,8 @@ export async function proposeTask(
       };
     }
 
-    const {
-      data: allowed,
-      error: limitError,
-    } = await supabase.rpc(
-      "consume_ai_request",
-      {
-        p_org_id: workspace.orgId,
-      }
-    );
-
-    if (limitError || !allowed) {
-      return {
-        success: false,
-        error:
-          "No hay consultas de IA disponibles en este momento.",
-      };
-    }
+    const quotaError = await consumeAssistantQuota(workspace);
+    if (quotaError) return { success: false, error: quotaError };
 
     // El modelo interpreta el borrador después de que se comprueben el expediente y la cuota del
     // despacho.
@@ -135,10 +124,12 @@ export async function proposeTask(
     const {
       data: proposalId,
       error: proposalError,
-    } = await supabase.rpc(
+    } = await createAdminClient().rpc(
       "create_ai_task_proposal",
       {
         p_org_id: workspace.orgId,
+
+        p_user_id: workspace.userId,
 
         p_case_id: item.id,
 
@@ -173,6 +164,14 @@ export async function proposeTask(
           error:
             "Has alcanzado el límite temporal de propuestas. Inténtalo más tarde.",
         };
+      }
+
+      if (message.includes("CASE_NOT_AVAILABLE")) {
+        return { success: false, error: "El expediente ya no admite nuevas actuaciones." };
+      }
+
+      if (message.includes("AI_ACCESS_DENIED")) {
+        return { success: false, error: "Ya no tienes acceso al despacho." };
       }
 
       return {
@@ -233,6 +232,13 @@ export async function confirmTaskProposal(
     );
 
   if (error || !taskId) {
+    if (error?.message.includes("PROPOSAL_NOT_PENDING") || error?.message.includes("PROPOSAL_ORIGIN_UNVERIFIED")) {
+      return {
+        success: false,
+        error: "La propuesta ya no está disponible. Recarga el asistente y genera una nueva.",
+      };
+    }
+
     const expired =
       error?.message.includes(
         "PROPOSAL_EXPIRED"

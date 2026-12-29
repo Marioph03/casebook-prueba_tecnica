@@ -20,13 +20,10 @@ import {
   isAssistantEnabled,
 } from "@/lib/ai/provider";
 
-// La cuota se consume en el servidor antes de realizar la llamada al modelo, usando la organización de
-// la sesión.
 export async function askAssistant(
   input: unknown
 ): Promise<AssistantResult> {
-  const { supabase, workspace } =
-    await requireWorkspace();
+  const context = await requireWorkspace();
 
   const parsed =
     assistantRequestSchema.safeParse(input);
@@ -50,33 +47,7 @@ export async function askAssistant(
   }
 
   try {
-    const { data: allowed, error } =
-      await supabase.rpc(
-        "consume_ai_request",
-        {
-          p_org_id: workspace.orgId,
-        }
-      );
-
-    if (error) {
-      return {
-        success: false,
-
-        error:
-          "No se pudo verificar el límite de consultas.",
-      };
-    }
-
-    if (!allowed) {
-      return {
-        success: false,
-
-        error:
-          "Se ha alcanzado el límite diario de consultas del despacho.",
-      };
-    }
-
-    return await generateAssistantAnswer(parsed.data);
+    return await generateAssistantAnswer(parsed.data, context);
   } catch (error) {
     if (
       error instanceof Error &&

@@ -3,6 +3,8 @@
 
 import "server-only";
 
+import type { WorkspaceContext } from "@/lib/auth/workspace";
+
 import {
   generateText,
   NoObjectGeneratedError,
@@ -27,18 +29,20 @@ import {
 import {
   ASSISTANT_SYSTEM_PROMPT,
 } from "./system-prompt";
+import { consumeAssistantQuota } from "./quota";
 
 // Recupera primero las fuentes autorizadas. Luego valida que el modelo cite fuentes existentes y limita
 // a un reintento las respuestas sin referencias verificables.
 export async function generateAssistantAnswer(
-  request: AssistantRequest
+  request: AssistantRequest,
+  workspaceContext: WorkspaceContext,
 ): Promise<AssistantResult> {
   if (!isAssistantEnabled()) {
     throw new Error("AI_DISABLED");
   }
 
   const context =
-    await retrieveAssistantContext(request);
+    await retrieveAssistantContext(request, workspaceContext);
 
   // Sin fuentes disponibles, no hace falta consultar al proveedor.
 
@@ -57,6 +61,9 @@ export async function generateAssistantAnswer(
       },
     };
   }
+
+  const quotaError = await consumeAssistantQuota(workspaceContext.workspace);
+  if (quotaError) return { success: false, error: quotaError };
 
   const currentDate =
     new Intl.DateTimeFormat("es-ES", {
