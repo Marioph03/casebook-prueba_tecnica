@@ -163,7 +163,7 @@ export function TaskProposalCard({
     },
     {
       label: "Origen",
-      value: "LexDesk AI",
+      value: "Casebook AI",
     },
   ];
 

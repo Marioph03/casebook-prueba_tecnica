@@ -1,13 +1,32 @@
-import { Scale } from "lucide-react";
+import Image from "next/image";
+import { PRODUCT_NAME } from "@/lib/brand";
 
-// El sello y el nombre identifican LexDesk tanto en el acceso como en el espacio de trabajo.
-export function BrandMark() {
+type BrandMarkProps = {
+  surface?: "dark" | "theme";
+  compactOnMobile?: boolean;
+};
+
+// El acceso adapta la firma al tema. La barra lateral mantiene su fondo verde en ambos temas.
+export function BrandMark({ surface = "dark", compactOnMobile = false }: BrandMarkProps) {
   return (
-    <span className="inline-flex items-center gap-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-sm border border-brand-gold text-brand-gold">
-        <Scale size={19} strokeWidth={1.5} aria-hidden="true" />
+    <span className="inline-flex shrink-0 items-center">
+      <span className="sr-only">{PRODUCT_NAME}</span>
+      {compactOnMobile && (
+        <Image src="/brand/casebook-icon.svg" alt="" width={36} height={36} unoptimized className="min-[400px]:hidden" />
+      )}
+      <span className={compactOnMobile ? "hidden min-[400px]:block" : undefined}>
+        {surface === "theme" && (
+          <Image src="/brand/casebook-light.svg" alt="" width={160} height={36} unoptimized className="dark:hidden" />
+        )}
+        <Image
+          src="/brand/casebook-horizontal.svg"
+          alt=""
+          width={160}
+          height={36}
+          unoptimized
+          className={surface === "theme" ? "hidden dark:block" : undefined}
+        />
       </span>
-      <span className="text-xl leading-none font-semibold tracking-[-0.035em]">LexDesk</span>
     </span>
   );
 }

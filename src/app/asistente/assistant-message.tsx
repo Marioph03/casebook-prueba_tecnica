@@ -96,7 +96,7 @@ export function AssistantMessage({
       <div className="min-w-0">
         <header className="mb-3 flex items-center gap-3">
           <span className="text-xs font-semibold">
-            {isUser ? "Tu consulta" : "Respuesta de LexDesk AI"}
+            {isUser ? "Tu consulta" : "Respuesta de Casebook AI"}
           </span>
 
           <time

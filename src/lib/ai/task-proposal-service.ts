@@ -22,7 +22,7 @@ import {
 
 const TASK_PROPOSAL_PROMPT = `
 Eres el motor de propuestas de tareas
-de LexDesk AI.
+de Casebook AI.
 
 Tu única función es interpretar solicitudes
 de creación de una actuación jurídica.

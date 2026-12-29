@@ -1,7 +1,5 @@
-# Supabase
+# Supabase en Casebook
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+Este directorio contiene la configuración de Supabase y las migraciones versionadas de Casebook. Las migraciones documentan cómo evolucionan el esquema, las políticas por fila y las funciones de la aplicación.
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
-
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+El esquema `lexdesk_private` y los identificadores históricos de la configuración se conservan para que la aplicación siga siendo compatible con la instancia existente. El cambio de marca no requiere ejecutar migraciones. Los archivos con secretos y el estado temporal de la CLI quedan fuera del repositorio.

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import {
+  caseEventDisplayTitle,
   eventLabels,
   eventSourceLabels,
   formatEventDate,
@@ -160,7 +161,7 @@ export function CaseTimeline({
                 <div className="min-w-0 flex-1 pt-0.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="break-words text-sm font-semibold text-app-foreground">
-                      {event.title}
+                      {caseEventDisplayTitle(event)}
                     </h3>
 
                     <span className={"rounded-md px-2 py-0.5 text-xs font-medium " + iconColor}>

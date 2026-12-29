@@ -1,6 +1,8 @@
 // Define tipos, etiquetas y presentación de fechas para las actuaciones de un expediente. Distingue
 // eventos automáticos, manuales y confirmados mediante IA.
 
+import { ASSISTANT_NAME } from "../brand";
+
 export const manualEventLabels = {
   "manual.note": "Nota jurídica",
   "manual.call": "Llamada telefónica",
@@ -52,6 +54,11 @@ export const eventSourceLabels: Record<EventSource, string> = {
   human: "Manual",
   ai_confirmed: "IA confirmada",
 };
+
+export function caseEventDisplayTitle(event: Pick<CaseEvent, "event_type" | "title">) {
+  // El título de este evento lo genera SQL. La interfaz muestra la marca actual sin alterar el historial.
+  return event.event_type === "ai.task_confirmed" ? "Actuación propuesta por " + ASSISTANT_NAME : event.title;
+}
 
 export function formatEventDate(value: string) {
   return new Intl.DateTimeFormat("es-ES", {

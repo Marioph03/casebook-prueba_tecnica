@@ -1,5 +1,5 @@
 // Muestra los documentos, expedientes y tareas citados por el asistente. Los enlaces permiten comprobar
-// cada referencia en LexDesk.
+// cada referencia en Casebook.
 
 "use client";
 

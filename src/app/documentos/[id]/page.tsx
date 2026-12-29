@@ -94,7 +94,7 @@ async function DocumentContent({ params }: Props) {
                 <dd><DocumentStatusBadge status={document.storage_status} archived={archived} /></dd>
               </div>
               <div>
-                <dt className="mb-1 text-xs text-app-subtle">Lectura para LexDesk AI</dt>
+                <dt className="mb-1 text-xs text-app-subtle">Lectura para Casebook AI</dt>
                 <dd><ReadingStatusBadge status={document.reading_status} /></dd>
               </div>
               {document.client && (

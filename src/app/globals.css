@@ -1,5 +1,5 @@
 /*
- * Define la base visual de LexDesk. Las variables de tema cambian los colores según la preferencia del
+ * Define la base visual de Casebook. Las variables de tema cambian los colores según la preferencia del
  * usuario sin duplicar la estructura de las pantallas.
  */
 
@@ -121,7 +121,7 @@
   --violet-surface: #f5f3ff;
   --violet-foreground: #6d28d9;
 
-  /* Los componentes que usan nombres de Tailwind o shadcn comparten la paleta de LexDesk. */
+  /* Los componentes que usan nombres de Tailwind o shadcn comparten la paleta de Casebook. */
   --background: var(--app-background);
   --foreground: var(--app-foreground);
   --card: var(--app-surface);

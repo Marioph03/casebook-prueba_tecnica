@@ -1,4 +1,4 @@
-// Permite corregir la información con la que aparece un documento en LexDesk. La versión ayuda a
+// Permite corregir la información con la que aparece un documento en Casebook. La versión ayuda a
 // detectar si otra persona modificó la misma ficha.
 
 "use client";

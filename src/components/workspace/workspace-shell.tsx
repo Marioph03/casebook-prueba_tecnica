@@ -20,8 +20,10 @@ import {
   X,
 } from "lucide-react";
 import { logout } from "@/app/login/actions";
+import { ASSISTANT_NAME, PRODUCT_NAME } from "@/lib/brand";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { BrandMark } from "./brand-mark";
+import { GlobalSearch } from "./global-search";
 
 type Props = {
   workspace: { name: string; organizationName: string; role: "admin" | "lawyer" };
@@ -61,7 +63,7 @@ const primaryItems = [
   },
 ];
 
-const assistant = { href: "/asistente", label: "LexDesk AI", icon: Sparkles };
+const assistant = { href: "/asistente", label: ASSISTANT_NAME, icon: Sparkles };
 const settings = { href: "/ajustes", label: "Ajustes", icon: Settings };
 const items = [...primaryItems, assistant, settings];
 type NavigationItem = (typeof items)[number];
@@ -124,8 +126,8 @@ export function WorkspaceShell({ workspace, children }: Props) {
         onKeyDown={closeMenuWithEscape}
       >
         <div className="flex items-center justify-between gap-3 px-5 py-3 md:px-6 md:pt-7 md:pb-6">
-          <Link href="/" className="inline-flex rounded-sm focus-visible:outline-brand-gold">
-            <BrandMark />
+          <Link href="/" aria-label={PRODUCT_NAME + ", inicio"} className="inline-flex rounded-sm focus-visible:outline-brand-gold">
+            <BrandMark compactOnMobile />
           </Link>
           <button
             ref={menuButton}
@@ -190,7 +192,12 @@ export function WorkspaceShell({ workspace, children }: Props) {
                 </ol>
               </nav>
             )}
-            <p className="text-xs leading-5 text-app-subtle">Demostración · Utiliza únicamente datos ficticios.</p>
+            <p className="order-last w-full text-xs leading-5 text-app-subtle xl:order-none xl:ml-auto xl:w-auto">
+              Demostración · Utiliza únicamente datos ficticios.
+            </p>
+            <div className="ml-auto xl:ml-0">
+              <GlobalSearch />
+            </div>
           </div>
         </header>
         <main id="contenido" tabIndex={-1} className="mx-auto min-w-0 max-w-[1440px] px-4 py-6 sm:px-7 lg:px-9 lg:py-8">

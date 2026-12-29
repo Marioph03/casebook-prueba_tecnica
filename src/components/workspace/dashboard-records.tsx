@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { WorkspaceContext } from "@/lib/auth/workspace";
 import type { CaseStatus } from "@/lib/cases/model";
-import { eventLabels, formatEventDate, type CaseEvent } from "@/lib/cases/events";
+import { caseEventDisplayTitle, eventLabels, formatEventDate, type CaseEvent } from "@/lib/cases/events";
 import { shortDate, type ClientStatus } from "@/lib/clients/model";
 import { CaseStatusBadge } from "./case-status-badge";
 import { ClientStatusBadge, panelClass } from "./ui";
@@ -109,7 +109,7 @@ export async function RecentActivity({ supabase, workspace }: WorkspaceContext) 
             const taskTitle = event.event_type.startsWith("tasks.") || event.event_type === "ai.task_confirmed"
               ? event.description
               : null;
-            const title = taskTitle || event.title;
+            const title = taskTitle || caseEventDisplayTitle(event);
 
             return (
               <li key={event.id} className="px-4 py-3 text-sm break-words">

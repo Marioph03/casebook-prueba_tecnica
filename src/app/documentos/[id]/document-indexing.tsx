@@ -114,12 +114,12 @@ export function DocumentIndexing({
 
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">
-            Lectura para LexDesk AI
+            Lectura para Casebook AI
           </h2>
 
           <p className="mt-1 text-xs leading-5 text-app-subtle">
             Prepara el contenido del documento
-            para realizar consultas con LexDesk AI.
+            para realizar consultas con Casebook AI.
           </p>
         </div>
       </header>

@@ -202,7 +202,7 @@ export function AssistantTest({
             />
 
             <h2 className="font-semibold">
-              Respuesta de LexDesk AI
+              Respuesta de Casebook AI
             </h2>
           </div>
 

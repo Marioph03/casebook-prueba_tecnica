@@ -2,7 +2,9 @@
 // que llegan con un expediente preseleccionado.
 
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { z } from "zod";
+import { ASSISTANT_NAME } from "@/lib/brand";
 
 import {
   requireWorkspace,
@@ -24,6 +26,10 @@ import {
 import {
   AssistantChat,
 } from "./assistant-chat";
+
+export const metadata: Metadata = {
+  title: { absolute: ASSISTANT_NAME },
+};
 
 interface Props {
   searchParams: Promise<{
@@ -94,7 +100,7 @@ async function Content({
   return (
     <WorkspaceShell workspace={workspace}>
       <Heading
-        title="LexDesk AI"
+        title={ASSISTANT_NAME}
         description="Tu asistente inteligente para consultar y organizar la información jurídica del despacho."
       />
 

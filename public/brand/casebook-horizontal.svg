@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="36" viewBox="0 0 160 36" role="img" aria-labelledby="casebook-title">
+  <title id="casebook-title">Casebook</title>
+  <rect x=".5" y=".5" width="35" height="35" rx="6" fill="#173D32" stroke="#C3A46D"/>
+  <path d="M18 12.5c-2.5-2.1-5.8-3.1-9.5-2.6v13.8c3.7-.5 7 .5 9.5 2.6 2.5-2.1 5.8-3.1 9.5-2.6V9.9c-3.7-.5-7.5.5-9.5 2.6Zm0 0v13.8" fill="none" stroke="#C3A46D" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/>
+  <path d="M56 15.6a5.8 5.8 0 1 0 0 8.6 M70 14.3v11m0-5.4a5.1 5.7 0 1 0-10.2 0 5.1 5.7 0 1 0 10.2 0Z M83.1 15.5c-1.6-1.2-5.9-2-7.3.2-2.4 3.8 8.8 3.1 7.5 7.4-.8 2.9-5.8 3.1-8.5 1.1 M88 19.7h9.9c0-3.4-1.8-5.4-4.8-5.4s-5.2 2.4-5.2 5.8c0 3.1 2.1 5.5 5.4 5.5 1.7 0 3.1-.6 4.2-1.5 M102.7 8v17.3m0-5.4a5.1 5.7 0 1 1 10.2 0 5.1 5.7 0 1 1-10.2 0Z M127.6 19.9a5.4 5.7 0 1 1-10.8 0 5.4 5.7 0 1 1 10.8 0Z M142.3 19.9a5.4 5.7 0 1 1-10.8 0 5.4 5.7 0 1 1 10.8 0Z M147 8v17.3m9.5-11-9.5 8.4m4-3.6 6 6.2" fill="none" stroke="#F5F3ED" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25"/>
+</svg>

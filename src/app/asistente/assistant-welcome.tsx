@@ -51,7 +51,7 @@ export function AssistantWelcome({
       <p className="mt-3 max-w-lg text-center text-sm leading-6 text-app-subtle">
         Consulta documentación, revisa
         expedientes y organiza tus actuaciones
-        con el asistente inteligente de LexDesk.
+        con el asistente inteligente de Casebook.
       </p>
 
       <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">

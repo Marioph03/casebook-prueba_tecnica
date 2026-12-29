@@ -10,7 +10,7 @@ export function AssistantShortcut() {
       <div className="min-w-0">
         <h2 id="dashboard-assistant-heading" className="flex items-center gap-2 text-sm font-medium">
           <Sparkles size={16} aria-hidden="true" className="text-app-accent" />
-          LexDesk AI
+          Casebook AI
         </h2>
         <p className="mt-1 text-xs leading-5 text-app-subtle">Consulta documentos, expedientes y tareas de tu despacho.</p>
       </div>

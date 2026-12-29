@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-labelledby="casebook-title">
+  <title id="casebook-title">Casebook</title>
+  <rect x=".5" y=".5" width="35" height="35" rx="6" fill="#173D32" stroke="#C3A46D"/>
+  <path d="M18 12.5c-2.5-2.1-5.8-3.1-9.5-2.6v13.8c3.7-.5 7 .5 9.5 2.6 2.5-2.1 5.8-3.1 9.5-2.6V9.9c-3.7-.5-7.5.5-9.5 2.6Zm0 0v13.8" fill="none" stroke="#C3A46D" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/>
+</svg>

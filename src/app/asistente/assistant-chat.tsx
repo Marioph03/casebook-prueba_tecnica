@@ -359,7 +359,7 @@ export function AssistantChat({
       <div
         ref={transcriptRef}
         role="log"
-        aria-label="Conversación con LexDesk AI"
+        aria-label="Conversación con Casebook AI"
         aria-live="polite"
         aria-relevant="additions"
         tabIndex={0}
@@ -398,7 +398,7 @@ export function AssistantChat({
                   className="py-5"
                 >
                   <div className="space-y-3">
-                    <p className="text-xs font-semibold text-app-accent">Propuesta de LexDesk AI</p>
+                    <p className="text-xs font-semibold text-app-accent">Propuesta de Casebook AI</p>
 
                     <p className="text-sm leading-6">
                       {message.content}
