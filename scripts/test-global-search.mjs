@@ -1,3 +1,5 @@
+// Estas pruebas cubren la preparación de la consulta y el orden visible. La relevancia y los
+// permisos reales se comprueban en el script SQL.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { groupSearchResults, normalizeSearchQuery, searchResultHref } from "../src/lib/search/model.ts";

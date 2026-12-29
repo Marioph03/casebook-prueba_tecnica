@@ -36,6 +36,7 @@ async function Content({ params }: Props) {
     notFound();
   }
 
+  // La consulta trae los campos editables y la versión de la ficha dentro del despacho autenticado.
   const { data: document, error } =
     await supabase
       .from("documents")

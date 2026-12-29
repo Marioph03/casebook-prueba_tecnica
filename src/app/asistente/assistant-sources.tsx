@@ -66,6 +66,8 @@ export function AssistantSources({
         const isExpanded =
           expanded.includes(source.id);
 
+        // Cada respuesta puede volver a numerar sus citas desde S1. El identificador del mensaje evita
+        // que dos referencias distintas compartan el mismo destino.
         const excerptId =
           `${messageId}-${source.id}-excerpt`;
 

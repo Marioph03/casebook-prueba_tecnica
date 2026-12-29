@@ -1,3 +1,5 @@
+// Este contrato se comparte entre el diálogo y la API. Cada tipo de ficha lleva solo los datos
+// que necesita una fila del buscador.
 import type { CaseStatus, Jurisdiction } from "../cases/model";
 import type { ClientStatus, ClientType } from "../clients/model";
 import type { DocumentCategory, ReadingStatus } from "../documents/model";
@@ -32,6 +34,8 @@ export function normalizeSearchQuery(value: string) {
   return value.normalize("NFC").trim().replace(/\s+/gu, " ");
 }
 
+// PostgreSQL ya ha ordenado los resultados por relevancia. Al repartirlos por tipo mantenemos
+// ese orden dentro de cada grupo.
 export function groupSearchResults(results: SearchResult[]) {
   const groups: { [K in SearchResult["kind"]]: Extract<SearchResult, { kind: K }>[] } = {
     client: [],
@@ -50,6 +54,7 @@ export function groupSearchResults(results: SearchResult[]) {
   return groups;
 }
 
+// La ficha de destino sale del tipo y del identificador recibidos, sin usar URLs de la consulta.
 export function searchResultHref(result: SearchResult) {
   return searchGroups[result.kind].path + "/" + result.id;
 }

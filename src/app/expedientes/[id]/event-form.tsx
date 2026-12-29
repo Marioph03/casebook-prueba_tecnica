@@ -41,6 +41,8 @@ const initialState: EventActionState = {
 export function EventForm({ caseId }: Props) {
   const [expanded, setExpanded] = useState(false);
 
+  // La acción devuelve el identificador de la actuación nueva. El formulario lo usa como clave
+  // para limpiar los campos cuando el registro ya se ha guardado.
   const [state, action, pending] = useActionState(
     createCaseEvent,
     initialState

@@ -74,6 +74,7 @@ export function CalendarView({
   tasks,
   renderedAt,
 }: Props) {
+  // Al abrir el mes actual se selecciona hoy. En otro mes se empieza por su primer día.
   const [selectedDate, setSelectedDate] =
     useState(
       today.startsWith(month)
@@ -83,8 +84,12 @@ export function CalendarView({
 
   const days = getCalendarDays(month);
 
+  // La agenda usa el instante del servidor para que el estado de vencimiento sea el mismo durante
+  // el renderizado inicial y al activar sus controles en el navegador.
   const now = new Date(renderedAt);
 
+  // Cada actuación con fecha se asigna a una casilla. El calendario y el panel del día consultan
+  // el mismo conjunto de datos.
   const tasksByDate = new Map<
     string,
     CalendarTask[]

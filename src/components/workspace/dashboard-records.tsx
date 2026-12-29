@@ -16,6 +16,7 @@ type RecentCase = {
   client: { name: string } | null;
 };
 
+// El panel de actividad recibe el expediente junto con cada actuación para enlazarlo sin otra consulta.
 type RecentEvent = Pick<CaseEvent, "id" | "event_type" | "title" | "description" | "occurred_at"> & {
   case: { id: string; reference: string; title: string } | null;
 };
@@ -23,6 +24,7 @@ type RecentEvent = Pick<CaseEvent, "id" | "event_type" | "title" | "description"
 const panelHeader = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-app-border px-4 py-3.5";
 const textLink = "inline-flex items-center gap-1 rounded-sm text-sm font-medium text-app-accent hover:underline";
 
+// El resumen prioriza los expedientes que se han actualizado recientemente y omite los archivados.
 export async function RecentCases({ supabase, workspace }: WorkspaceContext) {
   const { data, error } = await supabase.from("cases")
     .select("id, reference, title, status, updated_at, client:clients(name)")
@@ -132,6 +134,7 @@ export async function RecentActivity({ supabase, workspace }: WorkspaceContext) 
   );
 }
 
+// Esta lista muestra clientes recientes del mismo despacho, aunque todavía no tengan expedientes.
 export async function RecentClients({ supabase, workspace }: WorkspaceContext) {
   const { data, error } = await supabase.from("clients")
     .select("id, name, status, updated_at")

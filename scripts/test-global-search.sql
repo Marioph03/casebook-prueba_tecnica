@@ -83,6 +83,8 @@ from (select '42' as suffix, generate_series(0, 15) as position
       union all select '44', 0) as ch;
 set local session_replication_role = origin;
 
+-- El rol autenticado y el identificador de sesión activan las mismas políticas de lectura
+-- que intervienen cuando el buscador llega a PostgreSQL.
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
 do $$
@@ -133,5 +135,6 @@ begin
   ) = 6, 'Límite independiente por categoría';
 end;
 $$;
+-- La prueba revierte tanto los datos ficticios como los objetos instalados durante esta ejecución.
 rollback;
 \echo 'Pruebas de búsqueda global superadas.'

@@ -49,6 +49,8 @@ export async function RelatedDocuments({
   const { supabase, workspace } =
     await requireWorkspace();
 
+  // El panel trae únicamente archivos almacenados y activos. El total se calcula antes de limitar
+  // la lista a sus cinco incorporaciones más recientes.
   let query = supabase
     .from("documents")
     .select(
@@ -81,6 +83,7 @@ export async function RelatedDocuments({
 
   const total = count ?? 0;
 
+  // El alta y el listado reciben el mismo ámbito para conservar el contexto de la ficha de origen.
   const params = new URLSearchParams({
     client: clientId,
   });

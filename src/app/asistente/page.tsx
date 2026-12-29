@@ -93,6 +93,8 @@ async function Content({
       ? parsedCase.data
       : "";
 
+  // Si el enlace pide un expediente que no se pudo resolver, se avisa en lugar de ampliar la
+  // consulta a todo el despacho.
   const invalidScope =
     Boolean(params.case) &&
     !initialCaseId;

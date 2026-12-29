@@ -31,6 +31,8 @@ async function Content({ searchParams }: Props) {
 
   const params = await searchParams;
 
+  // La agenda envía una fecha de calendario en la URL. Si no es válida, el formulario empieza
+  // sin fecha preseleccionada.
   const parsedDate = z.iso.date().safeParse(params.date);
   const selectedDate = parsedDate.success ? parsedDate.data : undefined;
 

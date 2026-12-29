@@ -42,6 +42,8 @@ interface Props {
   total: number;
 }
 
+// Los tipos conocidos mantienen su icono aunque cambie el título de la actuación. Un tipo nuevo
+// puede aparecer con el icono genérico hasta que tenga uno propio.
 const eventIcons: Record<string, LucideIcon> = {
   "cases.created": PlusCircle,
   "cases.updated": Pencil,

@@ -60,9 +60,12 @@ export function DocumentIndexing({
   const [message, setMessage] =
     useState<string | null>(null);
 
+  // Antes de analizar, el archivo debe estar disponible en Storage y la ficha debe seguir activa.
   const canIndex =
     available && !archived;
 
+  // Un intento que terminó sin texto también cuenta como procesado. La interfaz lo distingue de
+  // un archivo que todavía no se ha analizado.
   const processed =
     status === "indexed" ||
     status === "partial" ||

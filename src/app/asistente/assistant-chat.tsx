@@ -93,6 +93,8 @@ export function AssistantChat({
   const requestLock = useRef(false);
 
   useEffect(() => {
+    // Al llegar una respuesta se desplaza solo el historial. La página conserva su posición y
+    // la animación respeta la preferencia del usuario.
     const transcript = transcriptRef.current;
     if (!transcript || !messages.length) return;
 

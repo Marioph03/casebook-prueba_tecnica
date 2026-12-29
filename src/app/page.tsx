@@ -11,6 +11,7 @@ import { DashboardTasks } from "@/components/workspace/dashboard-tasks";
 import { RecentActivity, RecentCases, RecentClients } from "@/components/workspace/dashboard-records";
 import { LoadState, PanelLoadState, primaryClass, secondaryClass } from "@/components/workspace/ui";
 
+// Estas acciones enlazan con los formularios existentes desde la cabecera del panel.
 const quickActions = [
   { href: "/clientes/nuevo", label: "Nuevo cliente" },
   { href: "/documentos/nuevo", label: "Nuevo documento" },

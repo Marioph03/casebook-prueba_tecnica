@@ -35,6 +35,8 @@ interface StorageProps {
   archived?: boolean;
 }
 
+// El archivo puede seguir almacenado después de archivar su ficha. Esta etiqueta prioriza
+// la situación de la ficha para que no parezca activa en el listado.
 export function DocumentStatusBadge({
   status,
   archived = false,
@@ -80,6 +82,8 @@ const readingIcons = {
   error: AlertCircle,
 };
 
+// Este estado describe el texto que puede usar el asistente. Un archivo puede abrirse aunque
+// su lectura siga pendiente o solo se haya completado en parte.
 export function ReadingStatusBadge({
   status,
 }: {

@@ -1,3 +1,4 @@
+// El panel calcula el saludo y sus tramos de vencimiento con la hora de Madrid.
 import { getMadridTime, getMadridToday, isTaskOpen, isTaskOverdue, type TaskListRow } from "@/lib/tasks/model";
 
 const dateLabel = new Intl.DateTimeFormat("es-ES", {
@@ -9,6 +10,8 @@ export function dashboardSchedule(now: Date) {
   const today = getMadridToday(now);
   const time = getMadridTime(now);
   const hour = Number(time.slice(0, 2));
+  // La ventana incluye hoy y los seis días siguientes. Se suman días sobre una fecha UTC para que
+  // los cambios de hora en Madrid no desplacen la fecha final.
   const lastDay = new Date(`${today}T12:00:00Z`);
   lastDay.setUTCDate(lastDay.getUTCDate() + 6);
 
@@ -26,6 +29,8 @@ export function dashboardSchedule(now: Date) {
   };
 }
 
+// La clasificación usa las mismas reglas que el listado de tareas y deja fuera las actuaciones
+// finalizadas y las que no tienen fecha.
 export function attentionGroup(
   task: Pick<TaskListRow, "due_date" | "due_time" | "status">,
   now: Date

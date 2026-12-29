@@ -67,12 +67,16 @@ export function CaseLifecycle({
 
   const transitions = caseTransitions[status];
 
+  // Una actualización de la ficha puede cambiar los estados permitidos. Si la selección dejó de
+  // ser válida, el control vuelve a mostrar la opción inicial.
   const selectedStatus = transitions.includes(
     nextStatus as CaseStatus
   )
     ? nextStatus
     : "";
 
+  // Cerrar o reabrir requiere dejar constancia del motivo. Las demás transiciones usan el formulario
+  // sin ese campo adicional.
   const needsReason =
     selectedStatus !== "" &&
     requiresTransitionReason(status, selectedStatus);

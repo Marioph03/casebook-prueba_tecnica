@@ -12,6 +12,8 @@ interface Props {
   searchParams: Promise<{ correo?: string }>;
 }
 
+// La ruta de confirmación de correo vuelve a Ajustes con un código. Aquí se traduce a un mensaje
+// conocido, sin mostrar texto arbitrario de la URL.
 const emailMessages = {
   confirmado: "Correo actualizado.",
   pendiente: "Si todavía queda algún enlace de confirmación, ábrelo desde el navegador en el que solicitaste el cambio.",

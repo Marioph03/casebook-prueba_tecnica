@@ -84,6 +84,8 @@ export function WorkspaceShell({ workspace, children }: Props) {
     ? detailLabels.get(lastSegment ?? "") ?? "Detalle"
     : null;
 
+  // En móvil, Escape cierra el menú y devuelve el foco al botón que lo abrió. En escritorio,
+  // el menú es permanente y ese botón queda oculto.
   function closeMenuWithEscape(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== "Escape" || !menuOpen || !menuButton.current?.getClientRects().length) return;
     event.preventDefault();

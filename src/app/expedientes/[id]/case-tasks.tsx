@@ -32,6 +32,8 @@ interface Props {
   renderedAt: string;
 }
 
+// Los contadores describen el expediente completo, aunque el resumen solo muestra una parte
+// de sus actuaciones.
 export function CaseTasks({
   caseId,
   tasks,

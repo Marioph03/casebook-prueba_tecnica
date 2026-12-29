@@ -15,6 +15,8 @@ export function createAdminClient() {
     );
   }
 
+  // Este cliente se usa para operaciones puntuales del servidor. No guarda sesiones de usuario ni
+  // interpreta enlaces de autenticación.
   return createClient(url, key, {
     auth: {
       autoRefreshToken: false,

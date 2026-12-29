@@ -57,6 +57,7 @@ async function Content({ searchParams }: Props) {
 
   const clients = clientsResult.data ?? [];
 
+  // Las opciones del formulario solo incluyen expedientes cuyos clientes también están disponibles.
   const clientIds = new Set(
     clients.map((client) => client.id)
   );
@@ -65,6 +66,8 @@ async function Content({ searchParams }: Props) {
     (item) => clientIds.has(item.client_id)
   );
 
+  // Un expediente válido aporta el cliente asociado. Si no está disponible, conservamos solo
+  // la selección de cliente que figure entre las opciones.
   const initialCase = cases.find(
     (item) => item.id === params.case
   );

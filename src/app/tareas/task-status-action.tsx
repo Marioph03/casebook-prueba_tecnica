@@ -39,6 +39,8 @@ export function TaskStatusAction({
   const [error, setError] =
     useState<string | null>(null);
 
+  // Cancelar pide confirmación. Al guardar se envía la versión visible para que el servidor detecte
+  // si otra persona cambió la tarea entretanto.
   async function execute() {
     if (!nextStatus || busy) return;
 

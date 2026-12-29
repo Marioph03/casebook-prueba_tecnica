@@ -61,6 +61,8 @@ export function EditDocumentForm({
 
     if (busy) return;
 
+    // Leemos el formulario antes de pasar a estado ocupado. Así los controles que se deshabilitan
+    // durante el guardado todavía forman parte de los datos enviados.
     const form = new FormData(event.currentTarget);
 
     setBusy(true);
@@ -93,6 +95,7 @@ export function EditDocumentForm({
         return;
       }
 
+      // La ficha vuelve a pedir sus metadatos cuando se guarda para mostrar los cambios y la versión nueva.
       router.push(`/documentos/${document.id}`);
       router.refresh();
     } catch {

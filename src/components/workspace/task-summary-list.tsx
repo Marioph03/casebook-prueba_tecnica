@@ -48,6 +48,8 @@ export function TaskSummaryList({
   emptyMessage = "No hay tareas registradas.",
   renderedAt,
 }: Props) {
+  // El resumen recibe la hora de renderizado para aplicar el mismo criterio de vencimiento que
+  // la pantalla que lo contiene.
   const now = new Date(renderedAt);
 
   if (!tasks.length) {

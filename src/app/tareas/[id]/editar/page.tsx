@@ -58,6 +58,7 @@ async function Content({ params }: Props) {
     redirect("/tareas");
   }
 
+  // Las condiciones del expediente también determinan si se puede editar una tarea ya existente.
   const { data: linkedCase, error: caseError } =
     await supabase
       .from("cases")

@@ -25,6 +25,8 @@ export function TaskPriorityBadge({ priority }: { priority: TaskPriority }) {
   return <span className={`${statusClass} ${priorityColors[priority]}`}>{taskPriorityLabels[priority]}</span>;
 }
 
+// El vencimiento se calcula al mostrar la tarea. Se añade a la etiqueta sin crear un estado
+// nuevo ni perder el estado guardado.
 export function TaskStatusBadge({ status, overdue = false }: { status: TaskStatus; overdue?: boolean }) {
   const color = overdue ? "bg-danger-surface text-danger-foreground" : statusColors[status];
   const label = taskStatusLabels[status];

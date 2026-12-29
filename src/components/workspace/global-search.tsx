@@ -1,3 +1,5 @@
+// El buscador se abre desde cualquier pantalla privada y envía la consulta cuando el usuario hace
+// una pausa al escribir.
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
@@ -20,6 +22,7 @@ import {
   type SearchResult,
 } from "@/lib/search/model";
 
+// La lista visual y el recorrido con flechas siguen el mismo orden de categorías.
 const groupOrder = ["client", "case", "document"] as const;
 const icons = { client: UsersRound, case: BriefcaseBusiness, document: FileText };
 
@@ -65,6 +68,8 @@ export function GlobalSearch() {
   const active = options[activeIndex];
   const loading = open && canSearch && response === null;
 
+  // Al abrir con el botón guardamos dónde devolver el foco. Al cerrar limpiamos también los filtros
+  // para que la siguiente búsqueda empiece vacía.
   function changeOpen(nextOpen: boolean) {
     if (nextOpen) {
       previousFocus.current = trigger.current;
@@ -78,6 +83,8 @@ export function GlobalSearch() {
   }
 
   useEffect(() => {
+    // El atajo funciona desde toda la pantalla. Si el diálogo ya está abierto, devuelve el foco
+    // al campo sin borrar lo que se estaba escribiendo.
     function openWithShortcut(event: globalThis.KeyboardEvent) {
       if ((!event.ctrlKey && !event.metaKey) || event.altKey || event.shiftKey ||
           event.key.toLowerCase() !== "k" || event.isComposing) return;
@@ -104,6 +111,8 @@ export function GlobalSearch() {
     // Cancelamos también el temporizador si el usuario sigue escribiendo o cierra la ventana.
     const request = new AbortController();
     activeRequest.current = request;
+    // La pausa de 300 ms evita una petición por cada tecla. Solo la petición activa puede publicar
+    // un resultado o un error.
     const timer = window.setTimeout(async () => {
       try {
         const result = await fetch("/api/busqueda", {
@@ -129,12 +138,15 @@ export function GlobalSearch() {
     };
   }, [open, canSearch, query, category, attempt]);
 
+  // Se cancela de inmediato la búsqueda anterior cuando cambian los filtros o el texto útil.
   function resetResults() {
     activeRequest.current?.abort();
     setResponse(null);
     setActiveIndex(0);
   }
 
+  // El foco permanece en el campo para que se pueda seguir escribiendo. Las flechas mueven la
+  // selección entre grupos y Enter abre la ficha marcada.
   function handleInputKey(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing || !options.length) return;
 

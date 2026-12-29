@@ -76,6 +76,7 @@ function MeetingRow({ task }: { task: DashboardTask }) {
   );
 }
 
+// El panel distingue un contador que no se pudo cargar de un cero confirmado por la consulta.
 function countOf(result: { error: unknown; count: number | null }): number | null {
   return result.error ? null : result.count;
 }
@@ -86,6 +87,8 @@ export async function DashboardTasks({ supabase, workspace, now }: WorkspaceCont
   const openStatuses = ["pending", "in_progress"];
   const taskFields = "id, case_id, title, status, priority, due_date, due_time, case:cases(title, reference, status, archived_at)";
 
+  // Las consultas comparten el ámbito y el orden, pero cada bloque pide únicamente las filas
+  // que caben en su resumen.
   const datedTasks = (withCount = false) => supabase
     .from("tasks")
     .select(taskFields, withCount ? { count: "exact" } : undefined)
@@ -95,6 +98,8 @@ export async function DashboardTasks({ supabase, workspace, now }: WorkspaceCont
     .order("due_time", { nullsFirst: false })
     .order("id");
 
+  // Las consultas de los indicadores piden el total exacto, aunque solo se muestren unas pocas filas.
+  // Así cada indicador puede informar de su resultado aunque falle otro bloque.
   const [activeCases, openTasks, overdue, dueToday, upcoming, meetings] = await Promise.all([
     supabase.from("cases").select("id", { head: true, count: "exact" })
       .eq("org_id", orgId).is("archived_at", null).neq("status", "closed"),

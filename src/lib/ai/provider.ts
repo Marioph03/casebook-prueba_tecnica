@@ -5,6 +5,8 @@ import "server-only";
 
 import { createGroq } from "@ai-sdk/groq";
 
+// La bandera conserva su nombre histórico para que el cambio de marca no afecte a los entornos
+// que ya tienen configurado el asistente.
 export function isAssistantEnabled(): boolean {
   return (
     process.env.LEXDESK_AI_ENABLED === "true" &&
