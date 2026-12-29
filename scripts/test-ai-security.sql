@@ -47,6 +47,7 @@ alter table storage.objects enable row level security;
 
 \if :{?fresh_install}
   \ir ../supabase/migrations/20261229120000_ai_security_hardening.sql
+  \ir ../supabase/migrations/20261229130000_guard_archived_client_metadata.sql
   \echo 'Cadena completa instalada en una base sin datos OK.'
   \quit
 \endif

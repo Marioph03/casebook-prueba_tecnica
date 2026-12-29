@@ -275,25 +275,7 @@ export async function finalizeDocument(
   }
 
   if (!validation.valid) {
-    const { data: failed, error: markError } =
-      await admin
-        .from("documents")
-        .update({
-          storage_status: "error",
-        })
-        .eq("id", id)
-        .eq("org_id", workspace.orgId)
-        .eq("created_by", workspace.userId)
-        .eq("storage_status", "pending")
-        .select("id")
-        .maybeSingle();
-
-    if (!markError && failed) {
-      await admin.storage
-        .from(BUCKET)
-        .remove([document.storage_key]);
-    }
-
+    await discardPendingDocument(admin, document);
     revalidatePath("/documentos");
 
     return {
@@ -330,9 +312,29 @@ export async function finalizeDocument(
       .eq("id", id)
       .eq("org_id", workspace.orgId)
       .eq("created_by", workspace.userId)
+      .eq("storage_key", document.storage_key)
       .eq("storage_status", "pending")
       .select("id")
       .maybeSingle();
+
+  if (!updateError && !updated) {
+    // Otra petición pudo guardar el archivo mientras comprobábamos sus bytes. Volvemos a leer
+    // con los permisos del usuario y solo aceptamos la misma reserva y huella.
+    const { data: stored, error: storedError } = await supabase
+      .from("documents")
+      .select("id")
+      .eq("id", id)
+      .eq("org_id", workspace.orgId)
+      .eq("created_by", workspace.userId)
+      .eq("storage_key", document.storage_key)
+      .eq("mime_type", document.mime_type)
+      .eq("size_bytes", document.size_bytes)
+      .eq("sha256", validation.sha256)
+      .eq("storage_status", "stored")
+      .maybeSingle();
+
+    if (!storedError && stored) return { success: true, id, duplicate };
+  }
 
   if (updateError || !updated) {
     return {
@@ -358,6 +360,28 @@ export async function finalizeDocument(
   };
 }
 
+// Solo la petición que cambia la reserva de pendiente a error puede limpiar el archivo.
+// La base impide que una reserva fallida pase a almacenada.
+async function discardPendingDocument(
+  admin: ReturnType<typeof createAdminClient>,
+  document: { id: string; org_id: string; created_by: string; storage_key: string },
+) {
+  const { data: failed, error } = await admin
+    .from("documents")
+    .update({ storage_status: "error" })
+    .eq("id", document.id)
+    .eq("org_id", document.org_id)
+    .eq("created_by", document.created_by)
+    .eq("storage_key", document.storage_key)
+    .eq("storage_status", "pending")
+    .select("id")
+    .maybeSingle();
+
+  if (!error && failed) {
+    await admin.storage.from(BUCKET).remove([document.storage_key]);
+  }
+}
+
 // Resuelve una carga abandonada o fallida y limpia el objeto asociado cuando la reserva se pudo marcar
 // como fallida.
 export async function failDocumentUpload(
@@ -372,7 +396,7 @@ export async function failDocumentUpload(
 
   const { data: document } = await supabase
     .from("documents")
-    .select("id, storage_key")
+    .select("id, org_id, created_by, storage_key")
     .eq("id", id)
     .eq("org_id", workspace.orgId)
     .eq("created_by", workspace.userId)
@@ -383,26 +407,7 @@ export async function failDocumentUpload(
     return;
   }
 
-  const admin = createAdminClient();
-
-  const { data: failed, error } = await admin
-    .from("documents")
-    .update({
-      storage_status: "error",
-    })
-    .eq("id", id)
-    .eq("org_id", workspace.orgId)
-    .eq("created_by", workspace.userId)
-    .eq("storage_status", "pending")
-    .select("id")
-    .maybeSingle();
-
-  if (!error && failed) {
-    await admin.storage
-      .from(BUCKET)
-      .remove([document.storage_key]);
-  }
-
+  await discardPendingDocument(createAdminClient(), document);
   revalidatePath("/documentos");
 }
 

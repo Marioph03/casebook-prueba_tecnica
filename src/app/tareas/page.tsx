@@ -16,9 +16,8 @@ import {
   ChevronRight,
   Sparkles,
 } from "lucide-react";
-import { z } from "zod";
-
 import { requireWorkspace } from "@/lib/auth/workspace";
+import { readTaskFilters } from "@/lib/tasks/filters";
 
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
 import { FilterForm } from "@/components/workspace/filter-form";
@@ -49,65 +48,22 @@ import {
   getMadridTime,
   getMadridToday,
   type TaskListRow,
-  type TaskStatus,
-  type TaskPriority,
-  type TaskType,
 } from "@/lib/tasks/model";
 
 import { TaskStatusAction } from "./task-status-action";
 
 const PAGE_SIZE = 25;
 
-interface Query {
-  case?: string;
-  q?: string;
-  status?: string;
-  priority?: string;
-  type?: string;
-  overdue?: string;
-  page?: string;
-}
-
 interface Props {
-  searchParams: Promise<Query>;
+  searchParams: PageProps<"/tareas">["searchParams"];
 }
 
 async function Content({ searchParams }: Props) {
   const { supabase, workspace } =
     await requireWorkspace();
 
-  const params = await searchParams;
-
-  const parsedCaseId = z.string().uuid().safeParse(params.case);
-  const caseId = parsedCaseId.success ? parsedCaseId.data : "";
+  const { caseId, q, status, priority, type, overdueOnly, page } = readTaskFilters(await searchParams);
   const newTaskHref = caseId ? `/tareas/nueva?case=${caseId}` : "/tareas/nueva";
-
-  const q = (params.q ?? "").trim().slice(0, 150);
-
-  const status =
-    Object.hasOwn(taskStatusLabels, params.status ?? "")
-      ? params.status as TaskStatus
-      : "";
-
-  const priority =
-    Object.hasOwn(taskPriorityLabels, params.priority ?? "")
-      ? params.priority as TaskPriority
-      : "";
-
-  const type =
-    Object.hasOwn(taskTypeLabels, params.type ?? "")
-      ? params.type as TaskType
-      : "";
-
-  const overdueOnly = params.overdue === "yes";
-
-  const page = Math.max(
-    1,
-    Math.min(
-      100000,
-      Number.parseInt(params.page ?? "1", 10) || 1
-    )
-  );
 
   const now = new Date();
   const today = getMadridToday(now);
