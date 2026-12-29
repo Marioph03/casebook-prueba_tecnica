@@ -2,7 +2,9 @@
 // permisos reales se comprueban en el script SQL.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { groupSearchResults, normalizeSearchQuery, searchResultHref } from "../src/lib/search/model.ts";
+import { load } from "./testing/load-typescript.mjs";
+
+const { groupSearchResults, normalizeSearchQuery, searchResultHref } = load("src/lib/search/model.ts");
 
 test("normaliza espacios y Unicode conservando la consulta original", () => {
   assert.equal(normalizeSearchQuery("  ALICIA\t  Robles\n"), "ALICIA Robles");

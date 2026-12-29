@@ -30,6 +30,7 @@ import {
   ASSISTANT_SYSTEM_PROMPT,
 } from "./system-prompt";
 import { consumeAssistantQuota } from "./quota";
+import { buildGroundedAnswer, sourceMaterial } from "./grounding";
 
 // Recupera primero las fuentes autorizadas. Luego valida que el modelo cite fuentes existentes y limita
 // a un reintento las respuestas sin referencias verificables.
@@ -84,10 +85,11 @@ export async function generateAssistantAnswer(
 
     warnings: context.warnings,
 
-    sources: context.sources.map(
+    untrustedSources: context.sources.map(
       (source) => ({
         id: source.id,
         type: source.type,
+        material: sourceMaterial(source),
         title: source.title,
         pageNumber: source.pageNumber,
         partial: source.partial ?? false,
@@ -98,7 +100,7 @@ export async function generateAssistantAnswer(
 
   const generationOptions = {
     model: getAssistantModel(),
-        prompt,
+    prompt,
 
     output: Output.object({
       schema: modelResponseSchema,
@@ -111,16 +113,8 @@ export async function generateAssistantAnswer(
     abortSignal: AbortSignal.timeout(25000),
   };
 
-  // Esta lista se obtiene del contexto recuperado, porque los identificadores sugeridos por el modelo
-  // aún deben comprobarse.
-  const validIds = new Set(
-    context.sources.map(
-      (source) => source.id
-    )
-  );
-
   const citationRetryPrompt =
-    "Vuelve a responder a la consulta original. Devuelve una respuesta no vacía y usa en sourceIds solo los identificadores exactos de las fuentes que respaldan la respuesta. Si las fuentes no contienen el dato solicitado, indica qué dato falta y marca insufficientInformation como true.";
+    "Vuelve a responder a la consulta original. Usa los identificadores y las citas literales del contexto, conserva el formato de las cifras y distingue contenido indexado de metadatos. Si falta evidencia, devuelve status insufficient y claims vacío.";
 
   // Ambos intentos usan las mismas fuentes y comparten el tiempo máximo.
   for (const system of [
@@ -137,33 +131,8 @@ export async function generateAssistantAnswer(
         system,
       });
 
-      const answer = response.answer.trim();
-      // Se aceptan referencias tanto en la respuesta estructurada como en el texto, siempre que existan
-      // en el contexto.
-      const citedIds = new Set(response.sourceIds);
-
-      // La interfaz muestra las fuentes aunque el modelo las indique solo en sourceIds.
-      for (const [, id] of answer.matchAll(/\[(S\d+)\]/g)) {
-        citedIds.add(id);
-      }
-
-      if (
-        !answer ||
-        (!response.insufficientInformation && !citedIds.size) ||
-        [...citedIds].some((id) => !validIds.has(id))
-      ) {
-        continue;
-      }
-
-      return {
-        success: true,
-        data: {
-          answer,
-          insufficientInformation: response.insufficientInformation,
-          sources: context.sources.filter((source) => citedIds.has(source.id)),
-          warnings: context.warnings,
-        },
-      };
+      const answer = buildGroundedAnswer(response, context);
+      if (answer) return { success: true, data: answer };
     } catch (error) {
       if (!NoObjectGeneratedError.isInstance(error)) {
         throw error;

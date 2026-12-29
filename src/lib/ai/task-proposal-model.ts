@@ -34,12 +34,16 @@ export const taskProposalSchema = z.object({
 });
 
 // El modelo puede devolver una actuación completa o indicar que necesita una aclaración del usuario.
-export const modelTaskProposalSchema = z.object({
+export const modelTaskProposalSchema = z.strictObject({
   understood: z.boolean(),
 
   clarification: z.string().nullable(),
 
   task: taskProposalSchema.nullable(),
+}).refine((value) => value.understood
+  ? value.task !== null
+  : value.task === null && Boolean(value.clarification?.trim()), {
+  message: "Devuelve una actuación válida o una aclaración sin borrador.",
 });
 
 export const proposalRequestSchema = z.object({

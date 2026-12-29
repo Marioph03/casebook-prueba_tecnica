@@ -9,12 +9,11 @@ Casebook es un CRM jurídico en español desarrollado para la prueba técnica de
 ## Desarrollo local
 
 1. Instala las dependencias con `npm ci`.
-2. Usa la configuración local aprobada de Supabase y las credenciales de demostración existentes. Introduce únicamente datos ficticios.
+2. Copia `.env.example` a `.env.local` y sigue la [guía técnica de Supabase](supabase/README.md) para arrancar la instancia y crear la cuenta de demostración.
 3. Ejecuta `npm run dev` y abre [localhost:3000](http://localhost:3000).
 
 ```sh
-npm run lint
-npx tsc --noEmit
+npm run check
 npm run build
 ```
 
@@ -33,3 +32,16 @@ El cambio de marca se aplica a la interfaz, los metadatos y los textos del asist
 | Base local de pruebas `lexdesk_search_test` | Su nombre actúa como comprobación de seguridad del script de pruebas. |
 
 El cambio de marca no requiere migraciones. Véase [la documentación de Supabase](supabase/README.md) para el contexto de la base de datos.
+
+## Pruebas
+
+| Comando | Alcance |
+|---|---|
+| `npm test` | Buscador, integridad funcional y asistente con proveedor simulado. No requiere servicios externos. |
+| `npm run test:ai` | Solo los casos de evaluación simulada del asistente. |
+| `npm run test:sql` | Buscador, cadena de migraciones desde cero, bootstrap, seguridad de IA e integridad en PostgreSQL temporal. |
+| `npm run check` | ESLint, generación de tipos de Next.js, TypeScript y pruebas deterministas. |
+
+Las pruebas SQL requieren PostgreSQL con `initdb`, `pg_ctl`, `psql` y la extensión disponible `dblink`. El comando crea su propio clúster en un directorio temporal, escucha solo en `127.0.0.1` y lo detiene al terminar. No acepta una URL ni reutiliza la configuración de Supabase o una conexión de PostgreSQL existente. En Windows, si los binarios no están en PATH, usa `npm run test:sql -- --pg-bin "C:\Program Files\PostgreSQL\18\bin"`.
+
+Las pruebas de IA simulan las respuestas de Groq y comprueban el tratamiento de citas, cifras, ausencia de datos y propuestas inválidas, entre otros casos. Las citas literales y las comprobaciones estructurales ayudan a filtrar respuestas, pero no demuestran que toda afirmación sea cierta ni que el modelo real resista instrucciones incrustadas. Para evaluarlo en vivo, solicita autorización de cuota y usa una instancia de pruebas con los documentos ficticios de `demo/documents`. Contrasta cada respuesta con sus fuentes y registra por separado los aciertos y fallos. Ningún comando de pruebas llama a Groq.

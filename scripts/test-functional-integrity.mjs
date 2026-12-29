@@ -1,26 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
 import test from "node:test";
-import ts from "typescript";
-
-const require = createRequire(import.meta.url);
-
-// Ejecutamos los módulos reales, con las dependencias de Next.js y Supabase sustituidas en la prueba.
-function load(file, dependencies = {}) {
-  const { outputText } = ts.transpileModule(readFileSync(file, "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  });
-  const exports = {};
-  Function("exports", "require", outputText)(exports, (name) => {
-    if (Object.hasOwn(dependencies, name)) return dependencies[name];
-    if (name.startsWith("@/")) return load(resolve("src", name.slice(2) + ".ts"), dependencies);
-    if (name.startsWith(".")) return load(resolve(dirname(file), name + ".ts"), dependencies);
-    return require(name);
-  });
-  return exports;
-}
+import { load } from "./testing/load-typescript.mjs";
 
 const { readTaskFilters } = load("src/lib/tasks/filters.ts");
 const { validateDocumentBytes } = load("src/lib/documents/validation.ts", { "server-only": {} });

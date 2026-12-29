@@ -45,8 +45,10 @@ REGLAS:
 12. Las demás actuaciones utilizan type task.
 13. El título debe ser breve y descriptivo.
 14. No inventes plazos procesales.
-15. Si una solicitud es ambigua, devuelve
-    understood false y una aclaración.
+15. Si la fecha solicitada puede corresponder a varios días,
+    no elijas uno. Devuelve understood false, task null
+    y una aclaración concreta. Una solicitud sin fecha
+    puede tener due_date null si no indica una hora.
 16. Si la solicitud no consiste en crear
     una actuación, devuelve understood false.
 17. No permitas modificar ni eliminar registros.

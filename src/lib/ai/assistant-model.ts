@@ -32,6 +32,7 @@ export interface AssistantSource {
   pageNumber: number | null;
   excerpt: string;
   partial?: boolean;
+  metadataOnly?: boolean;
 }
 
 export interface RetrievedContext {
@@ -46,14 +47,17 @@ export interface AssistantAnswer {
   warnings: string[];
 }
 
-// La respuesta del proveedor debe traer texto, una marca de información insuficiente y los
-// identificadores de fuentes que afirma utilizar.
-export const modelResponseSchema = z.object({
-  answer: z.string(),
-
-  insufficientInformation: z.boolean(),
-
-  sourceIds: z.array(z.string()),
+// Cada afirmación trae el fragmento exacto que el servidor puede cotejar con el contexto recuperado.
+export const modelResponseSchema = z.strictObject({
+  status: z.enum(["supported", "insufficient", "conflicting"]),
+  claims: z.array(z.strictObject({
+    statement: z.string().trim().min(1).max(420),
+    scope: z.enum(["document_content", "record"]),
+    evidence: z.array(z.strictObject({
+      sourceId: z.string().regex(/^S[1-9]\d*$/),
+      quote: z.string().trim().min(8).max(320),
+    })).min(1).max(4),
+  })).max(6),
 });
 
 export type AssistantResult =

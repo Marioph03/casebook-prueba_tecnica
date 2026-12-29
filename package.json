@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test scripts/test-global-search.mjs scripts/test-functional-integrity.mjs scripts/test-ai-evaluation.mjs",
+    "test:ai": "node --test scripts/test-ai-evaluation.mjs",
+    "test:sql": "node scripts/run-sql-tests.mjs",
+    "check": "npm run lint && next typegen && tsc --noEmit && npm test"
   },
   "dependencies": {
     "@ai-sdk/groq": "^4.0.102",

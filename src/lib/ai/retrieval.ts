@@ -222,6 +222,8 @@ export async function retrieveAssistantContext(
 
         pageNumber: null,
 
+        metadataOnly: true,
+
         excerpt: JSON.stringify({
           name: document.display_name,
           category: document.category,
