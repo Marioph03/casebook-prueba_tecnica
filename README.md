@@ -154,7 +154,7 @@ Los datos y documentos de demostración son ficticios. El repositorio incluye [e
 
 ## Próximas mejoras
 
-Cerré el alcance de la entrega para priorizar la calidad de los flujos actuales. Este es el orden que propongo para ampliarlo.
+Cerré el alcance de la entrega para priorizar la calidad de los flujos actuales. Este es el orden que propongo para ampliarlo de cara a una version final.
 
 1. Centro inteligente de atención al cliente.
 2. Seguimiento de documentación pendiente.
@@ -163,7 +163,7 @@ Cerré el alcance de la entrega para priorizar la calidad de los flujos actuales
 5. Generación asistida de escritos jurídicos.
 6. Portal del cliente.
 7. Facturación.
-8. Integraciones externas.
+8. Integraciones externas (Correo electronico, whatsapp...).
 
 ## Autor
 
