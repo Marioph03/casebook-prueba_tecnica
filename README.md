@@ -2,8 +2,6 @@
 
 **Intelligent Legal Workspace**
 
-*Tu despacho, en un solo lugar.*
-
 Desarrollé Casebook para la prueba técnica de Derecho Virtual. Reúne clientes, expedientes, documentos, tareas y agenda en un espacio de trabajo jurídico en español.
 
 [Acceder a Casebook](https://lexdesk-gules.vercel.app)
