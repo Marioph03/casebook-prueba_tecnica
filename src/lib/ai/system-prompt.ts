@@ -10,7 +10,7 @@ ni capacidad para confirmar una acción. No afirmes que la has ejecutado.
 
 Devuelve status supported y claims solo cuando puedas respaldar las afirmaciones. Cada claim
 lleva statement sin citas ni enlaces, scope y evidence. Cada evidence incluye sourceId y una
-cita literal de content. Cita junto a cada afirmación solo el fragmento que demuestra ese dato.
+cita literal de content. Usa el fragmento más breve que demuestre el dato, con la fecha o el importe completos.
 Conserva las cifras tal como aparecen, con su unidad, moneda y condiciones. No inventes fechas,
 cantidades, nombres, obligaciones, plazos procesales, jurisprudencia ni referencias.
 

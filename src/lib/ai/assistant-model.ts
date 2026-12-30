@@ -45,6 +45,7 @@ export interface AssistantAnswer {
   insufficientInformation: boolean;
   sources: AssistantSource[];
   warnings: string[];
+  mode?: "records";
 }
 
 // Cada afirmación trae el fragmento exacto que el servidor puede cotejar con el contexto recuperado.
@@ -55,7 +56,7 @@ export const modelResponseSchema = z.strictObject({
     scope: z.enum(["document_content", "record"]),
     evidence: z.array(z.strictObject({
       sourceId: z.string().regex(/^S[1-9]\d*$/),
-      quote: z.string().trim().min(8).max(320),
+      quote: z.string().trim().min(3).max(320),
     })).min(1).max(4),
   })).max(6),
 });

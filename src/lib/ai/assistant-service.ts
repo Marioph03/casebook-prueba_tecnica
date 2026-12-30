@@ -45,6 +45,10 @@ export async function generateAssistantAnswer(
   const context =
     await retrieveAssistantContext(request, workspaceContext);
 
+  if (context.recordAnswer) {
+    return { success: true, data: context.recordAnswer };
+  }
+
   // Sin fuentes disponibles, no hace falta consultar al proveedor.
 
   if (!context.sources.length) {
@@ -106,7 +110,7 @@ export async function generateAssistantAnswer(
       schema: modelResponseSchema,
     }),
 
-    maxOutputTokens: 2000,
+    maxOutputTokens: context.caseSummary ? 1400 : 2000,
 
     maxRetries: 0,
 
@@ -116,10 +120,14 @@ export async function generateAssistantAnswer(
   const citationRetryPrompt =
     "Vuelve a responder a la consulta original. Usa los identificadores y las citas literales del contexto, conserva el formato de las cifras y distingue contenido indexado de metadatos. Si falta evidencia, devuelve status insufficient y claims vacío.";
 
+  const systemPrompt = context.caseSummary
+    ? ASSISTANT_SYSTEM_PROMPT + "\nSintetiza el expediente en tres o cuatro afirmaciones breves. Prioriza el objeto, su situación, el hecho documental más relevante y una actuación abierta si consta. Evita un inventario de campos. Separa hechos del documento y datos de ficha."
+    : ASSISTANT_SYSTEM_PROMPT;
+
   // Ambos intentos usan las mismas fuentes y comparten el tiempo máximo.
   for (const system of [
-    ASSISTANT_SYSTEM_PROMPT,
-    ASSISTANT_SYSTEM_PROMPT + "\n\n" + citationRetryPrompt,
+    systemPrompt,
+    systemPrompt + "\n\n" + citationRetryPrompt,
   ]) {
     if (generationOptions.abortSignal.aborted) {
       break;

@@ -161,7 +161,7 @@ export function AssistantMessage({
           )}
         </div>
 
-        {!isUser && (
+        {message.role === "assistant" && (
           <div className="mt-2 flex items-center gap-3">
             <button
               type="button"
@@ -178,7 +178,7 @@ export function AssistantMessage({
             </button>
 
             <span className="text-[11px] text-app-subtle">
-              Generado por IA
+              {message.response.mode === "records" ? "Datos del expediente" : "Generado por IA"}
             </span>
 
             {copyError && (

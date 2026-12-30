@@ -4,10 +4,14 @@
 import "server-only";
 
 import type { WorkspaceContext } from "@/lib/auth/workspace";
+import { caseStatusLabels, formatCaseDate, jurisdictionLabels, type CaseStatus, type Jurisdiction } from "@/lib/cases/model";
+import { readingStatusLabels, type ReadingStatus } from "@/lib/documents/model";
+import { formatTaskDate, taskStatusLabels, type TaskListRow } from "@/lib/tasks/model";
 
 import { buildSearchQuery } from "./search-query";
 
 import {
+  type AssistantAnswer,
   type AssistantRequest,
   type AssistantSource,
   type RetrievedContext,
@@ -26,16 +30,57 @@ interface SearchRow {
 
 // El presupuesto de caracteres limita el texto que puede salir hacia el proveedor en una sola consulta.
 const MAX_CONTEXT_CHARACTERS = 22000;
+const OPEN_TASK_LIMIT = 10;
+
+const openCaseTasksQuestion = /^(?:(?:cuáles son|muéstrame|enumera|lista) las |qué )(?:actuaciones|tareas) (?:pendientes(?: y en curso)?|abiertas)(?: (?:de|en) este expediente)?$/iu;
+const caseSummaryQuestion = /^(?:resume (?:la información disponible de )?este expediente|haz un resumen de este expediente)$/iu;
+const caseDocumentsQuestion = /^(?:qué documentación tenemos registrada|qué documentos hay) en este expediente$/iu;
+
+type OpenTask = Pick<TaskListRow, "case_id" | "title" | "type" | "status" | "priority" | "due_date" | "due_time">;
+
+// Los textos de los registros pueden contener corchetes. Solo el servidor inserta enlaces de cita.
+function quoteRecord(value: string) {
+  return value.replace(/\[(S\d+)\]/g, "［$1］");
+}
+
+function taskRecord(task: OpenTask) {
+  const date = task.due_date ? formatTaskDate(task.due_date) : "Sin fecha";
+  const time = task.due_time ? ` a las ${task.due_time.slice(0, 5)}` : "";
+  return `${quoteRecord(task.title)} · ${taskStatusLabels[task.status]} · ${date}${time}`;
+}
 
 export async function retrieveAssistantContext(
   request: AssistantRequest,
   { supabase, workspace }: WorkspaceContext,
-): Promise<RetrievedContext> {
+): Promise<RetrievedContext & { recordAnswer?: AssistantAnswer; caseSummary?: boolean }> {
   const sources: AssistantSource[] = [];
 
   const warnings: string[] = [];
+  const question = request.question.trim().replace(/\s+/gu, " ").replace(/^¿|[?.]+$/gu, "");
+  const caseSummary = Boolean(request.caseId && caseSummaryQuestion.test(question));
+  const caseDocuments = Boolean(request.caseId && caseDocumentsQuestion.test(question));
 
   let contextLength = 0;
+
+  async function readOpenTasks() {
+    let query = supabase
+      .from("tasks")
+      .select("id, case_id, title, type, status, priority, due_date, due_time", { count: "exact" })
+      .eq("org_id", workspace.orgId)
+      .in("status", ["pending", "in_progress"]);
+
+    if (request.caseId) query = query.eq("case_id", request.caseId);
+
+    const { data, error, count } = await query
+      .order("due_date", { ascending: true, nullsFirst: false })
+      .order("due_time", { ascending: true, nullsFirst: false })
+      .order("id", { ascending: true })
+      .limit(OPEN_TASK_LIMIT);
+
+    if (error) throw new Error("TASK_SEARCH_FAILED");
+
+    return { tasks: (data ?? []) as OpenTask[], count };
+  }
 
   // Cada fuente nueva recibe un identificador de cita y solo entra si queda espacio en el contexto de
   // la pregunta.
@@ -103,7 +148,19 @@ export async function retrieveAssistantContext(
       throw new Error("CASE_NOT_AVAILABLE");
     }
 
-    addSource({
+    const summary = caseSummary ? [
+      `${item.reference} — ${item.title}`,
+      item.status && `Estado: ${caseStatusLabels[item.status as CaseStatus]}`,
+      item.jurisdiction && `Jurisdicción: ${jurisdictionLabels[item.jurisdiction as Jurisdiction]}`,
+      item.opened_on && `Apertura: ${formatCaseDate(item.opened_on)}`,
+      item.closed_on && `Cierre: ${formatCaseDate(item.closed_on)}`,
+      item.subject && `Asunto: ${item.subject}`,
+      item.phase && `Fase: ${item.phase}`,
+      item.court && `Órgano: ${item.court}`,
+      item.description && `Descripción registrada: ${item.description}`,
+    ].filter(Boolean).join("\n") : null;
+
+    if (!caseDocuments) addSource({
       type: "case",
 
       title:
@@ -114,7 +171,7 @@ export async function retrieveAssistantContext(
 
       pageNumber: null,
 
-      excerpt: JSON.stringify({
+      excerpt: summary ? quoteRecord(summary) : JSON.stringify({
         reference: item.reference,
         title: item.title,
         jurisdiction: item.jurisdiction,
@@ -129,9 +186,37 @@ export async function retrieveAssistantContext(
     });
   }
 
+  // El listado de un expediente es una lectura de registros. El modelo no necesita interpretar esos datos.
+  if (request.caseId && openCaseTasksQuestion.test(question)) {
+    const { tasks, count } = await readOpenTasks();
+    const taskSources = tasks.map((task, index): AssistantSource => ({
+        id: `S${index + 1}`,
+        title: task.title,
+        type: "task",
+        href: `/expedientes/${task.case_id}#tareas`,
+        pageNumber: null,
+        excerpt: taskRecord(task),
+    }));
+
+    if (count !== null && count > tasks.length) {
+      warnings.push(`Se muestran ${tasks.length} de ${count} actuaciones abiertas. En la ficha del expediente puedes consultar el listado.`);
+    }
+
+    const answer = taskSources.length
+      ? "Actuaciones pendientes y en curso del expediente:\n\n" +
+        taskSources.map(({ excerpt, id }) => `• ${excerpt} [${id}]`).join("\n")
+      : "Este expediente no tiene actuaciones pendientes ni en curso.";
+
+    return {
+      sources: taskSources,
+      warnings,
+      recordAnswer: { answer, sources: taskSources, warnings, insufficientInformation: false, mode: "records" },
+    };
+  }
+
   // Se buscan fragmentos de texto que coincidan con los términos de la pregunta.
 
-  const searchQuery = buildSearchQuery(
+  const searchQuery = caseSummary || caseDocuments ? "" : buildSearchQuery(
     request.question
   );
 
@@ -201,7 +286,48 @@ export async function retrieveAssistantContext(
       throw new Error("DOCUMENT_LIST_FAILED");
     }
 
-    for (const document of data ?? []) {
+    const documents = data ?? [];
+    if (caseSummary) {
+      const selectedDocuments = documents
+        .filter(({ reading_status }) => reading_status === "indexed" || reading_status === "partial")
+        .slice(0, 4);
+      if (selectedDocuments.length) {
+        // Una muestra por documento evita buscar las palabras «resume este expediente» dentro del PDF.
+        const { data: chunks, error: chunkError } = await supabase
+          .from("document_chunks")
+          .select("document_id, page_number, content, documents!inner(case_id, reading_status)")
+          .eq("org_id", workspace.orgId)
+          .eq("documents.case_id", request.caseId)
+          .in("documents.reading_status", ["indexed", "partial"])
+          .in("document_id", selectedDocuments.map(({ id }) => id))
+          .eq("chunk_index", 0)
+          .limit(4);
+
+        if (chunkError) throw new Error("DOCUMENT_SEARCH_FAILED");
+
+        for (const document of selectedDocuments) {
+          const chunk = chunks?.find(({ document_id }) => document_id === document.id);
+          if (!chunk) continue;
+          addSource({
+            type: "document",
+            title: document.display_name,
+            href: `/documentos/${document.id}`,
+            pageNumber: chunk.page_number,
+            excerpt: chunk.content,
+            partial: document.reading_status === "partial",
+          });
+        }
+
+        if (sources.some(({ type }) => type === "document")) {
+          warnings.push("El resumen usa una muestra de los documentos indexados. Consulta los originales para revisar su contenido completo.");
+        }
+      }
+      if (documents.some((document) => !sources.some(({ href }) => href === `/documentos/${document.id}`))) {
+        warnings.push("Algunos documentos solo se tienen en cuenta por los datos de su ficha.");
+      }
+    }
+
+    for (const document of caseSummary ? documents.slice(0, 4) : documents) {
       const href =
         `/documentos/${document.id}`;
 
@@ -224,7 +350,9 @@ export async function retrieveAssistantContext(
 
         metadataOnly: true,
 
-        excerpt: JSON.stringify({
+        excerpt: caseSummary || caseDocuments
+          ? `${quoteRecord(document.display_name)} · ${readingStatusLabels[document.reading_status as ReadingStatus]}`
+          : JSON.stringify({
           name: document.display_name,
           category: document.category,
           date: document.document_date,
@@ -248,54 +376,10 @@ export async function retrieveAssistantContext(
     /tarea|actuaci[oó]n|reuni[oó]n|reuniones|vencimiento|pendiente|agenda|plazo|fecha|atrasad|vencid/i
       .test(request.question);
 
-  if (request.caseId || taskQuestion) {
-    let query = supabase
-      .from("tasks")
-      .select(`
-        id,
-        case_id,
-        title,
-        type,
-        status,
-        priority,
-        due_date,
-        due_time
-      `, {
-        count: "exact",
-      })
-      .eq("org_id", workspace.orgId)
-      .in("status", [
-        "pending",
-        "in_progress",
-      ]);
+  if (!caseDocuments && (request.caseId || taskQuestion)) {
+    const { tasks, count } = await readOpenTasks();
 
-    if (request.caseId) {
-      query = query.eq(
-        "case_id",
-        request.caseId
-      );
-    }
-
-    const { data, error, count } =
-      await query
-        .order("due_date", {
-          ascending: true,
-          nullsFirst: false,
-        })
-        .order("due_time", {
-          ascending: true,
-          nullsFirst: false,
-        })
-        .order("id", {
-          ascending: true,
-        })
-        .limit(10);
-
-    if (error) {
-      throw new Error("TASK_SEARCH_FAILED");
-    }
-
-    for (const task of data ?? []) {
+    for (const task of caseSummary ? tasks.slice(0, 3) : tasks) {
       addSource({
         type: "task",
 
@@ -306,7 +390,7 @@ export async function retrieveAssistantContext(
 
         pageNumber: null,
 
-        excerpt: JSON.stringify({
+        excerpt: caseSummary ? taskRecord(task) : JSON.stringify({
           title: task.title,
           type: task.type,
           status: task.status,
@@ -317,11 +401,24 @@ export async function retrieveAssistantContext(
       });
     }
 
-    if ((count ?? 0) > (data ?? []).length) {
+    if (caseSummary && (count ?? tasks.length) > 3) {
+      warnings.push("El resumen incluye hasta tres actuaciones abiertas por fecha.");
+    } else if ((count ?? 0) > tasks.length) {
       warnings.push(
         "La consulta de tareas está limitada a diez actuaciones abiertas."
       );
     }
+  }
+
+  if (caseDocuments) {
+    const answer = sources.length
+      ? "Documentos registrados\n" + sources.map(({ excerpt, id }) => `• ${excerpt} [${id}]`).join("\n")
+      : "No hay documentos registrados en este expediente.";
+    return {
+      sources,
+      warnings,
+      recordAnswer: { answer, sources, warnings, insufficientInformation: false, mode: "records" },
+    };
   }
 
   if (
@@ -337,5 +434,6 @@ export async function retrieveAssistantContext(
   return {
     sources,
     warnings,
+    caseSummary,
   };
 }
